@@ -1,0 +1,27 @@
+# S2-04 — App: alertas e fila do responsável
+
+| | |
+| --- | --- |
+| **Sprint** | [Sprint 2 — Rotina e confirmação](./README.md) |
+| **Owner** | Dev 1 (Dados, segurança e plataforma) |
+| **Duração** | 1.5 dia |
+| **Prioridade** | P0 |
+| **Branch** | `dev1-dados/app-pais` |
+| **Depende de** | S2-02, S2-03 |
+| **Desbloqueia** | S4-01 |
+
+## Contexto
+
+O briefing pede no mobile a consulta de alertas e pedidos de ajuda e a confirmação de tarefas pelo responsável (p. 6). O Figma tem a fila e o painel no formato de app (390 px).
+
+## Implementação
+
+1. **Alertas:** lista com pedido de ajuda em destaque, resumo do dia e "marcar como visto"; atualização em tempo real.
+2. **Fila:** componente "Aprovação (mobile)" com a autonomia (Fez sozinho, Com lembrete, Com ajuda), Aprovar, Revisar juntos e "Aprovar todas" (lote), além de "Aprovadas hoje" com quem aprovou.
+3. **Painel:** versão compacta do painel da semana (reaproveita o caso de uso da web).
+4. Feedback: carimbo "Aprovado", desfazer por 10 min e mensagem quando outro responsável já aprovou.
+
+## Validação
+
+- [ ] Aprovar no app e na web ao mesmo tempo gera um crédito só, e o segundo vê "já aprovada por …"
+- [ ] Fila navegável no TalkBack, com a autonomia como grupo de opções
