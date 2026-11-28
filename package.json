@@ -1,0 +1,22 @@
+{
+  "name": "taskbot",
+  "private": true,
+  "description": "TaskBot — rotina, autonomia e agenda escolar para famílias (Hackathon Pós Tech FRNT · Fase 5)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "pnpm --filter @taskbot/web dev",
+    "dev:mobile": "pnpm --filter @taskbot/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13",
+    "typescript": "^5.9.3"
+  }
+}

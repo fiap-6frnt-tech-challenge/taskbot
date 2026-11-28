@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import {
+  approveCompletion,
+  approveInBatch,
+  completeTask,
+  decideRedemption,
+  getMyDay,
+  getWeekBoard,
+  interfaceModeForAge,
+  requestHelp,
+  requestRedemption,
+  robotStage,
+  animationsEnabled,
+  DEFAULT_PREFERENCES,
+} from "../src";
+import { agendaDemo, createInMemoryDeps, lia, recompensasDemo, responsaveis, tarefasDemo, theo } from "../src/testing";
+
+// Quinta-feira, 3 de dezembro de 2026, 18h
+const quinta = new Date(2026, 11, 3, 18, 0);
+
+function setup() {
+  return createInMemoryDeps({
+    children: [lia, theo],
+    guardians: responsaveis,
+    tasks: tarefasDemo,
+    rewards: recompensasDemo,
+    schoolEvents: agendaDemo,
+    now: quinta,
+  });
+}
+
+describe("interface por idade", () => {
+  it("6 a 10 anos usam o Ateliê e 11 a 18 o Laboratório", () => {
+    expect(interfaceModeForAge(6)).toBe("atelie");
+    expect(interfaceModeForAge(10)).toBe("atelie");
+    expect(interfaceModeForAge(11)).toBe("laboratorio");
+  });
+});
+
+describe("concluir tarefa e fila de confirmação", () => {
+  it("tarefa com confirmação do responsável vai para a fila e avisa os pais", async () => {
+    const deps = setup();
+    const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
+    expect(c.status).toBe("aguardando");
+    expect(deps.notifications).toContainEqual(expect.objectContaining({ type: "fila" }));
+  });
+
+  it("aprovar como 'fez sozinho' dá peças e mais evolução do que 'com ajuda'", async () => {
+    const deps = setup();
+    const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
+    await approveCompletion(deps, { guardianId: "resp-ana", completionId: c.id, autonomy: "sozinho" });
+    const depois = await deps.children.findById(lia.id);
+    expect(depois?.pieces).toBe(lia.pieces + 3);
+    expect(depois?.skillXp.organizacao).toBe(lia.skillXp.organizacao + 3);
+    expect(robotStage(depois!.skillXp)).toBe(2); // Hélice sobe de estágio
+  });
+
+  it("registra quem aprovou", async () => {
+    const deps = setup();
+    const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
+    const aprovada = await approveCompletion(deps, { guardianId: "resp-caio", completionId: c.id, autonomy: "com_lembrete" });
+    expect(aprovada.approvedBy).toBe("resp-caio");
+  });
+
+  it("aprovação em lote mantém 'com ajuda' quando a criança pediu ajuda", async () => {
+    const deps = setup();
+    await requestHelp(deps, { childId: lia.id, taskId: "tarefa-mochila" });
+    const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
+    const [aprovada] = await approveInBatch(deps, { guardianId: "resp-ana", completionIds: [c.id], autonomy: "sozinho" });
+    expect(aprovada?.autonomy).toBe("com_ajuda");
+  });
+
+  it("tarefa automática é aprovada na hora", async () => {
+    const deps = setup();
+    const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-dentes" });
+    expect(c.status).toBe("aprovada");
+    expect(c.autonomy).toBe("sozinho");
+  });
+});
+
+describe("pedir ajuda", () => {
+  it("avisa o responsável e não conta como falha", async () => {
+    const deps = setup();
+    const c = await requestHelp(deps, { childId: lia.id, taskId: "tarefa-mochila" });
+    expect(c.helpRequested).toBe(true);
+    expect(c.status).toBe("aguardando");
+    expect(deps.notifications).toContainEqual(expect.objectContaining({ type: "ajuda" }));
+  });
+});
+
+describe("loja de trocas", () => {
+  it("as peças só saem do saldo quando o responsável aprova", async () => {
+    const deps = setup();
+    const pedido = await requestRedemption(deps, { childId: lia.id, rewardId: "rec-filme" });
+    expect((await deps.children.findById(lia.id))?.pieces).toBe(12);
+    await decideRedemption(deps, { guardianId: "resp-ana", redemptionId: pedido.id, approve: true });
+    expect((await deps.children.findById(lia.id))?.pieces).toBe(2);
+  });
+
+  it("não deixa pedir sem saldo", async () => {
+    const deps = setup();
+    await deps.children.save({ ...lia, pieces: 1 });
+    await expect(requestRedemption(deps, { childId: lia.id, rewardId: "rec-filme" })).rejects.toThrow("faltam peças");
+  });
+});
+
+describe("meu dia e painel da semana", () => {
+  it("monta a linha do tempo com uma atividade em destaque", async () => {
+    const deps = setup();
+    const dia = await getMyDay(deps, { childId: lia.id });
+    expect(dia.mode).toBe("atelie");
+    expect(dia.periods.manha.map((i) => i.task.title)).toEqual(["Escovar os dentes"]);
+    expect(dia.periods.noite.map((i) => i.task.title)).toEqual(["Arrumar a mochila"]);
+    expect(dia.highlight?.task.title).toBe("Escovar os dentes");
+  });
+
+  it("mostra feito, aguardando e pendente por dia e a agenda escolar", async () => {
+    const deps = setup();
+    await completeTask(deps, { childId: lia.id, taskId: "tarefa-dentes" });
+    await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
+    const semana = await getWeekBoard(deps, { familyId: lia.familyId });
+    const quintaLia = semana.find((s) => s.childId === lia.id)?.days.find((d) => d.date === "2026-12-03");
+    expect(quintaLia).toEqual({ date: "2026-12-03", feito: 1, aguardando: 1, pendente: 0 });
+    expect(semana.find((s) => s.childId === theo.id)?.schoolEvents).toHaveLength(1);
+  });
+});
+
+describe("baixo estímulo", () => {
+  it("desliga animações pelo perfil ou pelo sistema", () => {
+    expect(animationsEnabled(DEFAULT_PREFERENCES, false)).toBe(true);
+    expect(animationsEnabled({ ...DEFAULT_PREFERENCES, lowStimulus: true }, false)).toBe(false);
+    expect(animationsEnabled(DEFAULT_PREFERENCES, true)).toBe(false);
+  });
+});

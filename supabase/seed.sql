@@ -1,0 +1,2 @@
+-- Dados de demonstração são criados pela aplicação (modo demonstração em memória).
+-- Para popular o Supabase, cadastre um responsável e use a área dos pais.

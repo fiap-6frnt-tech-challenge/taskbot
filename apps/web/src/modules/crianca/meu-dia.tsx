@@ -1,0 +1,34 @@
+import type { DayPeriod, MyDay } from "@taskbot/domain";
+
+const PERIODOS: Record<DayPeriod, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+
+/** Meu dia: linha do tempo manhã/tarde/noite com uma atividade em destaque. */
+export function MeuDia({ dia }: { dia: MyDay }) {
+  return (
+    <main className="pagina" data-modo={dia.mode}>
+      <h1>Hoje, {dia.child.name}</h1>
+      {dia.highlight && (
+        <section className="cartao" aria-label="Agora">
+          <p>Agora</p>
+          <h2>{dia.highlight.task.title}</h2>
+          <button className="botao" type="button">Começar</button>
+        </section>
+      )}
+      {(Object.keys(PERIODOS) as DayPeriod[]).map((periodo) => (
+        <section key={periodo}>
+          <h2>{PERIODOS[periodo]}</h2>
+          <ul>
+            {dia.periods[periodo].map(({ task, completion }) => (
+              <li key={task.id}>
+                {task.time && <span>{task.time} · </span>}
+                {task.title}
+                {completion?.status === "aprovada" && " ✓"}
+                {completion?.status === "aguardando" && " (aguardando)"}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+  );
+}

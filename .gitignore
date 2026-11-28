@@ -1,0 +1,29 @@
+node_modules/
+.turbo/
+dist/
+coverage/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Expo
+.expo/
+web-build/
+expo-env.d.ts
+ios/
+android/
+
+# Ambiente (nunca subir segredos)
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+*.log
+.DS_Store
+*.tsbuildinfo

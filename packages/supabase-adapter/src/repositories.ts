@@ -1,0 +1,173 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type {
+  ChildRepository,
+  Clock,
+  CompletionRepository,
+  GuardianNotifier,
+  GuardianRepository,
+  IdGenerator,
+  RedemptionRepository,
+  RewardRepository,
+  SchoolEventRepository,
+  TaskRepository,
+} from "@taskbot/domain";
+import {
+  childFromRow,
+  childToRow,
+  completionFromRow,
+  completionToRow,
+  redemptionFromRow,
+  rewardFromRow,
+  schoolEventFromRow,
+  taskFromRow,
+  taskToRow,
+} from "./mappers";
+
+function check<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new Error(result.error.message);
+  return result.data;
+}
+
+/** Para consultas de lista e .single(): erro vira exceção e null vira falha explícita. */
+function required<T>(result: { data: T; error: { message: string } | null }): NonNullable<T> {
+  const data = check(result);
+  if (data === null || data === undefined) throw new Error("Registro não encontrado");
+  return data;
+}
+
+/** Monta todas as dependências dos casos de uso sobre um cliente Supabase autenticado. */
+export function createSupabaseDeps(db: SupabaseClient) {
+  const familyOfChild = async (childId: string): Promise<string> =>
+    required(await db.from("children").select("family_id").eq("id", childId).single()).family_id;
+
+  const children: ChildRepository = {
+    async findById(id) {
+      const row = check(await db.from("children").select("*").eq("id", id).maybeSingle());
+      return row ? childFromRow(row) : null;
+    },
+    async listByFamily(familyId) {
+      return required(await db.from("children").select("*").eq("family_id", familyId).order("birth_date")).map(childFromRow);
+    },
+    async save(child) {
+      check(await db.from("children").upsert(childToRow(child)));
+    },
+  };
+
+  const guardians: GuardianRepository = {
+    async findById(id) {
+      const r = check(await db.from("guardians").select("*").eq("id", id).maybeSingle());
+      return r ? { id: r.id, familyId: r.family_id, name: r.name, email: r.email } : null;
+    },
+  };
+
+  const tasks: TaskRepository = {
+    async findById(id) {
+      const row = check(await db.from("tasks").select("*").eq("id", id).maybeSingle());
+      return row ? taskFromRow(row) : null;
+    },
+    async listByChild(childId) {
+      return required(await db.from("tasks").select("*").eq("child_id", childId)).map(taskFromRow);
+    },
+    async save(task) {
+      check(await db.from("tasks").upsert(taskToRow(task)));
+    },
+    async delete(id) {
+      check(await db.from("tasks").delete().eq("id", id));
+    },
+  };
+
+  const completions: CompletionRepository = {
+    async findById(id) {
+      const row = check(await db.from("task_completions").select("*").eq("id", id).maybeSingle());
+      return row ? completionFromRow(row) : null;
+    },
+    async findByTaskAndDate(taskId, date) {
+      const row = check(await db.from("task_completions").select("*").eq("task_id", taskId).eq("date", date).maybeSingle());
+      return row ? completionFromRow(row) : null;
+    },
+    async listByChildBetween(childId, from, to) {
+      return required(
+        await db.from("task_completions").select("*").eq("child_id", childId).gte("date", from).lte("date", to),
+      ).map(completionFromRow);
+    },
+    async listAwaitingByFamily(familyId) {
+      return required(
+        await db.from("task_completions").select("*").eq("family_id", familyId).eq("status", "aguardando"),
+      ).map(completionFromRow);
+    },
+    async save(completion) {
+      check(await db.from("task_completions").upsert(completionToRow(completion, await familyOfChild(completion.childId))));
+    },
+  };
+
+  const rewards: RewardRepository = {
+    async findById(id) {
+      const row = check(await db.from("rewards").select("*").eq("id", id).maybeSingle());
+      return row ? rewardFromRow(row) : null;
+    },
+    async listByFamily(familyId) {
+      return required(await db.from("rewards").select("*").eq("family_id", familyId)).map(rewardFromRow);
+    },
+    async save(r) {
+      check(await db.from("rewards").upsert({ id: r.id, family_id: r.familyId, title: r.title, icon: r.icon, cost: r.cost, active: r.active }));
+    },
+  };
+
+  const redemptions: RedemptionRepository = {
+    async findById(id) {
+      const row = check(await db.from("redemptions").select("*").eq("id", id).maybeSingle());
+      return row ? redemptionFromRow(row) : null;
+    },
+    async save(r) {
+      check(
+        await db.from("redemptions").upsert({
+          id: r.id,
+          family_id: await familyOfChild(r.childId),
+          reward_id: r.rewardId,
+          child_id: r.childId,
+          cost: r.cost,
+          status: r.status,
+          requested_at: r.requestedAt.toISOString(),
+          decided_by: r.decidedBy ?? null,
+          decided_at: r.decidedAt?.toISOString() ?? null,
+        }),
+      );
+    },
+  };
+
+  const schoolEvents: SchoolEventRepository = {
+    async listByChildBetween(childId, from, to) {
+      return required(
+        await db.from("school_events").select("*").eq("child_id", childId).gte("date", from).lte("date", to).order("date"),
+      ).map(schoolEventFromRow);
+    },
+    async save(e) {
+      check(
+        await db.from("school_events").upsert({
+          id: e.id,
+          family_id: e.familyId,
+          child_id: e.childId,
+          kind: e.kind,
+          title: e.title,
+          date: e.date,
+          time: e.time ?? null,
+        }),
+      );
+    },
+  };
+
+  /** Pedidos de ajuda e fila chegam aos pais por Supabase Realtime (broadcast no canal da família). */
+  const notifier: GuardianNotifier = {
+    async helpRequested(payload) {
+      await db.channel(`familia:${payload.familyId}`).send({ type: "broadcast", event: "ajuda", payload });
+    },
+    async awaitingConfirmation(payload) {
+      await db.channel(`familia:${payload.familyId}`).send({ type: "broadcast", event: "fila", payload });
+    },
+  };
+
+  const clock: Clock = { now: () => new Date() };
+  const ids: IdGenerator = { next: () => crypto.randomUUID() };
+
+  return { children, guardians, tasks, completions, rewards, redemptions, schoolEvents, notifier, clock, ids };
+}
