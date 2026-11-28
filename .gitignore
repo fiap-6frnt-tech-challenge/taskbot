@@ -8,6 +8,9 @@ coverage/
 out/
 next-env.d.ts
 
+# Storybook
+storybook-static/
+
 # Expo
 .expo/
 web-build/

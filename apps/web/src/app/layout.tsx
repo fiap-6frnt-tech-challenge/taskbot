@@ -12,9 +12,13 @@ const inter = Inter({ subsets: ["latin"], variable: "--f-inter" });
 const atkinson = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--f-atkinson-hyperlegible" });
 
 const fontClasses = [baloo, nunito, spaceGrotesk, outfit, inter, atkinson].map((f) => f.variable).join(" ");
+const nextFontVariables = new Set(["--f-baloo-2", "--f-nunito", "--f-space-grotesk", "--f-outfit", "--f-inter", "--f-atkinson-hyperlegible"]);
 
-// "Baloo 2" → var(--f-baloo-2), usando as fontes otimizadas pelo next/font
-const tokensCss = toCss((family) => `var(--f-${family.toLowerCase().replace(/\s+/g, "-")})`);
+// "Baloo 2" → var(--f-baloo-2) quando vem do next/font; as demais (ex.: OpenDyslexic) entram pelo nome
+const tokensCss = toCss((family) => {
+  const variable = `--f-${family.toLowerCase().replace(/\s+/g, "-")}`;
+  return nextFontVariables.has(variable) ? `var(${variable})` : `"${family}"`;
+});
 
 export const metadata: Metadata = {
   title: "TaskBot",

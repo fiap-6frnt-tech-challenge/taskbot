@@ -1,0 +1,10 @@
+html {
+  font-size: calc(100% * var(--escala-fonte));
+}
+
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  line-height: var(--altura-linha);
+}

@@ -18,6 +18,7 @@ env:
   NEXT_TELEMETRY_DISABLED: 1
   EXPO_NO_TELEMETRY: 1
   TURBO_TELEMETRY_DISABLED: 1
+  STORYBOOK_DISABLE_TELEMETRY: 1
 
 jobs:
   qualidade:
@@ -62,6 +63,8 @@ jobs:
             filter: "@taskbot/web"
           - app: mobile
             filter: "@taskbot/mobile"
+          - app: storybook
+            filter: "@taskbot/storybook"
     steps:
       - name: Checkout
         uses: actions/checkout@v7

@@ -1,0 +1,21 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Acessibilidade" />
+
+# Acessibilidade
+
+Estas regras valem para toda tela do TaskBot. As escolhas ficam guardadas por perfil, nas preferências de cada criança.
+
+| Regra | Como funciona |
+| --- | --- |
+| Níveis de fonte | 4 níveis: A (100%), A+ (112,5%), A++ (125%) e A+++ (140%). Tudo em rem, então o layout cresce junto. Texto mínimo de 13 px no nível A. |
+| Tipo de letra | Padrão da área, leitura facilitada (Atkinson Hyperlegible, espaçamento ×1,12) ou dislexia (OpenDyslexic, espaçamento ×1,22). |
+| Contraste | Texto normal ≥ 4,5:1; texto grande, ícones e foco ≥ 3:1 (WCAG AA). Alto contraste usa fundo branco ou preto puro, texto preto ou branco e marca #2A1C9E (claro) ou #C6BCFF (escuro), sem pontilhado nem aurora. |
+| Baixo estímulo | Desliga animações e transições, sons desligados por padrão, sem aurora e pontilhado, mascote parado e um único destaque por tela. |
+| Modo simples | Esconde conteúdo secundário (patentes, peças raras, estatísticas, escolhas extras) e mostra uma tarefa por vez, com o cartão grande e um único botão. |
+| Movimento | Respeita `prefers-reduced-motion`. Nada pisca mais de 3 vezes por segundo. Transições de até 200 ms. |
+| Foco e toque | Anel de foco de 3 px com 3 px de afastamento. Alvo de toque mínimo de 48 px (64 px nos botões grandes do Ateliê). Tudo alcançável por teclado. |
+| Nunca só cor | Status com cor, símbolo e texto (✓ Feito, ⏳ Aguardando). Habilidades com ícone e nome. Todo som tem aviso visual equivalente. |
+| Leitores de tela | O mascote tem texto alternativo com a expressão e as peças. O temporizador não anuncia a cada segundo. Frases curtas e sem culpa: "o tempo acabou, termine no seu ritmo". |
+
+O contraste dos pares principais é verificado nos testes do pacote de tokens (`pnpm --filter @taskbot/design-tokens test`).

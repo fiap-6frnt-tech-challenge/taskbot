@@ -1,0 +1,46 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { ColorSwatches, ContrastTable, SkillSwatches } from "../blocos/cores";
+
+<Meta title="Fundamentos/Cores" />
+
+# Cores · paleta Laboratório aurora
+
+Cada cor corresponde a uma variável da coleção "Cor" do Figma (modos Claro e Escuro). A amostra mostra a variável do Figma,
+a variável CSS do código e o nome usado no protótipo.
+
+## Tema claro
+
+<ColorSwatches scheme="claro" />
+
+## Tema escuro
+
+<ColorSwatches scheme="escuro" />
+
+## Alto contraste
+
+Só as cores que mudam. As demais seguem o tema.
+
+### Claro
+
+<ColorSwatches scheme="claro" contrast="alto" />
+
+### Escuro
+
+<ColorSwatches scheme="escuro" contrast="alto" />
+
+## Habilidades
+
+Estudos lavanda, Organização aqua, Autocuidado rosa e Ajudar em casa pêssego. A cor forte é para traço e ilustração, não
+para texto.
+
+<SkillSwatches scheme="claro" />
+
+<SkillSwatches scheme="escuro" />
+
+## Contraste dos pares principais
+
+<ContrastTable />
+
+### Com alto contraste
+
+<ContrastTable contrast="alto" />

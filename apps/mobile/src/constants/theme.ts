@@ -9,15 +9,19 @@ export const Colors = {
     text: colors.claro.texto,
     background: colors.claro.fundo,
     backgroundElement: colors.claro.superficie,
-    backgroundSelected: colors.claro.destaque,
+    backgroundSelected: colors.claro.marcaSuave,
     textSecondary: colors.claro.textoSuave,
+    primary: colors.claro.marca,
+    onPrimary: colors.claro.sobreMarca,
   },
   dark: {
     text: colors.escuro.texto,
     background: colors.escuro.fundo,
     backgroundElement: colors.escuro.superficie,
-    backgroundSelected: colors.escuro.destaque,
+    backgroundSelected: colors.escuro.marcaSuave,
     textSecondary: colors.escuro.textoSuave,
+    primary: colors.escuro.marca,
+    onPrimary: colors.escuro.sobreMarca,
   },
 } as const;
 

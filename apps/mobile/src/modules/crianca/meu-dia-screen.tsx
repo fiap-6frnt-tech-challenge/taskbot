@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { container, DEMO_CHILD_ID } from '@/infra/container';
 import { useAsync } from '@/infra/use-async';
 
@@ -14,6 +15,7 @@ const PERIODOS: Record<DayPeriod, string> = { manha: 'Manhã', tarde: 'Tarde', n
 /** Meu dia: linha do tempo manhã/tarde/noite com uma atividade em destaque. */
 export function MeuDiaScreen() {
   const dia = useAsync(() => getMyDay(container.deps, { childId: DEMO_CHILD_ID }));
+  const theme = useTheme();
   if (!dia) return <ThemedView style={styles.container} />;
   const modo = dia.mode;
 
@@ -30,8 +32,13 @@ export function MeuDiaScreen() {
               <ThemedText type="subtitle">{dia.highlight.task.title}</ThemedText>
               <Pressable
                 accessibilityRole="button"
-                style={[styles.button, { minHeight: touchTarget[modo], borderRadius: radius[modo].button }]}>
-                <ThemedText type="smallBold">Começar</ThemedText>
+                style={[
+                  styles.button,
+                  { minHeight: touchTarget[modo], borderRadius: radius[modo].buttonLarge, backgroundColor: theme.primary },
+                ]}>
+                <ThemedText type="smallBold" themeColor="onPrimary">
+                  Começar
+                </ThemedText>
               </Pressable>
             </ThemedView>
           )}
@@ -60,5 +67,5 @@ const styles = StyleSheet.create({
   content: { padding: Spacing.three, gap: Spacing.three, maxWidth: MaxContentWidth, width: '100%', alignSelf: 'center' },
   card: { padding: Spacing.three, gap: Spacing.two },
   section: { gap: Spacing.one },
-  button: { justifyContent: 'center', alignItems: 'center', backgroundColor: '#7B6CF6', paddingHorizontal: Spacing.three },
+  button: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: Spacing.three },
 });

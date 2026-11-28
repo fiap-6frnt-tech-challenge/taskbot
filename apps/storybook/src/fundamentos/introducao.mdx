@@ -1,0 +1,35 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Fundamentos/Introdução" />
+
+# TaskBot · Design System
+
+Rotina, autonomia e invenção: cada tarefa feita com autonomia vira uma peça do robô.
+
+Esta documentação mostra os fundamentos do Design System do TaskBot. A fonte da verdade é o arquivo do Figma
+[TaskBot — Design System](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System).
+No código, os valores ficam no pacote `@taskbot/design-tokens`, que a web, o mobile e este Storybook usam.
+
+## Três interfaces, uma base
+
+| Área | Para quem | Fontes | Jeito |
+| --- | --- | --- | --- |
+| Ateliê de Inventores | 6 a 10 anos | Baloo 2 + Nunito | Redondo, cartões grandes, mascote animado |
+| Laboratório | 11 a 18 anos | Space Grotesk + Outfit | Vidro sobre aurora, só brilho e carimbo |
+| Área dos pais | Responsáveis | Inter | Painel objetivo, pontilhado de protoboard |
+
+## Como os tokens chegam às telas
+
+- **Web:** `toCss()` gera as variáveis CSS (`--cor-*`, `--fonte-*`, `--raio-*`, `--espaco-*`, `--sombra-*`...). As preferências
+  entram por atributos: `data-modo`, `data-tema`, `data-contraste`, `data-fonte`, `data-fonte-nivel` e `data-baixo-estimulo`.
+- **Mobile:** as telas leem os mesmos objetos (`colors`, `radius`, `touchTarget`...) direto do pacote.
+
+## Barra de ferramentas
+
+Use a barra do topo para ver os exemplos em cada **modo**, **tema**, **contraste**, **fonte de leitura**, **tamanho da fonte**
+e com **baixo estímulo**. O painel **Accessibility** roda o axe em cada história.
+
+## Princípios
+
+Autonomia antes de obediência. Nada de castigo, atraso vermelho ou comparação entre irmãos. Um passo por vez. Toda conquista
+fica para sempre. Pedir ajuda é uma vitória, não uma falha.
