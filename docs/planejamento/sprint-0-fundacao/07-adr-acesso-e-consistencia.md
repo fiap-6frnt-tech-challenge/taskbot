@@ -20,7 +20,8 @@ Hoje a criança usa o perfil com PIN dentro da sessão do responsável. No backe
    - Decisão: o responsável entra no aparelho, escolhe "entregar para a criança", o app encerra a sessão dele e abre uma sessão anônima; a RPC `sign_in_child(child, pin)` confere o PIN e vincula a sessão ao perfil em `child_sessions`, com validade.
    - Limite de 5 tentativas erradas e bloqueio de 15 min, contado no banco.
    - Políticas: responsável por `current_family_id()`; criança por `current_child_id()`, só os próprios dados, escrita só pelas RPCs da criança.
-   - Volta à área dos pais pede e-mail e senha de novo.
+   - Volta à área dos pais pede e-mail e senha de novo (no Figma: "Responsáveis · com senha").
+   - O PIN fica guardado só como hash: o responsável troca o PIN, mas não consegue vê-lo. O texto do Figma ("ele vê e troca o PIN") precisa mudar.
    - Plano B (se o Spike A mostrar limitação): usuário por criança criado por Edge Function. Se ele for usado, o ADR registra o motivo.
 2. **ADR-004 · Consistência e concorrência** (`docs/adr/0004-consistencia.md`):
    - RPCs atômicas com guarda de status (`update ... where status = 'aguardando' returning`).

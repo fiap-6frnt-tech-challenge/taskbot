@@ -18,7 +18,11 @@ A loja ("Troque peças por momentos") é obrigatória na área da criança (brie
 
 1. Lista de experiências ativas da família com custo e o "saldo disponível" (saldo − pedidos pendentes) explicado em linguagem simples.
 2. Pedir troca com confirmação; botão desabilitado com o motivo quando falta saldo ("Faltam 3 peças. Que tal uma tarefa da noite?").
-3. "Meus pedidos": pendente, aprovado, recusado e cancelado, com cancelamento do pendente.
+3. "Meus pedidos" com os estados do ADR-002:
+   - aguardando, que a criança pode cancelar;
+   - combinada ("Aprovada · combinar dia");
+   - realizada;
+   - recusada e cancelada.
 4. Tempo real: aprovação na web atualiza o pedido e o saldo no app.
 
 ## Validação

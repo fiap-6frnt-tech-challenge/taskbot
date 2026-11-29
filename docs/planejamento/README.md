@@ -11,13 +11,14 @@ Planejamento do **TaskBot**, o projeto final do Hackathon Pós Tech FRNT · Fase
 
 - 📋 **[PLANO.md](./PLANO.md)** — plano geral: requisitos, ponto de partida, decisões, arquitetura alvo, regras propostas, metas, custos, riscos e verificação final
 - 👥 **[alocacao-do-time.md](./alocacao-do-time.md)** — tracks, alocação por sprint e dependências entre os 3 devs
+- 🖼️ **[Telas](../telas.md)** — inventário do Figma: 23 telas em 4 formatos, prioridade por plataforma e task de cada uma
 - 🧭 **[ADRs](../adr/0000-modelo.md)** — modelo e registros de decisão de arquitetura
 
 ### Sprints
 
 | Sprint | Foco | Dias | Datas |
 | --- | --- | --- | --- |
-| **[0 — Fundação](./sprint-0-fundacao/README.md)** | Tokens e Storybook (feitos), Supabase gratuito, regras de tarefas e gamificação, acesso da criança, spikes | 5 | 30/11 → 04/12 |
+| **[0 — Fundação](./sprint-0-fundacao/README.md)** | Tokens, Storybook e telas no Figma (feitos), Supabase gratuito, regras de tarefas e gamificação, acesso da criança, spikes | 5 | 30/11 → 04/12 |
 | **[1 — Núcleo](./sprint-1-nucleo/README.md)** | Banco v2 com RLS por papel e RPCs atômicas, domínio completo, sessão web, componentes base | 9 | 05/12 → 13/12 |
 | **[2 — Rotina e confirmação](./sprint-2-rotina-e-confirmacao/README.md)** | Painel, fila, tarefas, família e agenda (web); Meu dia, tarefa guiada, foco, ajuda e escolhas (mobile); integração | 9 | 14/12 → 22/12 |
 | **[3 — Gamificação e preferências](./sprint-3-gamificacao-e-preferencias/README.md)** | Oficina, loja, trocas, alertas, preferências aplicadas, entrega contínua, segurança (feriados) | 9 | 23/12 → 31/12 |

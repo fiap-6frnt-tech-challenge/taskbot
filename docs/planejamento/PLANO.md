@@ -19,7 +19,7 @@
 > "Construir uma solução funcional que permita organizar, executar, acompanhar e gamificar a rotina familiar." · "As duas aplicações trabalham sobre o mesmo estado persistido." · "Liberdade de solução não significa ausência de regras. As decisões precisam estar implementadas, testadas e demonstradas."
 > — Briefing consolidado, p. 4, 5 e 22
 
-O monorepo já tem a arquitetura (domínio, portas, adaptador Supabase, apps web e mobile em modo demonstração), os tokens alinhados ao Figma e o Storybook inicial. A fase agora é **construir o produto inteiro sobre essa base**: completar o domínio, endurecer o banco (permissões e consistência), montar as telas com o Design System e produzir as evidências que a avaliação pede.
+O monorepo já tem a arquitetura (domínio, portas, adaptador Supabase, apps web e mobile em modo demonstração), os tokens alinhados ao Figma e o Storybook inicial. O Figma está completo, com 23 telas em 4 formatos ([inventário](../telas.md)). A fase agora é **construir o produto inteiro sobre essa base**: completar o domínio, endurecer o banco (permissões e consistência), montar as telas com o Design System e produzir as evidências que a avaliação pede.
 
 ## Cobertura mínima por plataforma (briefing p. 6)
 
@@ -43,8 +43,8 @@ O monorepo já tem a arquitetura (domínio, portas, adaptador Supabase, apps web
 | Fila de confirmação (1 toque e lote, histórico) | Aprovação com autonomia, lote, "Revisar juntos" e quem aprovou | S1-02, S2-06, S2-04 |
 | CRUD de tarefas (todos os campos) | Título, ícone, categoria, etapas, recorrência, horário, confirmação, peças, criança, escolhas | S1-04, S2-07 |
 | Agenda escolar | Provas, entregas e eventos na linha do tempo da criança e no painel | S2-08 |
-| Alertas úteis | Central de alertas persistida, resumo do dia às 18h e pedidos de ajuda | S2-02, S3-06 |
-| Gestão de crianças e vários responsáveis | Cadastro de filhos com PIN e interface por idade; convite por código com aceite e validade | S2-08 |
+| Alertas úteis | Central de alertas persistida, resumo diário (18h por padrão), "O que avisar" e pedidos de ajuda | S2-02, S3-06 |
+| Gestão de crianças e vários responsáveis | Cadastro de filhos com PIN e interface por idade; convite por link com código, ligado ao e-mail do convidado, com aceite e validade | S2-08 |
 | Recompensas e acompanhamento | Cadastro de experiências; trocas com aprovação; extrato e evolução por filho | S3-05 |
 | Personalização (5 preferências, por criança) | Fonte em 4 níveis, contraste, tema, leitura facilitada e dislexia, modo simples, baixo estímulo e sons | S0-01 ✅, S3-07, S3-10 |
 | Autenticação e permissões no backend | E-mail e senha para responsáveis; sessão própria da criança; RLS por família e por papel | S0-07, S1-02, S2-03 |
@@ -71,7 +71,7 @@ O monorepo já tem a arquitetura (domínio, portas, adaptador Supabase, apps web
 | Tempo real | `GuardianNotifier` por broadcast | Canal público `familia:<id>` sem autorização e sem persistência; o briefing pede alertas consultáveis depois (p. 13) | S2-02 |
 | Web | 3 páginas em modo demonstração (Meu dia, Painel, Fila sem ações) | Sem autenticação, CRUDs, alertas, preferências e Server Actions | S1-07, S1-09, S2-05..08, S3-05..08 |
 | Mobile | 2 telas em modo demonstração (Meu dia, Painel) | Sem acesso do responsável, perfis e PIN, tarefa guiada, foco, escolhas, oficina e loja; sobras do template do Expo (logos, tutorial) | S2-03, S2-04, S2-10..12, S3-04, S3-09, S3-10 |
-| Design System | ✅ Tokens alinhados ao Figma e testados (47 testes de contraste, níveis e CSS) · ✅ Storybook com fundamentos e barra de preferências | Faltam os componentes (36 variantes de botão, cartão de tarefa em 10 estados, conquistas, navegação), mascote e ícones em SVG. O Figma não tem estados de foco, desabilitado, carregando e erro, nem as telas de login, perfis, tarefa guiada, foco, escolhas, oficina, loja, tarefas, família, agenda, recompensas, trocas e alertas | S0-09, S1-08, S1-10, S2-09 |
+| Design System | ✅ Tokens alinhados ao Figma e testados (47 testes de contraste, níveis e CSS) · ✅ Storybook com fundamentos e barra de preferências · ✅ Figma completo: 23 telas em 4 formatos, mapa de navegação e estados ([inventário](../telas.md)) | Faltam no código os componentes (36 variantes de botão, cartão de tarefa em 10 estados, conquistas, navegação, formulários e feedback), o mascote e os ícones em SVG. Algumas telas novas trazem regras fora do plano ([ver abaixo](#o-que-o-figma-completo-acrescenta)) | S0-09 ✅, S1-08, S1-10, S2-09 |
 | Testes | 12 unitários no domínio e 47 nos tokens | Sem integração, E2E nem acessibilidade automatizada | S2-01, S4-01, S4-02 |
 | CI/CD | ✅ CI com lint, typecheck, testes e build da web, do mobile e do Storybook · ✅ workflow do Storybook (publica quando o Pages estiver ativo) | Sem deploy da web, APK, testes com banco e release | S2-01, S3-02, S4-03 |
 | Documentação | README com estrutura e comandos | Faltam os 6 tópicos do briefing (p. 45): produto, arquitetura, regras, gamificação, design e acessibilidade, qualidade e operação | S0-05, S0-06, S4-04, S4-05 |
@@ -90,7 +90,7 @@ As decisões marcadas com ✅ foram aceitas pelo time em 28/11/2026. Os ADRs do 
 | Consistência | Regras críticas em RPCs `security definer` atômicas (`update ... where status = ...`), chaves únicas para idempotência, saldo = soma do extrato, versão na tarefa | Ações repetidas e simultâneas não duplicam efeito (Cenários C e E, p. 34) |
 | Ocorrências | Calculadas pela recorrência e gravadas na primeira ação; exceções (adiar, cancelar) em tabela própria; "não realizada" é derivada no fim do dia | Não gera linhas para dias futuros e preserva o histórico quando a tarefa muda |
 | Edição de tarefa | Vale de hoje em diante; a ocorrência guarda uma cópia (título, habilidade, peças); tarefa é arquivada, não apagada | Cenário A (p. 15) e preservação do histórico (p. 18) |
-| Gamificação ✅ | Peças (moeda da loja) iguais para qualquer autonomia; evolução da habilidade por autonomia (3, 2 e 1 pontos). O robô tem uma peça por habilidade (Hélice, Braços, Antena, Coração do peito), cada uma com 4 estágios: Rascunho → Montado → Funcionando → Turbo | Separa quantidade de domínio (Cenário D) e segue o Figma ("as peças da loja são as mesmas em qualquer caso") |
+| Gamificação ✅ | Peças (moeda da loja) iguais para qualquer autonomia; evolução da habilidade por autonomia, com mais pontos para "sozinho" (números no ADR-002). O robô tem uma peça por habilidade (Hélice, Braços, Antena, Coração do peito), cada uma com 4 estágios: Rascunho → Montado → Funcionando → Turbo | Separa quantidade de domínio (Cenário D) e segue o Figma ("as peças da loja são as mesmas em qualquer caso") |
 | Trocas | Saldo disponível = saldo − pedidos pendentes; pedido idempotente; débito só na aprovação | Cenário E sem saldo negativo nem pedido duplicado |
 | Correção de aprovação ✅ | "Desfazer" por 10 min (estorno no extrato, se as peças não estiverem reservadas); depois, só corrigir a autonomia, e a evolução nunca diminui | Mantém "peças nunca são retiradas" para a criança e permite corrigir engano (Cenário C) |
 | Estado no front | Web: Server Components + Server Actions + `router.refresh()` nos eventos de Realtime. Mobile: TanStack Query com invalidação pelo Realtime | Os dados do servidor têm uma fonte só; nada de duplicar estado |
@@ -114,6 +114,28 @@ As decisões marcadas com ✅ foram aceitas pelo time em 28/11/2026. Os ADRs do 
 | Chromatic | Cota gratuita limitada; o GitHub Pages basta para publicar o Storybook |
 | Push notifications | Exige serviço e conta e não é obrigatório; a notificação local às 18h fica como P2 |
 | Fotos das crianças nas tarefas | Dado pessoal de menor sem necessidade; usamos ícones e ilustrações grandes |
+
+### O que o Figma completo acrescenta
+
+O Figma ficou completo em 28/11 ([inventário](../telas.md)), e algumas telas novas trazem regras que o plano não tinha. As propostas abaixo ainda precisam ser confirmadas nos ADRs do Sprint 0.
+
+| No Figma | O que diz o briefing | Proposta | Tasks |
+| --- | --- | --- | --- |
+| Nível de confirmação "Enviar foto" | Os níveis de confirmação são decisão do grupo (p. 16) | **P2.** O ADR-001 registra como nível futuro. Se entrar: a foto mostra o resultado e nunca pessoas, fica num bucket privado da família e é apagada depois da aprovação. Até lá, o formulário oferece só "Automática" e "Responsável confirma" | S0-05, S2-07 |
+| Edição com "Só hoje" ou "Daqui para frente" | O grupo decide como lidar com alterações (Cenário A, p. 15) | "Daqui para frente" é o padrão (P0). "Só hoje" vira uma exceção da ocorrência (P1, +0,5 dia) | S0-05, S1-01, S2-07 |
+| "Estamos sem internet. Pode continuar a tarefa" | Offline não é obrigatório (p. 25) | **P1, +0,5 dia.** A tarefa continua no aparelho, e o envio fica na fila do TanStack Query até a conexão voltar. Como as RPCs são idempotentes, o reenvio não credita em dobro. Se for cortado, o texto muda para "Quando a internet voltar, você continua de onde parou" | S2-11 |
+| Convite "por e-mail" e status "Convite enviado" | Vale link, código ou equivalente; e-mail real não é obrigatório (p. 11) | O convite guarda o e-mail do convidado e gera um link com código para copiar ou compartilhar. O aceite confere o e-mail da conta. Enviar e-mail de verdade fica P2 | S1-01, S2-08 |
+| Agenda "FIAP School": "os itens chegam pela integração" | Cadastro manual é obrigatório; integração é opcional e não usa sistemas reais (p. 13) | Só o cadastro manual ("Adicionar compromisso"). A integração fica fora | S2-08 |
+| Evolução de +25, +12 e +6 por tarefa; 100 pontos por nível; 12 patentes; 16 páginas de manual | A estratégia de gamificação é do grupo (p. 21) | O ADR-002 adota esses números no lugar de 3, 2 e 1. A ordem é a mesma, e as telas já mostram esses valores | S0-06, S1-06 |
+| "Bônus de constância · 5 dias" no extrato | As conquistas não devem virar cobrança (Cenário D, p. 19) | O ADR-002 decide. Sugestão: 5 dias com tarefa feita na semana, sem exigir dias seguidos e sem perder o que já ganhou | S0-06, S1-06 |
+| Trocas: Aguardando → Combinada → Realizada | Os estados da troca são decisão do grupo (Cenário E, p. 20) | Estados: aguardando, combinada (aprovada, com o dia a combinar), realizada, recusada e cancelada. O débito continua acontecendo na aprovação | S0-06, S1-01, S1-06, S3-04, S3-05 |
+| Criança com nome do robô e ano escolar | Minimização de dados (p. 26) | O nome do robô entra; o ano escolar é opcional; o nome da escola não entra | S1-01, S2-08, S3-03 |
+| Histórico com ações das crianças e "o antes e o depois" das edições | Histórico de ações por responsável (p. 26) | O `activity_log` registra os dois papéis e guarda o antes e o depois em `data` | S1-01, S3-06 |
+| "O que avisar" por tipo de alerta e resumo no horário escolhido | Central de alertas com resumo (p. 13) | A família define o que avisar e o horário do resumo (18h por padrão). O pedido de ajuda não pode ser desligado | S1-01, S3-06 |
+
+Os nomes de pessoas e robôs nas telas são só exemplos. As fixtures e os dados de demonstração continuam com a Família Souza do código.
+
+O Figma desenha as 23 telas nos 4 formatos, mas o briefing exige menos em cada plataforma. O [inventário](../telas.md) dá a prioridade de cada tela por plataforma: o que passa da cobertura mínima (p. 6) fica P1 ou P2.
 
 ---
 
@@ -201,12 +223,12 @@ stateDiagram-v2
 | Trilha | Como ganha | Como aparece |
 | --- | --- | --- |
 | Peças (moeda) | `task.pieces` na aprovação, iguais para qualquer autonomia | Contador de peças, loja e extrato |
-| Evolução da habilidade ✅ | 3 (sozinho), 2 (com lembrete) ou 1 (com ajuda) ponto por tarefa aprovada | Peça do robô da habilidade (Hélice, Braços, Antena, Coração do peito): Rascunho → Montado → Funcionando → Turbo |
+| Evolução da habilidade ✅ | Pontos por tarefa aprovada, conforme a autonomia: sozinho > com lembrete > com ajuda (o Figma usa +25, +12 e +6) | Peça do robô da habilidade (Hélice, Braços, Antena, Coração do peito): Rascunho → Montado → Funcionando → Turbo |
 | Conquistas | Marcos de autonomia e domínio, nunca velocidade ou sequência que se perde | Patentes (Ateliê), manuais técnicos (Laboratório), peças raras, selo da família |
 
 Nada regride, não há ranking e não há comparação entre irmãos. O responsável pode desfazer uma aprovação por até 10 minutos ✅; depois disso, só corrige a autonomia, e a evolução nunca diminui.
 
-O ADR-002 ainda define os números: pontos de cada estágio, como o estágio geral do mascote deriva das 4 peças e os critérios das conquistas.
+O ADR-002 ainda fecha três pontos: os números (o Figma sugere +25, +12 e +6 por tarefa e 100 pontos por nível), como o estágio geral do mascote deriva das 4 peças e os critérios das conquistas.
 
 ---
 
@@ -282,13 +304,13 @@ Nov  Dez                                                        Jan
 
 | Sprint | Foco | Dias | Datas |
 | --- | --- | --- | --- |
-| **0** | Fundação: tokens e Storybook (feitos), Supabase, ADRs e spikes | 5 | 30/11 → 04/12 |
+| **0** | Fundação: tokens, Storybook e telas no Figma (feitos), Supabase, ADRs e spikes | 5 | 30/11 → 04/12 |
 | **1** | Núcleo: banco v2, RLS por papel, RPCs atômicas, domínio, sessão web, componentes base | 9 | 05/12 → 13/12 |
 | **2** | Rotina e confirmação nas duas plataformas, integração com o banco | 9 | 14/12 → 22/12 |
 | **3** | Gamificação, trocas, alertas, preferências, CD e segurança · congelamento de funcionalidades em 31/12 | 9 | 23/12 → 31/12 |
 | **4** | E2E, acessibilidade, documentação, vídeo, release e entrega | 8 | 01/01 → 08/01 |
 
-**Capacidade:** 3 devs × 40 dias = 120 dev-days nominais; sem os feriados (24/12 e 31/12 à tarde, 25/12 e 01/01), cerca de 108. Planejado: ~77 dev-days (~71%), dos quais 2 são P1 e cortáveis. A folga fica concentrada no Sprint 4 e absorve revisão, pareamento e imprevistos.
+**Capacidade:** 3 devs × 40 dias = 120 dev-days nominais; sem os feriados (24/12 e 31/12 à tarde, 25/12 e 01/01), cerca de 108. Planejado: ~76 dev-days dentro da janela (~70%), dos quais 3 são P1 e cortáveis. Outros 3 dias já foram feitos antes do D1 (S0-01, S0-02 e S0-09). A folga fica concentrada no Sprint 4 e absorve revisão, pareamento e imprevistos.
 
 ---
 
@@ -334,7 +356,7 @@ gh pr create --base main --title "feat(supabase): migração v2 com ocorrências
 | Login anônimo não atender o acesso da criança | Spike A no D2–D3 com plano B pronto (Edge Function) |
 | Virada de dia errada (servidor em UTC) | `Clock` com o fuso da família e testes nas viradas (23h59 e 00h00) |
 | Duplicidade com dois responsáveis | RPCs atômicas e testes de integração com chamadas em paralelo |
-| Telas que faltam no Figma | Inventário no S0-09; montar com os componentes e o protótipo HTML; desenhar no Figma só se sobrar tempo (P2) |
+| Telas do Figma com regras fora do plano | Inventário em [docs/telas.md](../telas.md) e propostas decididas nos ADRs do Sprint 0. Mudança no Figma depois do D5 entra no board como task |
 | react-native-web no Storybook com Expo SDK 58 | Spike C; plano B: documentar os nativos com capturas no MDX |
 | APK no Actions lento ou instável | Cache do Gradle; plano B: EAS Build gratuito ou build local documentado |
 | Acessibilidade descoberta tarde | Componentes com axe no Storybook desde o S1; smoke de acessibilidade em cada gate; auditoria completa no S4 |
@@ -344,7 +366,7 @@ gh pr create --base main --title "feat(supabase): migração v2 com ocorrências
 ## Verificação final (cenários de aceite do briefing)
 
 1. Clone limpo → seguir só o README → `pnpm install`, `supabase start`, migrações e `.env` → web e app sobem.
-2. **Família:** cadastrar responsável, criar Lia (8, Ateliê) e Theo (13, Laboratório), convidar o 2º responsável por código e aceitar.
+2. **Família:** cadastrar responsável, criar Lia (8, Ateliê) e Theo (13, Laboratório), convidar o 2º responsável por link com código e aceitar.
 3. **Rotina:** criar tarefa recorrente e evento escolar na web; aparecem no Meu dia do app e no painel.
 4. **Execução:** no app, Lia faz uma tarefa guiada em modo foco (avisos retidos), escolhe 1 de 3 e pede ajuda; o alerta chega na web na hora.
 5. **Confirmação:** Caio aprova uma tarefa ("fez sozinha") e Ana aprova em lote; o histórico mostra quem aprovou; o app atualiza.
@@ -365,5 +387,5 @@ gh pr create --base main --title "feat(supabase): migração v2 com ocorrências
 - [ ] Dev 1 cria o projeto gratuito no Supabase e o ambiente local ([S0-04](./sprint-0-fundacao/04-supabase-gratuito.md))
 - [ ] Dev 2 abre o ADR-001 para revisão até o D3 ([S0-05](./sprint-0-fundacao/05-adr-regras-de-tarefas.md))
 - [ ] Registrar nos ADRs 002 a 004 as decisões aceitas em 28/11, com status **aceito** ([S0-06](./sprint-0-fundacao/06-adr-gamificacao.md), [S0-07](./sprint-0-fundacao/07-adr-acesso-e-consistencia.md))
-- [ ] Dev 3 faz o inventário de telas ([S0-09](./sprint-0-fundacao/09-inventario-de-telas.md))
+- [ ] Time revisa o [inventário de telas](../telas.md) e leva aos ADRs as [propostas do Figma completo](#o-que-o-figma-completo-acrescenta) ([S0-09](./sprint-0-fundacao/09-inventario-de-telas.md))
 - [ ] Cada dev roda o seu spike até o D4 ([S0-08](./sprint-0-fundacao/08-spikes.md))

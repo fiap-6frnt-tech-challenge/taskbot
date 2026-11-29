@@ -16,11 +16,11 @@
 | 04 | ⏳ | App: alertas e fila do responsável | Dev 1 | 1.5 dia | P0 | ⬅ 02, 03 | [04-app-area-do-responsavel.md](./04-app-area-do-responsavel.md) |
 | 05 | ⏳ | Web: Painel da semana | Dev 2 | 1.5 dia | P0 | ⬅ 09 (parcial) | [05-web-painel-da-semana.md](./05-web-painel-da-semana.md) |
 | 06 | ⏳ | Web: Fila de confirmação | Dev 2 | 1 dia | P0 | ⬅ 09 | [06-web-fila-de-confirmacao.md](./06-web-fila-de-confirmacao.md) |
-| 07 | ⏳ | Web: Tarefas (rotina combinada) | Dev 2 | 2 dias | P0 | ✅ D15 | [07-web-tarefas.md](./07-web-tarefas.md) |
+| 07 | ⏳ | Web: Tarefas (rotina combinada), com "Só hoje" | Dev 2 | 2.5 dias | P0 (0.5 P1) | ✅ D15 | [07-web-tarefas.md](./07-web-tarefas.md) |
 | 08 | ⏳ | Web: Família e agenda escolar | Dev 2 | 1.5 dia | P0 | ✅ | [08-web-familia-e-agenda.md](./08-web-familia-e-agenda.md) |
 | 09 | ⏳ | Componentes de rotina (web e nativo) | Dev 3 | 1.5 dia | P0 | ✅ D15 | [09-componentes-de-rotina.md](./09-componentes-de-rotina.md) |
 | 10 | ⏳ | App: Meu dia | Dev 3 | 1.5 dia | P0 | ⬅ 03, 09 | [10-app-meu-dia.md](./10-app-meu-dia.md) |
-| 11 | ⏳ | App: tarefa guiada, temporizador, foco e ajuda | Dev 3 | 2 dias | P0 | ⬅ 10 | [11-app-tarefa-guiada-e-foco.md](./11-app-tarefa-guiada-e-foco.md) |
+| 11 | ⏳ | App: tarefa guiada, temporizador, foco e ajuda, com envio depois sem internet | Dev 3 | 2.5 dias | P0 (0.5 P1) | ⬅ 10 | [11-app-tarefa-guiada-e-foco.md](./11-app-tarefa-guiada-e-foco.md) |
 | 12 | ⏳ | App: Eu escolho | Dev 3 | 0.5 dia | P0 | ⬅ 10 | [12-app-eu-escolho.md](./12-app-eu-escolho.md) |
 
 ## Dependências

@@ -12,7 +12,10 @@
 
 ## Contexto
 
-"Meu progresso" é obrigatório (briefing p. 9). O Figma traz o mascote (8 expressões, 5 estágios, 4 cores do corpo) e as conquistas: patente de inventor, manual técnico, peça rara, selo de família e vitrine do robô, com "bloqueado = contorno tracejado, sem cinza punitivo".
+"Meu progresso" é obrigatório (briefing p. 9). O Figma traz o mascote (8 expressões, 5 estágios, 4 cores do corpo) e as conquistas: patente de inventor, manual técnico, peça rara, selo de família e vitrine do robô, com "bloqueado = contorno tracejado, sem cinza punitivo". As telas são duas:
+
+- "Oficina" (Ateliê): pasta de patentes, peças raras e selos de família;
+- "Habilidades" (Laboratório): árvore com 4 níveis por habilidade e manual técnico.
 
 ## Implementação
 

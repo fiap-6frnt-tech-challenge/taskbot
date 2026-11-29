@@ -18,7 +18,10 @@ O sistema lida com dados de crianças. O briefing pede separação de permissõe
 
 1. Revisar todas as políticas e RPCs com o checklist: papel conferido no início, `search_path` fixo, nenhuma tabela sem RLS, nenhuma RPC de responsável acessível à criança.
 2. Exclusão de dados: "Excluir perfil da criança" e "Excluir família" (cascata controlada, com confirmação).
-3. Minimização: só nome ou apelido e data de nascimento da criança; sem fotos, escola ou documento; e-mail só do responsável.
+3. Minimização:
+   - da criança, só nome ou apelido, data de nascimento, nome do robô e ano escolar (opcional);
+   - sem fotos, nome da escola ou documento;
+   - e-mail só do responsável.
 4. Limites: tentativas de PIN, validade do convite, taxa de login anônimo; mensagens genéricas de erro.
 5. Rascunho de `docs/seguranca-e-privacidade.md`:
    - papéis e permissões;

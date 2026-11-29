@@ -12,13 +12,16 @@
 
 ## Contexto
 
-O briefing pede cadastro de experiências com custo em pontos e o acompanhamento da evolução e das trocas de cada criança (p. 11). A visão geral nomeia as telas "Recompensas" ("O que a família pode viver junta") e "Trocas".
+O briefing pede cadastro de experiências com custo em pontos e o acompanhamento da evolução e das trocas de cada criança (p. 11). No Figma, são as telas "Pais · Recompensas" ("O que a família pode viver junta") e "Pais · Trocas e extrato".
 
 ## Implementação
 
 1. **Recompensas:** lista, criar, editar e arquivar (nome, ícone, custo em peças).
-2. **Trocas:** pedidos pendentes com aprovar e recusar (RPC atômica); histórico com quem decidiu e quando.
-3. **Extrato por filho:** ganhos (tarefa, autonomia), gastos (troca) e estornos, com saldo e reservado.
+2. **Trocas:**
+   - o pedido que está aguardando pode ser aprovado, com o dia combinado, ou recusado, sempre por RPC atômica;
+   - depois, "marcar como realizada";
+   - histórico com quem decidiu e quando.
+3. **Extrato por filho:** ganhos (tarefa, com quem confirmou), reservas (trocas aguardando), gastos (trocas), estornos e bônus, com saldo e reservado.
 4. **Acompanhamento:** peças do robô por habilidade (estágio e "X de Y vezes por conta própria") e conquistas da criança, sem comparar irmãos.
 
 ## Validação

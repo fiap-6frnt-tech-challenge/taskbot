@@ -12,13 +12,26 @@
 
 ## Contexto
 
-O layout `(pais)` é uma lista de 2 links. O Figma define barra lateral (desktop), barra compacta (tablet) e cabeçalho com abas inferiores (web mobile), além do item de menu com contador.
+O layout `(pais)` é uma lista de 2 links. O [Mapa de navegação](../../telas.md#navegação) do Figma define:
+
+- o contêiner de cada plataforma: barra lateral no desktop, barra compacta no tablet e cabeçalho com abas inferiores no web mobile;
+- os destinos de cada área, com os contadores;
+- o fluxo das telas de acesso.
 
 ## Implementação
 
 1. Componentes **Barra lateral**, **Barra lateral compacta**, **Item de menu** (padrão, ativo, com contador), **Barra de abas inferior** e **Cabeçalho mobile** em `@taskbot/ui`, com histórias.
-2. Layout `(pais)` responsivo: ≥ 1024 px barra de 16 rem; 640–1023 px barra compacta; < 640 px cabeçalho + abas. Itens: Painel, Fila (contador), Tarefas, Família, Agenda, Recompensas, Trocas, Alertas, Preferências.
-3. Telas de entrada com os componentes: Entrar, Criar conta, Criar família e Aceitar convite (rota com o código).
+2. Layout `(pais)` responsivo, com os pontos de quebra do mapa:
+   - **≥ 1200 px:** barra lateral de 16 rem;
+   - **768–1199 px:** barra compacta de 88 px;
+   - **< 768 px:** cabeçalho e abas.
+
+   Itens, na ordem do Figma: Painel da semana, Fila de confirmação, Trocas e extrato, Tarefas, Recompensas, Agenda escolar, Família, Alertas e Preferências. Fila, Trocas e Alertas têm contador. No web mobile, as abas são Painel, Fila, Tarefas, Família e Mais.
+3. Telas de entrada do Figma (linha "Acesso"):
+   - Entrar;
+   - Criar conta e Criar família, em etapas (Conta → Família → Pronto).
+
+   Aceitar convite (rota `/convite/<codigo>`) não tem tela própria: usa o Criar conta com o convite preenchido.
 4. Fundo de protoboard na área dos pais (some em alto contraste e baixo estímulo).
 5. Link "Pular para o conteúdo", `aria-current` no item ativo, títulos de página únicos.
 
@@ -27,3 +40,7 @@ O layout `(pais)` é uma lista de 2 links. O Figma define barra lateral (desktop
 - [ ] Navegação completa só com teclado, com foco visível, nos 3 tamanhos de tela
 - [ ] Zoom de 200% e nível A+++ sem perder conteúdo nem função
 - [ ] Lighthouse Acessibilidade ≥ 95 nas telas de entrada
+
+## Cuidados
+
+- As descrições das páginas de telas do Figma ainda falam em 1024 e 600 px. Valem os pontos de quebra do Mapa de navegação.

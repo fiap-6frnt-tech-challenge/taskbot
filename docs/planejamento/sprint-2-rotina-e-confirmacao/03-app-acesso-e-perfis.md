@@ -17,15 +17,17 @@ O briefing pede no mobile o acesso inicial pelo responsável e o acesso da crian
 ## Implementação
 
 1. Cliente Supabase do app com sessão persistida (padrão do Supabase para Expo) e TanStack Query para cache e recarga ao voltar ao app.
-2. Fluxo do ADR-003:
-   - entrada do responsável (e-mail e senha);
+2. Fluxo do ADR-003, com as telas Entrar, Quem vai usar e PIN da criança do Figma (formato App):
+   - entrada do responsável (e-mail e senha). "Criar conta" abre a web, porque o cadastro no app é P2;
    - escolha "área dos pais" ou "entregar para a criança";
    - lista de perfis (nome e cor do robô, guardados no aparelho);
-   - teclado de PIN grande e acessível;
+   - teclado de PIN do S1-10;
    - sessão da criança.
-3. Mensagens sem culpa no PIN errado e no bloqueio ("Vamos tentar de novo daqui a pouco").
-4. Rotas e abas: grupo `(crianca)` (Meu dia, Oficina, Loja) e grupo `(pais)` (Alertas, Fila, Painel); guarda de rota por papel.
-5. Sair da criança volta para a lista de perfis; voltar à área dos pais pede e-mail e senha.
+3. Mensagens sem culpa:
+   - PIN errado e bloqueio: "Vamos tentar de novo daqui a pouco";
+   - PIN esquecido: "Esqueceu? Chame um responsável: ele troca o PIN na área da família".
+4. Rotas e abas do Mapa de navegação: grupo `(crianca)` (Meu dia, Oficina, Loja) e grupo `(pais)` (Painel, Fila, Alertas); guarda de rota por papel.
+5. Para trocar de perfil, a criança segura o avatar e volta à lista de perfis. Voltar à área dos pais pede e-mail e senha.
 
 ## Validação
 

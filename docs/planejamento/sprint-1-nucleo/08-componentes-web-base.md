@@ -20,7 +20,13 @@ As telas da web usam classes soltas (`.botao`, `.cartao`) em `globals.css`. O br
 2. Componentes com as propriedades do Figma:
    - **Botão:** Estilo (Primário, Suave, Fantasma, Neutro) × Tamanho (Mini, Padrão, Grande) × modo; estados foco, desabilitado e carregando; área de toque de 48 px no Mini.
    - **Selo de status** (com símbolo e texto), **Etiqueta de habilidade**, **Carimbo**, **Barra de etapas**, **Alternador segmentado** (2 a 4 opções, como grupo de rádio), **Controle deslizante**.
-   - **Fora do Figma:** campo de texto, seleção, caixa de seleção, diálogo, aviso (toast com `aria-live`), estado vazio e carregando.
+   - **Formulários e feedback** (página do Figma):
+     - campo de texto, seleção, área de texto, caixa de seleção e opção;
+     - diálogo (confirmação, pedir ajuda, celebração e manual desbloqueado);
+     - aviso (toast com `role="status"`, que some em 5 s; o de erro fica até ser fechado);
+     - estado da tela (vazio por modo, sem itens, erro ao carregar e sem conexão);
+     - carregando (esqueleto e indicador).
+   - O campo de PIN com teclado numérico só entra na web com o [S3-08](../sprint-3-gamificacao-e-preferencias/08-web-area-da-crianca.md) (P1).
 3. Uma história por componente com todas as variantes e estados; `tags: ["autodocs"]`.
 
 ## Validação
@@ -31,4 +37,7 @@ As telas da web usam classes soltas (`.botao`, `.cartao`) em `globals.css`. O br
 
 ## Cuidados
 
-- O Figma não tem estados de interação: siga a regra de "Foco e toque" e documente na história.
+- Os estados estão na página "Formulários e feedback", com as regras escritas ao lado de cada componente. Exemplos:
+  - o rótulo fica sempre visível, nunca só o placeholder;
+  - o erro aparece com ícone e texto, não só com cor;
+  - campo desabilitado fica com 60% de opacidade e botão desabilitado com 45%, com o motivo por perto.

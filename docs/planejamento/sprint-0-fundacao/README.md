@@ -2,7 +2,9 @@
 
 **Duração:** 5 dias · 30/11 → 04/12 (D1–D5)
 **Time:** Dev 1 (Dados, segurança e plataforma) · Dev 2 (Domínio e área dos pais) · Dev 3 (Design System, app e acessibilidade)
-**Objetivo:** Registrar nos ADRs as decisões que o briefing manda documentar (regras de tarefas, gamificação, acesso da criança e consistência), subir o Supabase gratuito, derrubar os riscos técnicos com spikes e mapear as telas que faltam no Figma. No fim do sprint, o time tem schema, regras e telas definidos para construir as 5 semanas seguintes.
+**Objetivo:** Registrar nos ADRs as decisões que o briefing manda documentar (regras de tarefas, gamificação, acesso da criança e consistência), subir o Supabase gratuito e derrubar os riscos técnicos com spikes. No fim do sprint, o time tem schema, regras e telas definidos para construir as 5 semanas seguintes.
+
+**Telas:** o Figma ficou completo em 28/11, com 23 telas em 4 formatos e o mapa de navegação. O [inventário](../../telas.md) diz a prioridade e a task de cada tela. Os ADRs confirmam as [propostas](../PLANO.md#o-que-o-figma-completo-acrescenta) para o que as telas novas acrescentam.
 
 **Já decidido (28/11):** acesso da criança por login anônimo + PIN, desfazer aprovação por até 10 minutos e uma peça do robô por habilidade com 4 estágios. Os ADRs registram essas decisões com status **aceito** e detalham limites e números.
 
@@ -27,12 +29,13 @@
 | 06 | ⏳ | ADR-002 · Gamificação | Dev 2 | 1 dia | P0 | ⬅ 05 | [06-adr-gamificacao.md](./06-adr-gamificacao.md) |
 | 07 | ⏳ | ADR-003 e ADR-004 · Acesso da criança e consistência | Dev 1 | 1 dia | P0 | ⬅ 08 (A) | [07-adr-acesso-e-consistencia.md](./07-adr-acesso-e-consistencia.md) |
 | 08 | ⏳ | Spikes de risco (um por dev) | Todos | 0.5 dia cada | P0 | ✅ D2–D3 | [08-spikes.md](./08-spikes.md) |
-| 09 | ⏳ | Inventário de telas e navegação | Dev 3 | 1 dia | P0 | ✅ D1 | [09-inventario-de-telas.md](./09-inventario-de-telas.md) |
+| 09 | ✅ | Inventário de telas e navegação | Dev 3 | 1 dia | P0 | feita em 28/11 | [09-inventario-de-telas.md](./09-inventario-de-telas.md) |
 
 ## Dependências
 
 ```
 01 ✅ ──→ 02 ✅
+09 ✅ (telas) ──→ propostas do Figma nos ADRs 05, 06 e 07
 05 (regras) ──→ 06 (gamificação)
 08 Spike A ──→ 07 (acesso e consistência)
 05, 06, 07 ──→ Sprint 1 (migração v2 e domínio)
@@ -44,7 +47,7 @@ todas ──→ gate
 - [ ] ADR-001 a ADR-004 aceitos pelo time (cada um revisado por outro dev)
 - [ ] Spikes A, B e C com resultado registrado e plano B, quando preciso
 - [ ] Supabase de demonstração no ar e `supabase start` funcionando para os 3
-- [ ] Inventário de telas aprovado, com a lista das telas fora do Figma
+- [ ] Inventário de telas revisado pelo time e propostas do Figma completo decididas nos ADRs
 - [ ] Board com todas as tasks do plano
 
 ## Critério de aceite do sprint

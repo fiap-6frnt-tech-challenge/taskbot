@@ -18,7 +18,7 @@ Não há casos de uso de CRUD de tarefas, e o "hoje" vem do fuso do servidor (`t
 
 1. **Primeiro PR (D6): só tipos e portas** (`TaskRepository` v2, `OccurrenceExceptionRepository`, novos status, erros) para o Dev 1 começar o adaptador.
 2. **Fuso da família:** `Clock.today(timezone)` e `toIsoDate` no fuso da família, com testes nas viradas (23h59 e 00h00).
-3. **CRUD:** `createTask`, `updateTask` (versão e `conflito_de_versao`; vale de hoje em diante), `archiveTask`, `listTasks` com validação (título, ícone, categoria, etapas, recorrência, horário, confirmação, peças, criança).
+3. **CRUD:** `createTask`, `updateTask` (versão e `conflito_de_versao`; vale daqui para frente, e o "Só hoje" (P1) fica no S2-07), `archiveTask`, `listTasks` com validação (título, ícone, categoria, etapas, recorrência, horário, confirmação, peças, criança).
 4. **Ocorrências:** gerar as do dia a partir da recorrência e das exceções; `postponeOccurrence`, `cancelOccurrence`; status derivado `nao_realizada` para dias passados.
 5. **Meu dia e painel v2:** usar ocorrências (adiadas aparecem na nova data), contar `nao_realizada` no painel e manter a agenda escolar.
 6. Erros novos no `DomainError`: `conflito_de_versao`, `acao_nao_permitida`.

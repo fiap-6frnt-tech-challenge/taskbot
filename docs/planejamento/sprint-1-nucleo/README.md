@@ -19,7 +19,7 @@
 | 07 | ⏳ | Web: sessão e autenticação dos responsáveis | Dev 2 | 1 dia | P0 | ✅ | [07-web-sessao.md](./07-web-sessao.md) |
 | 08 | ⏳ | Componentes web base (`@taskbot/ui`) | Dev 3 | 2.5 dias | P0 | ✅ D6 | [08-componentes-web-base.md](./08-componentes-web-base.md) |
 | 09 | ⏳ | Navegação, layouts e telas de entrada | Dev 3 | 1.5 dia | P0 | ⬅ 07, 08 | [09-navegacao-e-telas-de-entrada.md](./09-navegacao-e-telas-de-entrada.md) |
-| 10 | ⏳ | Componentes nativos base e fontes no app | Dev 3 | 1.5 dia | P0 | ✅ | [10-componentes-nativos-base.md](./10-componentes-nativos-base.md) |
+| 10 | ⏳ | Componentes nativos base, formulários e feedback, fontes no app | Dev 3 | 2 dias | P0 | ✅ | [10-componentes-nativos-base.md](./10-componentes-nativos-base.md) |
 
 ## Dependências
 

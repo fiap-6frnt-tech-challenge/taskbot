@@ -12,7 +12,7 @@
 
 ## Contexto
 
-A área da criança na web é opcional (briefing p. 6), mas o E2E automatizado precisa executar uma tarefa. Uma versão mínima na web deixa a jornada inteira no Playwright.
+A área da criança na web é opcional (briefing p. 6), mas o E2E automatizado precisa executar uma tarefa. Uma versão mínima na web deixa a jornada inteira no Playwright. O Figma tem todas as telas da criança também nos formatos web. Aqui entram só Quem vai usar, PIN, Meu dia e Tarefa guiada; o resto é P2 ([inventário](../../telas.md#criança)).
 
 ## Implementação
 

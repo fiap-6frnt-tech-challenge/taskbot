@@ -12,7 +12,7 @@
 
 ## Contexto
 
-O briefing pede no mobile a consulta de alertas e pedidos de ajuda e a confirmação de tarefas pelo responsável (p. 6). O Figma tem a fila e o painel no formato de app (390 px).
+O briefing pede no mobile a consulta de alertas e pedidos de ajuda e a confirmação de tarefas pelo responsável (p. 6). O Figma tem Painel, Fila e Alertas no formato App (390 px). As outras telas dos pais também existem nesse formato, mas no app ficam P2 ([inventário](../../telas.md#responsáveis)).
 
 ## Implementação
 

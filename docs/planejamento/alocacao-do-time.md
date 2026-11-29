@@ -42,10 +42,10 @@
 | 06 | ADR-002 · Gamificação | Dev 2 | 1 | P0 | 05 (rascunho) |
 | 07 | ADR-003 e ADR-004 · Acesso da criança, permissões e consistência | Dev 1 | 1 | P0 | 08 (Spike A) |
 | 08 | Spikes de risco (um por dev) | Todos | 0.5 cada | P0 | — |
-| 09 | Inventário de telas e navegação | Dev 3 | 1 | P0 | — |
+| 09 | ✅ Inventário de telas e navegação (Figma completo) | Dev 3 | 1 | P0 | — |
 | — | **Gate** | Todos | 0.5 cada | P0 | tudo acima |
 
-**Alocado:** Dev 1 ~3.5 · Dev 2 ~3.5 · Dev 3 ~2 (+2 já feitos), de 15 dev-days.
+**Alocado:** Dev 1 ~3.5 · Dev 2 ~3.5 · Dev 3 ~1 (+3 já feitos), de 15 dev-days. Como o S0-09 já está feito, o Dev 3 pode adiantar o S1-08, que só depende do S0-02, e começar o S1-10 depois do Spike C.
 **Dep crítica:** os ADRs 001 a 004 definem o schema do Sprint 1 e precisam estar aprovados até o D5. O acesso da criança já foi decidido (28/11); o Spike A valida a decisão no D2–D3, e um eventual plano B entra no ADR-003 sem atrasar o Sprint 1.
 
 ---
@@ -65,10 +65,10 @@
 | 07 | Web: sessão e autenticação dos responsáveis | Dev 2 | 1 | P0 | S0-04, S0-08 (Spike B) |
 | 08 | Componentes web base (`@taskbot/ui`) | Dev 3 | 2.5 | P0 | S0-02 |
 | 09 | Navegação, layouts e telas de entrada | Dev 3 | 1.5 | P0 | 07, 08 |
-| 10 | Componentes nativos base e fontes no app | Dev 3 | 1.5 | P0 | S0-08 (Spike C) |
+| 10 | Componentes nativos base, formulários e feedback, fontes no app | Dev 3 | 2 | P0 | S0-08 (Spike C) |
 | — | Testes + smoke + gate | Todos | 0.5 cada | P0 | impl |
 
-**Alocado:** Dev 1 ~6.5 · Dev 2 ~6.5 · Dev 3 ~6, de 27 dev-days.
+**Alocado:** Dev 1 ~6.5 · Dev 2 ~6.5 · Dev 3 ~6.5, de 27 dev-days.
 **Deps críticas:** o adaptador (03) espera as portas novas do domínio (04 a 06). Mitigação: no D6 o Dev 2 abre um PR só com tipos e portas; o Dev 1 implementa as RPCs contra esse contrato. A tela de login (09) espera a sessão (07, ~D8); até lá o Dev 3 monta os componentes.
 
 ---
@@ -85,15 +85,15 @@
 | 04 | App: alertas e fila do responsável | Dev 1 | 1.5 | P0 | 02, 03 |
 | 05 | Web: Painel da semana | Dev 2 | 1.5 | P0 | S1-09, 09 (parcial) |
 | 06 | Web: Fila de confirmação | Dev 2 | 1 | P0 | S1-03, 09 |
-| 07 | Web: Tarefas (rotina combinada) | Dev 2 | 2 | P0 | S1-04, S1-08 |
+| 07 | Web: Tarefas (rotina combinada), com "Só hoje" | Dev 2 | 2.5 | P0 (0.5 P1) | S1-04, S1-08 |
 | 08 | Web: Família e agenda escolar | Dev 2 | 1.5 | P0 | S1-07, S1-08 |
 | 09 | Componentes de rotina (web e nativo) | Dev 3 | 1.5 | P0 | S1-08, S1-10 |
 | 10 | App: Meu dia | Dev 3 | 1.5 | P0 | 03, 09 |
-| 11 | App: tarefa guiada, temporizador, foco e ajuda | Dev 3 | 2 | P0 | S1-05, 10 |
+| 11 | App: tarefa guiada, temporizador, foco e ajuda, com envio depois sem internet | Dev 3 | 2.5 | P0 (0.5 P1) | S1-05, 10 |
 | 12 | App: Eu escolho | Dev 3 | 0.5 | P0 | S1-05, 10 |
 | — | Testes + demonstração web → mobile → web + gate | Todos | 0.5 cada | P0 | impl |
 
-**Alocado:** Dev 1 ~6 · Dev 2 ~6.5 · Dev 3 ~6, de 27 dev-days.
+**Alocado:** Dev 1 ~6 · Dev 2 ~7 (0.5 P1) · Dev 3 ~6.5 (0.5 P1), de 27 dev-days. Se o sprint atrasar, as partes P1 do 07 ("Só hoje") e do 11 (offline) são as primeiras a sair.
 **Deps críticas:** o Meu dia (10) precisa do acesso da criança (03) para rodar com dados reais. Mitigação: o Dev 3 começa em modo demonstração e troca o container quando o 03 estiver mergeado (~D17). O cartão de tarefa (09) sai nos 2 primeiros dias porque painel, fila e Meu dia usam.
 
 ---
@@ -147,7 +147,7 @@
 | Dev | S0 | S1 | S2 | S3 | S4 | Total (dev-days) |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Dev 1 — Dados, segurança e plataforma** | 3.5 | 6.5 | 6 | 5 | 4.5 | ~25.5 |
-| **Dev 2 — Domínio e área dos pais** | 3.5 | 6.5 | 6.5 | 5 (1 P1) | 5 | ~26.5 |
-| **Dev 3 — Design System, app e acessibilidade** | 2 (+2 feitos) | 6 | 6 | 4.5 (0.5 P1) | 5 (0.5 P1) | ~25.5 |
+| **Dev 2 — Domínio e área dos pais** | 3.5 | 6.5 | 7 (0.5 P1) | 5 (1 P1) | 5 | ~27 |
+| **Dev 3 — Design System, app e acessibilidade** | 1 (+3 feitos) | 6.5 | 6.5 (0.5 P1) | 4.5 (0.5 P1) | 5 (0.5 P1) | ~26.5 (3 feitos) |
 
 O Dev 1 concentra o esforço no Sprint 1 (o banco destrava todo mundo), o Dev 2 no Sprint 2 (telas dos pais) e o Dev 3 distribui entre componentes (S1 e S2) e a auditoria de acessibilidade (S4).

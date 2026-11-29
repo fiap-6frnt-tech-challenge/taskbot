@@ -18,13 +18,19 @@
 
 1. **Regras puras:**
    - peças da tarefa, iguais para qualquer autonomia;
-   - pontos de evolução por autonomia (`SKILL_XP_BY_AUTONOMY`);
+   - pontos de evolução por autonomia (`SKILL_XP_BY_AUTONOMY`), com os valores do ADR-002 (o Figma usa 25, 12 e 6);
+   - bônus de constância, se o ADR-002 mantiver;
    - "X de Y vezes por conta própria";
    - estágio de cada peça do robô (Rascunho, Montado, Funcionando, Turbo) e estágio geral do mascote, conforme o ADR-002. Isso substitui `robotStage` e `STAGE_THRESHOLDS` (3 estágios pelo XP total); atualize o teste "Hélice sobe de estágio" em `test/use-cases.test.ts`.
 2. **Porta de aprovação atômica:** o caso de uso calcula o efeito (peças, pontos, conquistas) e a porta grava tudo de uma vez com guarda de status; o adaptador em memória imita.
 3. **Extrato:** saldo = soma dos lançamentos; saldo disponível = saldo − pedidos pendentes; `getStatement(childId)`.
 4. **Conquistas:** avaliação pura das regras do ADR-002 após cada aprovação; `listAchievements`, `markAchievementSeen` (celebração só uma vez).
-5. **Trocas v2:** `requestRedemption` idempotente e contra o saldo disponível; `cancelRedemption`; `decideRedemption` atômica; recompensas: `createReward`, `updateReward`, `archiveReward`.
+5. **Trocas v2:**
+   - estados do ADR-002 (aguardando, combinada, realizada, recusada e cancelada);
+   - `requestRedemption` idempotente e contra o saldo disponível, e `cancelRedemption`;
+   - `decideRedemption` atômica, com o dia combinado;
+   - `completeRedemption` marca a troca como realizada;
+   - recompensas: `createReward`, `updateReward` e `archiveReward`.
 6. **Correções:** `undoApproval` (até 10 min depois da aprovação, sem peças reservadas; prazo pelo `Clock`) e `correctAutonomy` (evolução nunca diminui).
 
 ## Validação

@@ -21,9 +21,10 @@ O briefing pede a estratégia de gamificação documentada e testada (p. 21) e s
 
 **Falta decidir neste ADR:**
 
-- os pontos de cada estágio;
+- os pontos por autonomia e os de cada estágio. O Figma usa +25 (sozinho), +12 (com lembrete) e +6 (com ajuda) por tarefa, e 100 pontos por nível. A recomendação é adotar esses números no lugar de 3, 2 e 1, porque as telas já os mostram;
 - como o estágio geral do mascote (5 variantes no Figma, incluindo "Turbo com peças raras") deriva das 4 peças;
-- os critérios de cada conquista.
+- os critérios de cada conquista. O Figma tem 12 patentes no Ateliê e 16 páginas de manual no Laboratório;
+- o "Bônus de constância · 5 dias" que aparece no extrato do Figma. Ele não pode virar sequência que se perde: a sugestão é contar 5 dias com tarefa feita na semana, sem exigir dias seguidos.
 
 Sugestão para o estágio geral: média dos estágios das peças, arredondada para baixo. Assim, uma habilidade pouco praticada não trava o robô inteiro.
 
@@ -31,9 +32,9 @@ Sugestão para o estágio geral: média dos estágios das peças, arredondada pa
 
 1. `docs/adr/0002-gamificacao.md` (status **aceito**) e rascunho de `docs/gamificacao.md` com:
    - **Peças:** crédito na aprovação, valor da tarefa, igual para qualquer autonomia; extrato com ganhos, gastos e estornos.
-   - **Evolução:** 3, 2 ou 1 ponto por autonomia; pontos de cada estágio da peça; estágio geral do mascote; "X de Y vezes por conta própria" (indicador de domínio do painel).
+   - **Evolução:** pontos por autonomia; pontos de cada estágio da peça; estágio geral do mascote; "X de Y vezes por conta própria" (indicador de domínio do painel).
    - **Conquistas:** patentes (Ateliê), manuais técnicos (Laboratório), peças raras e selo da família, com critérios de autonomia e domínio, sem velocidade nem sequências que se perdem.
-   - **Trocas:** estados (pendente, aprovado, recusado, cancelado pela criança), saldo disponível com reserva, pedido repetido, saldo insuficiente.
+   - **Trocas:** estados com os nomes do Figma: aguardando, combinada (aprovada, com o dia a combinar), realizada, recusada e cancelada (pela criança). Também saldo disponível com reserva, pedido repetido e saldo insuficiente.
    - **Correções:** "Desfazer" por 10 min (bloqueado se as peças já estiverem reservadas numa troca) e correção de autonomia (evolução nunca diminui).
    - **Representação por idade:** Ateliê (robô, patentes, celebração) e Laboratório (árvore de habilidades, manual técnico, só brilho e carimbo).
    - **Justificativa:** motivação interna e Montessori, pedir ajuda sem penalidade, sem ranking nem comparação entre irmãos.
@@ -43,4 +44,4 @@ Sugestão para o estágio geral: média dos estágios das peças, arredondada pa
 
 - [ ] O Cenário D e o Cenário E do briefing estão respondidos ponto a ponto
 - [ ] Cada regra tem um exemplo numérico testável
-- [ ] Termos iguais aos do Figma (peças, patentes, manuais técnicos, vitrine)
+- [ ] Termos iguais aos do Figma (peças, patentes, manuais técnicos, vitrine, selos de família)

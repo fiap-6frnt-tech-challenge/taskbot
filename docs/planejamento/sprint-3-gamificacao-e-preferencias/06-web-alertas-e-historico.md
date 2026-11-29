@@ -17,9 +17,12 @@ A visão geral tem as telas "Alertas" ("Só o que importa", resumo diário às 1
 ## Implementação
 
 1. **Alertas:** pedidos de ajuda no topo, pendências (fila e trocas), agenda de amanhã; marcar como visto; atualização em tempo real e contador no menu.
-2. **Resumo do dia:** cartão "Resumo das 18h" com `dailySummary` (o que foi feito, o que aguarda, pedidos de ajuda); aparece a partir das 18h no fuso da família.
-3. **O que avisar:** preferências de alerta da família (ajuda, fila, trocas, agenda).
-4. **Quem fez o quê:** histórico paginado do `activity_log` com responsável, ação e horário (aprovações, edições, convites, trocas).
+2. **Resumo do dia:** cartão "Resumo das 18h" com `dailySummary` (o que foi feito, o que aguarda, pedidos de ajuda). Aparece no horário escolhido pela família (18h por padrão), no fuso dela.
+3. **O que avisar:**
+   - tipos de alerta: pedido de ajuda, tarefa para confirmar, pedido de troca, tarefa atrasada, resumo diário e agenda escolar;
+   - para cada tipo, a família escolhe "na hora", "com som" ou "só no resumo";
+   - o pedido de ajuda sempre chega.
+4. **Quem fez o quê:** histórico paginado do `activity_log`, com quem fez (responsável ou criança), a ação e o horário. Entram aprovações, edições (com o antes e o depois), convites e trocas.
 
 ## Validação
 

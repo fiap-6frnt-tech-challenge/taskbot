@@ -20,8 +20,9 @@ O briefing exige uma seção de regras de negócio de tarefas (p. 18) e avalia a
 2. Rascunho de `docs/regras-de-tarefas.md`, partindo de [Regras propostas](../PLANO.md#regras-propostas-a-confirmar-nos-adrs-do-sprint-0):
    - diagrama de estados (Mermaid) com transições e ator autorizado em cada uma;
    - atribuição, recorrência (uma vez, diária, semanal), horários e fuso da família;
-   - edição a partir de hoje, cópia na ocorrência e arquivamento em vez de exclusão;
-   - níveis de confirmação (automática ou responsável), critérios de conclusão, "Revisar juntos" e não realizada;
+   - edição "Daqui para frente" (padrão) ou "Só hoje" (exceção da ocorrência, P1), cópia na ocorrência e arquivamento em vez de exclusão;
+   - níveis de confirmação: "Automática" e "Responsável confirma"; "Enviar foto" (P2) entra só como nível futuro, com as regras de privacidade do [PLANO](../PLANO.md#o-que-o-figma-completo-acrescenta);
+   - critérios de conclusão, "Revisar juntos" e não realizada;
    - "Eu escolho": 1 de 3 (grupo por dia) e ordem livre (ordem do dia por período);
    - temporizador (fim não encerra), interrupção (pausada) e pedido de ajuda (marca, não estado);
    - ações repetidas e simultâneas (referência ao ADR-004);
@@ -37,4 +38,5 @@ O briefing exige uma seção de regras de negócio de tarefas (p. 18) e avalia a
 ## Cuidados
 
 - O Figma já usa os selos A fazer, Em andamento, Pausada, Aguardando, Em revisão e Feito: use os mesmos nomes.
+- A tela "Pais · Tarefas" do Figma tem os textos da edição de tarefa recorrente: "Aplicar a mudança em: Só hoje / Daqui para frente" e "Os dias anteriores ficam como estão". Use os mesmos.
 - Mantenha os valores de enum em português (convenção do repositório).

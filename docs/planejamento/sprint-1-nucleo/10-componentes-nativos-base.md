@@ -1,10 +1,10 @@
-# S1-10 — Componentes nativos base e fontes no app
+# S1-10 — Componentes nativos base, formulários e feedback, fontes no app
 
 | | |
 | --- | --- |
 | **Sprint** | [Sprint 1 — Núcleo](./README.md) |
 | **Owner** | Dev 3 (Design System, app e acessibilidade) |
-| **Duração** | 1.5 dia |
+| **Duração** | 2 dias |
 | **Prioridade** | P0 |
 | **Branch** | `dev3-app/ui-native-base` |
 | **Depende de** | S0-08 (Spike C) |
@@ -16,7 +16,9 @@ O app usa os componentes do template do Expo (`ThemedText`, `ThemedView`) e as f
 
 ## Implementação
 
-1. Pacote `packages/ui-native` (`@taskbot/ui-native`) com os mesmos nomes e props da web: Botão, Selo de status, Etiqueta de habilidade, Carimbo, Barra de etapas, Alternador segmentado, Cartão.
+1. Pacote `packages/ui-native` (`@taskbot/ui-native`) com os mesmos nomes e props da web:
+   - Botão, Selo de status, Etiqueta de habilidade, Carimbo, Barra de etapas, Alternador segmentado e Cartão;
+   - da página "Formulários e feedback" do Figma: campo de PIN com teclado numérico (teclas de 72 px, sem tempo limite), diálogo, aviso (acima das abas), estado da tela e carregando.
 2. Provedor de preferências: modo, tema, contraste, fonte de leitura, nível de fonte e baixo estímulo (lidos do perfil da criança); hook `useTokens()` que devolve as cores resolvidas (`resolveColors`).
 3. Fontes com `expo-font` (Baloo 2, Nunito, Space Grotesk, Outfit, Inter, Atkinson Hyperlegible, OpenDyslexic) e texto que soma o nível da preferência à escala do sistema.
 4. Acessibilidade nativa: `accessibilityRole`, `accessibilityState`, `accessibilityLabel` e `hitSlop` até 48 px.
