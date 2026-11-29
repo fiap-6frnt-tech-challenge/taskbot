@@ -3,6 +3,8 @@
 Rotina, autonomia e agenda escolar para famílias. Cada tarefa feita com autonomia vira uma peça do robô da criança.
 Hackathon Pós Tech FRNT · Fase 5 · tema Parenting Tools.
 
+Planejamento dos 40 dias: [docs/planejamento](docs/planejamento/README.md).
+
 ## Estrutura (monorepo pnpm + Turborepo)
 
 ```
