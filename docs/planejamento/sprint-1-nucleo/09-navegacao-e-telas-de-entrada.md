@@ -28,8 +28,8 @@ O layout `(pais)` é uma lista de 2 links. O [Mapa de navegação](../../telas.m
 
    Itens, na ordem do Figma: Painel da semana, Fila de confirmação, Trocas e extrato, Tarefas, Recompensas, Agenda escolar, Família, Alertas e Preferências. Fila, Trocas e Alertas têm contador. No web mobile, as abas são Painel, Fila, Tarefas, Família e Mais.
 3. Telas de entrada do Figma (linha "Acesso"):
-   - Entrar;
-   - Criar conta e Criar família, em etapas (Conta → Família → Pronto).
+   - Entrar. O link "Esqueci minha senha" fica escondido: a recuperação de senha é P2, porque precisa de SMTP próprio (o padrão do Supabase gratuito tem limite baixo);
+   - Criar conta e Criar família, em etapas (Conta → Família → Pronto). Neste sprint, a etapa Família cria só a família; crianças, PIN e convite entram com os casos de uso do S2-08.
 
    Aceitar convite (rota `/convite/<codigo>`) não tem tela própria: usa o Criar conta com o convite preenchido.
 4. Fundo de protoboard na área dos pais (some em alto contraste e baixo estímulo).

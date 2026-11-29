@@ -1,4 +1,4 @@
-# S0-05 — ADR-001 · Regras de tarefas
+# S0-03 — ADR-001 · Regras de tarefas
 
 | | |
 | --- | --- |
@@ -8,7 +8,7 @@
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/adr-regras-de-tarefas` |
 | **Depende de** | — |
-| **Desbloqueia** | S0-06, S1-01, S1-04, S1-05 |
+| **Desbloqueia** | S0-04, S1-01, S1-04, S1-05 |
 
 ## Contexto
 
@@ -22,7 +22,7 @@ O briefing exige uma seção de regras de negócio de tarefas (p. 18) e avalia a
    - atribuição, recorrência (uma vez, diária, semanal), horários e fuso da família;
    - edição "Daqui para frente" (padrão) ou "Só hoje" (exceção da ocorrência, P1), cópia na ocorrência e arquivamento em vez de exclusão;
    - níveis de confirmação: "Automática" e "Responsável confirma"; "Enviar foto" (P2) entra só como nível futuro, com as regras de privacidade do [PLANO](../PLANO.md#o-que-o-figma-completo-acrescenta);
-   - critérios de conclusão, "Revisar juntos" e não realizada;
+   - critérios de conclusão, "Revisar juntos" e não realizada, tratados como consequências lógicas e nunca como punição (briefing p. 3);
    - "Eu escolho": 1 de 3 (grupo por dia) e ordem livre (ordem do dia por período);
    - temporizador (fim não encerra), interrupção (pausada) e pedido de ajuda (marca, não estado);
    - ações repetidas e simultâneas (referência ao ADR-004);

@@ -7,7 +7,7 @@
 | **Duração** | 1 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/documentacao-de-produto` |
-| **Depende de** | S0-05, S0-06 |
+| **Depende de** | S0-03, S0-04 |
 | **Desbloqueia** | S4-08 |
 
 ## Contexto
@@ -16,7 +16,7 @@ O avaliador confere a coerência entre o documentado e o comportamento da aplica
 
 ## Implementação
 
-1. `docs/produto.md`: problema, público, proposta, funcionalidades e divisão web e mobile (a partir da visão geral).
+1. `docs/produto.md`: problema, público, proposta, funcionalidades e divisão web e mobile (a partir da visão geral). Inclui as escolhas de produto, como ícones e ilustrações grandes no lugar de fotos (briefing p. 8).
 2. `docs/regras-de-tarefas.md` final:
    - diagrama de estados com os atores;
    - recorrência, edição e histórico; confirmação, revisão e não realização;

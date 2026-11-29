@@ -6,7 +6,7 @@
 
 > Resumo executivo. Os detalhes ficam nas pastas de sprint:
 >
-> - [sprint-0-fundacao/](./sprint-0-fundacao/README.md): tokens, Storybook, Supabase, ADRs e spikes (D1–D5)
+> - [sprint-0-fundacao/](./sprint-0-fundacao/README.md): Supabase, ADRs, spikes, módulos e componentes web (D1–D5)
 > - [sprint-1-nucleo/](./sprint-1-nucleo/README.md): banco v2, RLS por papel, domínio, sessão web e componentes base (D6–D14)
 > - [sprint-2-rotina-e-confirmacao/](./sprint-2-rotina-e-confirmacao/README.md): fluxos principais na web e no mobile (D15–D23)
 > - [sprint-3-gamificacao-e-preferencias/](./sprint-3-gamificacao-e-preferencias/README.md): oficina, loja, alertas, preferências e CD (D24–D32)
@@ -25,7 +25,7 @@ O monorepo já tem a arquitetura (domínio, portas, adaptador Supabase, apps web
 
 | Plataforma | Obrigatório | Nosso escopo |
 | --- | --- | --- |
-| **Web** | Área completa dos responsáveis, autenticação, painel semanal e histórico, responsiva e acessível | Tudo isso + área da criança mínima (P1), usada no E2E |
+| **Web** | Área completa dos responsáveis, autenticação, painel semanal e histórico, responsiva e acessível | Tudo isso + área da criança mínima (P0), usada no E2E |
 | **Mobile** | Área completa da criança, acesso inicial pelo responsável, acesso da criança, alertas e pedidos de ajuda, confirmação de tarefas | Tudo isso, com Android como plataforma suportada (APK) |
 
 ## Requisitos do briefing → onde atendemos
@@ -46,14 +46,14 @@ O monorepo já tem a arquitetura (domínio, portas, adaptador Supabase, apps web
 | Alertas úteis | Central de alertas persistida, resumo diário (18h por padrão), "O que avisar" e pedidos de ajuda | S2-02, S3-06 |
 | Gestão de crianças e vários responsáveis | Cadastro de filhos com PIN e interface por idade; convite por link com código, ligado ao e-mail do convidado, com aceite e validade | S2-08 |
 | Recompensas e acompanhamento | Cadastro de experiências; trocas com aprovação; extrato e evolução por filho | S3-05 |
-| Personalização (5 preferências, por criança) | Fonte em 4 níveis, contraste, tema, leitura facilitada e dislexia, modo simples, baixo estímulo e sons | S0-01 ✅, S3-07, S3-10 |
-| Autenticação e permissões no backend | E-mail e senha para responsáveis; sessão própria da criança; RLS por família e por papel | S0-07, S1-02, S2-03 |
+| Personalização (5 preferências, por criança) | Fonte em 4 níveis, contraste, tema, leitura facilitada e dislexia, modo simples, baixo estímulo e sons | S3-07, S3-10 |
+| Autenticação e permissões no backend | E-mail e senha para responsáveis; sessão própria da criança; RLS por família e por papel | S0-05, S1-02, S2-03 |
 | Isolamento entre famílias e histórico por responsável | RLS testada com duas famílias; log de atividades | S1-02, S2-01, S3-06 |
 | Dados persistidos e compartilhados | Supabase como fonte única; web e mobile no mesmo projeto | S1-01, S1-03 |
-| Clean Architecture | Domínio puro, casos de uso independentes de tela, portas e adaptadores | S1-03 → S1-06 |
-| Design System | Tokens do Figma, componentes web e nativos com estados, Storybook | S0-01 ✅, S0-02 ✅, S1-08, S1-10, S2-09 |
+| Clean Architecture | Domínio puro, casos de uso independentes de tela, portas e adaptadores; módulos por funcionalidade, com a regra de dependência conferida na CI | S0-07, S1-03 → S1-06 |
+| Design System | Tokens do Figma, componentes web e nativos com estados, Storybook | S1-08, S1-10, S2-09 |
 | Acessibilidade (WCAG 2.2 AA) | Contraste testado, teclado, leitor de tela, alvos de toque, sem depender só de cor | S4-02 |
-| Testes (unitários, integração, E2E) | Vitest no domínio e nos tokens; integração com Supabase local; Playwright na jornada principal | S1-04..06, S2-01, S4-01 |
+| Testes (unitários, integração, E2E) | Vitest no domínio e nos tokens; integração com Supabase local; Playwright na jornada principal | S1-04..06, S2-01, S2-13, S4-01 |
 | CI/CD | CI em todo PR; deploy da web; APK Android na release | ✅ CI, S3-02, S4-03 |
 | Documentação e vídeo | README com os 6 tópicos do briefing; vídeo de até 15 min | S4-04, S4-05, S4-08 |
 
@@ -65,16 +65,16 @@ O monorepo já tem a arquitetura (domínio, portas, adaptador Supabase, apps web
 | --- | --- | --- | --- |
 | Domínio | Entidades, 7 casos de uso (concluir, pedir ajuda, aprovar, aprovar em lote, pedir e decidir troca, Meu dia, painel) e 12 testes | Sem CRUD (tarefas, família, convites, agenda, recompensas, preferências). Status só `aguardando` e `aprovada`. "Eu escolho" existe só como campo (`choiceGroup`, `freeOrder`). Robô com 3 estágios por XP total, mas o Figma tem 4 (Rascunho → Montado → Funcionando → Turbo) e uma peça por habilidade (Hélice, Braços, Antena, Coração do peito) | S1-04, S1-05, S1-06 |
 | Datas | `toIsoDate(new Date())` em todos os casos de uso | 🔴 Usa o fuso do servidor. A Vercel roda em UTC: depois das 21h em Brasília, "hoje" vira amanhã no Meu dia e no painel | S1-04 |
-| Consistência | `unique (task_id, date)` nas conclusões | 🔴 Aprovar e trocar fazem ler-modificar-gravar no saldo (`pieces`, `skill_xp`). Dois responsáveis aprovando juntos duplicam peças ou perdem atualização (Cenário C). `approveInBatch` não é atômico. Pedido de troca repetido vira pedidos duplicados (Cenário E) | S0-07, S1-02 |
-| Permissões | RLS por família em todas as tabelas; PIN com hash em `child_pins` | 🔴 A criança usa a sessão do responsável: no backend ela pode tudo o que ele pode, inclusive aprovar a própria tarefa e alterar o saldo. O briefing exige separação no backend (p. 26). PIN sem limite de tentativas | S0-07, S1-02 |
+| Consistência | `unique (task_id, date)` nas conclusões | 🔴 Aprovar e trocar fazem ler-modificar-gravar no saldo (`pieces`, `skill_xp`). Dois responsáveis aprovando juntos duplicam peças ou perdem atualização (Cenário C). `approveInBatch` não é atômico. Pedido de troca repetido vira pedidos duplicados (Cenário E) | S0-05, S1-02 |
+| Permissões | RLS por família em todas as tabelas; PIN com hash em `child_pins` | 🔴 A criança usa a sessão do responsável: no backend ela pode tudo o que ele pode, inclusive aprovar a própria tarefa e alterar o saldo. O briefing exige separação no backend (p. 26). PIN sem limite de tentativas | S0-05, S1-02 |
 | Banco | Uma migração com enums, RLS e RPCs de cadastro e convite | `on delete cascade` da tarefa apaga o histórico de conclusões. Sem extrato de peças, alertas persistidos, log de atividades, conquistas, exceções de ocorrência (adiar e cancelar) e versão para edição simultânea. Convite sem código nem validade | S1-01 |
 | Tempo real | `GuardianNotifier` por broadcast | Canal público `familia:<id>` sem autorização e sem persistência; o briefing pede alertas consultáveis depois (p. 13) | S2-02 |
-| Web | 3 páginas em modo demonstração (Meu dia, Painel, Fila sem ações) | Sem autenticação, CRUDs, alertas, preferências e Server Actions | S1-07, S1-09, S2-05..08, S3-05..08 |
-| Mobile | 2 telas em modo demonstração (Meu dia, Painel) | Sem acesso do responsável, perfis e PIN, tarefa guiada, foco, escolhas, oficina e loja; sobras do template do Expo (logos, tutorial) | S2-03, S2-04, S2-10..12, S3-04, S3-09, S3-10 |
-| Design System | ✅ Tokens alinhados ao Figma e testados (47 testes de contraste, níveis e CSS) · ✅ Storybook com fundamentos e barra de preferências · ✅ Figma completo: 23 telas em 4 formatos, mapa de navegação e estados ([inventário](../telas.md)) | Faltam no código os componentes (36 variantes de botão, cartão de tarefa em 10 estados, conquistas, navegação, formulários e feedback), o mascote e os ícones em SVG. Algumas telas novas trazem regras fora do plano ([ver abaixo](#o-que-o-figma-completo-acrescenta)) | S0-09 ✅, S1-08, S1-10, S2-09 |
+| Web | 3 páginas em modo demonstração (Meu dia, Painel, Fila sem ações) | Sem autenticação, CRUDs, alertas, preferências e Server Actions; telas separadas só por área (`crianca`, `pais`), sem módulos por funcionalidade | S0-07, S1-07, S1-09, S2-05..08, S3-05..08 |
+| Mobile | 2 telas em modo demonstração (Meu dia, Painel) | Sem acesso do responsável, perfis e PIN, tarefa guiada, foco, escolhas, oficina e loja; sobras do template do Expo (logos, tutorial); telas separadas só por área | S0-07, S1-10, S2-03, S2-04, S2-10..12, S3-04, S3-09, S3-10 |
+| Design System | ✅ Tokens alinhados ao Figma e testados (47 testes de contraste, níveis e CSS) · ✅ Storybook com fundamentos e barra de preferências · ✅ Figma completo: 23 telas em 4 formatos, mapa de navegação e estados ([inventário](../telas.md)) | Faltam no código os componentes (36 variantes de botão, cartão de tarefa em 10 estados, conquistas, navegação, formulários e feedback), o mascote e os ícones em SVG. Algumas telas novas trazem regras fora do plano ([ver abaixo](#o-que-o-figma-completo-acrescenta)) | S1-08, S1-10, S2-09 |
 | Testes | 12 unitários no domínio e 47 nos tokens | Sem integração, E2E nem acessibilidade automatizada | S2-01, S4-01, S4-02 |
-| CI/CD | ✅ CI com lint, typecheck, testes e build da web, do mobile e do Storybook · ✅ workflow do Storybook (publica quando o Pages estiver ativo) | Sem deploy da web, APK, testes com banco e release | S2-01, S3-02, S4-03 |
-| Documentação | README com estrutura e comandos | Faltam os 6 tópicos do briefing (p. 45): produto, arquitetura, regras, gamificação, design e acessibilidade, qualidade e operação | S0-05, S0-06, S4-04, S4-05 |
+| CI/CD | ✅ CI com lint, typecheck, testes e build da web, do mobile e do Storybook · ✅ workflow do Storybook (publica quando o Pages estiver ativo) | Sem deploy da web, APK, testes com banco, E2E e release | S2-01, S2-13, S3-02, S4-03 |
+| Documentação | README com estrutura e comandos | Faltam os 6 tópicos do briefing (p. 45): produto, arquitetura, regras, gamificação, design e acessibilidade, qualidade e operação | S0-03, S0-04, S4-04, S4-05 |
 
 ---
 
@@ -84,7 +84,7 @@ As decisões marcadas com ✅ foram aceitas pelo time em 28/11/2026. Os ADRs do 
 
 | Decisão | Escolha | Justificativa |
 | --- | --- | --- |
-| Cobertura por plataforma | Web: área dos pais completa + área da criança mínima (P1). Mobile: área da criança completa + acesso, alertas e fila do responsável | É a cobertura mínima do briefing (p. 6), com o menor retrabalho |
+| Cobertura por plataforma | Web: área dos pais completa + área da criança mínima (P0, usada no E2E). Mobile: área da criança completa + acesso, alertas e fila do responsável | É a cobertura mínima do briefing (p. 6), com o menor retrabalho |
 | Backend | Supabase gratuito (Postgres, Auth, Realtime), região São Paulo | Já é o adaptador do domínio; a RLS atende "permissões no backend"; dados no Brasil (LGPD) |
 | Acesso da criança ✅ | Login anônimo do Supabase + vínculo com o perfil por PIN (RPC com limite de tentativas). Plano B, se o Spike A mostrar limitação: usuário por criança criado por Edge Function | A criança passa a ter sessão própria, sem o token do responsável no aparelho, e a RLS distingue os papéis |
 | Consistência | Regras críticas em RPCs `security definer` atômicas (`update ... where status = ...`), chaves únicas para idempotência, saldo = soma do extrato, versão na tarefa | Ações repetidas e simultâneas não duplicam efeito (Cenários C e E, p. 34) |
@@ -121,17 +121,19 @@ O Figma ficou completo em 28/11 ([inventário](../telas.md)), e algumas telas no
 
 | No Figma | O que diz o briefing | Proposta | Tasks |
 | --- | --- | --- | --- |
-| Nível de confirmação "Enviar foto" | Os níveis de confirmação são decisão do grupo (p. 16) | **P2.** O ADR-001 registra como nível futuro. Se entrar: a foto mostra o resultado e nunca pessoas, fica num bucket privado da família e é apagada depois da aprovação. Até lá, o formulário oferece só "Automática" e "Responsável confirma" | S0-05, S2-07 |
-| Edição com "Só hoje" ou "Daqui para frente" | O grupo decide como lidar com alterações (Cenário A, p. 15) | "Daqui para frente" é o padrão (P0). "Só hoje" vira uma exceção da ocorrência (P1, +0,5 dia) | S0-05, S1-01, S2-07 |
+| Nível de confirmação "Enviar foto" | Os níveis de confirmação são decisão do grupo (p. 16) | **P2.** O ADR-001 registra como nível futuro. Se entrar: a foto mostra o resultado e nunca pessoas, fica num bucket privado da família e é apagada depois da aprovação. Até lá, o formulário oferece só "Automática" e "Responsável confirma" | S0-03, S2-07 |
+| Edição com "Só hoje" ou "Daqui para frente" | O grupo decide como lidar com alterações (Cenário A, p. 15) | "Daqui para frente" é o padrão (P0). "Só hoje" vira uma exceção da ocorrência (P1, +0,5 dia) | S0-03, S1-01, S2-07 |
 | "Estamos sem internet. Pode continuar a tarefa" | Offline não é obrigatório (p. 25) | **P1, +0,5 dia.** A tarefa continua no aparelho, e o envio fica na fila do TanStack Query até a conexão voltar. Como as RPCs são idempotentes, o reenvio não credita em dobro. Se for cortado, o texto muda para "Quando a internet voltar, você continua de onde parou" | S2-11 |
 | Convite "por e-mail" e status "Convite enviado" | Vale link, código ou equivalente; e-mail real não é obrigatório (p. 11) | O convite guarda o e-mail do convidado e gera um link com código para copiar ou compartilhar. O aceite confere o e-mail da conta. Enviar e-mail de verdade fica P2 | S1-01, S2-08 |
 | Agenda "FIAP School": "os itens chegam pela integração" | Cadastro manual é obrigatório; integração é opcional e não usa sistemas reais (p. 13) | Só o cadastro manual ("Adicionar compromisso"). A integração fica fora | S2-08 |
-| Evolução de +25, +12 e +6 por tarefa; 100 pontos por nível; 12 patentes; 16 páginas de manual | A estratégia de gamificação é do grupo (p. 21) | O ADR-002 adota esses números no lugar de 3, 2 e 1. A ordem é a mesma, e as telas já mostram esses valores | S0-06, S1-06 |
-| "Bônus de constância · 5 dias" no extrato | As conquistas não devem virar cobrança (Cenário D, p. 19) | O ADR-002 decide. Sugestão: 5 dias com tarefa feita na semana, sem exigir dias seguidos e sem perder o que já ganhou | S0-06, S1-06 |
-| Trocas: Aguardando → Combinada → Realizada | Os estados da troca são decisão do grupo (Cenário E, p. 20) | Estados: aguardando, combinada (aprovada, com o dia a combinar), realizada, recusada e cancelada. O débito continua acontecendo na aprovação | S0-06, S1-01, S1-06, S3-04, S3-05 |
+| Evolução de +25, +12 e +6 por tarefa; 100 pontos por nível; 4 níveis com nome em cada habilidade; 12 patentes; 16 páginas de manual | A estratégia de gamificação é do grupo (p. 21) | O ADR-002 adota esses números no lugar de 3, 2 e 1 e registra os nomes dos níveis. A ordem é a mesma, e as telas já mostram esses valores | S0-04, S1-06, S3-09 |
+| "Bônus de constância · 5 dias" no extrato | As conquistas não devem virar cobrança (Cenário D, p. 19) | O ADR-002 decide. Sugestão: 5 dias com tarefa feita na semana, sem exigir dias seguidos e sem perder o que já ganhou | S0-04, S1-06 |
+| Trocas: Aguardando → Combinada → Realizada | Os estados da troca são decisão do grupo (Cenário E, p. 20) | Estados: aguardando, combinada (aprovada, com o dia a combinar), realizada, recusada e cancelada. O débito continua acontecendo na aprovação | S0-04, S1-01, S1-06, S3-04, S3-05 |
 | Criança com nome do robô e ano escolar | Minimização de dados (p. 26) | O nome do robô entra; o ano escolar é opcional; o nome da escola não entra | S1-01, S2-08, S3-03 |
 | Histórico com ações das crianças e "o antes e o depois" das edições | Histórico de ações por responsável (p. 26) | O `activity_log` registra os dois papéis e guarda o antes e o depois em `data` | S1-01, S3-06 |
 | "O que avisar" por tipo de alerta e resumo no horário escolhido | Central de alertas com resumo (p. 13) | A família define o que avisar e o horário do resumo (18h por padrão). O pedido de ajuda não pode ser desligado | S1-01, S3-06 |
+| Experiências que "viram selo de família" (ex.: "Cozinhar juntos") | Recompensas com nome e custo (p. 11) | O ADR-002 define quais experiências dão selo de família quando a troca é realizada, e o cadastro de recompensas ganha essa opção | S0-04, S1-01, S1-06, S3-04, S3-05 |
+| "Esqueci minha senha" na tela Entrar | O briefing não pede; e-mail é opcional (p. 13) | **P2.** Precisa de SMTP próprio, porque o padrão do Supabase gratuito tem limite baixo. Até lá, o link não aparece | S1-09 |
 
 Os nomes de pessoas e robôs nas telas são só exemplos. As fixtures e os dados de demonstração continuam com a Família Souza do código.
 
@@ -257,16 +259,16 @@ O ADR-002 ainda fecha três pontos: os números (o Figma sugere +25, +12 e +6 po
 | --- | --- | --- |
 | Experiência da criança (8) | Meu dia, tarefa guiada, foco, escolhas, ajuda, oficina e loja no app | S2-10..12, S3-04, S3-09 |
 | Experiência dos responsáveis (9) | Família, convites, tarefas, painel, fila, agenda e alertas na web | S2-05..08, S3-05, S3-06 |
-| Regras de tarefas e gamificação (7) | ADRs, documentos e testes das regras | S0-05, S0-06, S1-04..06, S4-05 |
+| Regras de tarefas e gamificação (7) | ADRs, documentos e testes das regras | S0-03, S0-04, S1-04..06, S4-05 |
 | Persistência e integração (6) | Mesmo Supabase nas duas plataformas, Realtime e jornada web → mobile → web | S1-01..03, S2-02 |
-| Preferências e personalização (8) | 5 preferências por criança, persistidas e aplicadas | S0-01 ✅, S3-07, S3-10 |
+| Preferências e personalização (8) | 5 preferências por criança, persistidas e aplicadas | S3-07, S3-10 |
 | Interação e semântica (6) | Teclado, foco, leitor de tela, rótulos e alvos de toque | S1-08, S1-10, S4-02 |
 | Clareza e feedback (3) + evidências (3) | Estados de interface, carimbo e mensagens; relatório de acessibilidade | S2-09, S2-11, S4-02 |
-| Clean Architecture (6) | Domínio isolado, portas e adaptadores, regra de dependência | S1-03..06, S4-04 |
-| Design System (4) | Tokens, componentes com estados e Storybook | S0-01 ✅, S0-02 ✅, S1-08, S1-10, S2-09 |
-| Segurança e privacidade (5) | RLS por família e papel, convites, LGPD | S0-07, S1-02, S3-03 |
+| Clean Architecture (6) | Domínio isolado, portas e adaptadores, módulos por funcionalidade e regra de dependência na CI | S0-07, S1-03..06, S4-04 |
+| Design System (4) | Tokens, componentes com estados e Storybook | S1-08, S1-10, S2-09 |
+| Segurança e privacidade (5) | RLS por família e papel, convites, LGPD | S0-05, S1-02, S3-03 |
 | Web (10) e mobile (10) | Cobertura mínima, responsividade e toque | Sprints 1 a 3 |
-| Testes e CI/CD (10) | Unitários, integração, E2E, pipeline e entrega | S2-01, S3-02, S4-01, S4-03 |
+| Testes e CI/CD (10) | Unitários, integração, E2E, pipeline e entrega | S2-01, S2-13, S3-02, S4-01, S4-03 |
 | Documentação e vídeo (5) | README com os 6 tópicos e vídeo de até 15 min | S4-04, S4-05, S4-08 |
 
 ---
@@ -304,19 +306,19 @@ Nov  Dez                                                        Jan
 
 | Sprint | Foco | Dias | Datas |
 | --- | --- | --- | --- |
-| **0** | Fundação: tokens, Storybook e telas no Figma (feitos), Supabase, ADRs e spikes | 5 | 30/11 → 04/12 |
+| **0** | Fundação: Supabase, ADRs, spikes, módulos e componentes web (adiantados) | 5 | 30/11 → 04/12 |
 | **1** | Núcleo: banco v2, RLS por papel, RPCs atômicas, domínio, sessão web, componentes base | 9 | 05/12 → 13/12 |
 | **2** | Rotina e confirmação nas duas plataformas, integração com o banco | 9 | 14/12 → 22/12 |
 | **3** | Gamificação, trocas, alertas, preferências, CD e segurança · congelamento de funcionalidades em 31/12 | 9 | 23/12 → 31/12 |
 | **4** | E2E, acessibilidade, documentação, vídeo, release e entrega | 8 | 01/01 → 08/01 |
 
-**Capacidade:** 3 devs × 40 dias = 120 dev-days nominais; sem os feriados (24/12 e 31/12 à tarde, 25/12 e 01/01), cerca de 108. Planejado: ~76 dev-days dentro da janela (~70%), dos quais 3 são P1 e cortáveis. Outros 3 dias já foram feitos antes do D1 (S0-01, S0-02 e S0-09). A folga fica concentrada no Sprint 4 e absorve revisão, pareamento e imprevistos.
+**Capacidade:** 3 devs × 40 dias = 120 dev-days nominais; sem os feriados (24/12 e 31/12 à tarde, 25/12 e 01/01), cerca de 108. Planejado: ~76 dev-days (~70%), dos quais 2 são P1 e cortáveis: "Só hoje", envio sem internet, nativos no Storybook e Storybook final. A folga fica concentrada no Sprint 4 e absorve revisão, pareamento e imprevistos. Se o time não trabalhar nos fins de semana, a capacidade cai para 81 dev-days (27 dias úteis por dev) e a folga fica em ~6%; nesse caso, as P1 são as primeiras a sair.
 
 ---
 
 ## Convenções (todas as sprints)
 
-1. **Regra de dependência:** domínio sem framework nem IO; apps chamam casos de uso; só o adaptador fala com o Supabase.
+1. **Regra de dependência:** domínio sem framework nem IO; apps chamam casos de uso; só o adaptador fala com o Supabase. Cada tela fica no módulo da sua funcionalidade, e um módulo só importa o `index.ts` de outro. A CI confere essas regras (S0-07).
 2. **Mudou uma porta?** Atualize `ports/index.ts`, `testing/in-memory.ts` e `supabase-adapter/src/repositories.ts` no mesmo PR.
 3. **Regra crítica é atômica:** aprovação, troca e conclusão passam por RPC com guarda de status e chave única. Nunca ler-modificar-gravar saldo no app.
 4. **Datas** só pelo `Clock` no fuso da família; `"AAAA-MM-DD"` nas datas de calendário.
@@ -349,7 +351,7 @@ gh pr create --base main --title "feat(supabase): migração v2 com ocorrências
 
 | Risco | Mitigação |
 | --- | --- |
-| Escopo grande para 40 dias | Prioridades P0, P1 e P2; gate em cada sprint; cortes já definidos (P1: área da criança na web, nativos no Storybook) |
+| Escopo grande para 40 dias | Prioridades P0, P1 e P2; gate em cada sprint; cortes já definidos (P1: "Só hoje", envio sem internet, nativos no Storybook e Storybook final) |
 | Feriados no fim do ano | Sprint 3 com menos carga; congelamento de funcionalidades em 31/12; Sprint 4 só para qualidade e entrega |
 | Supabase gratuito pausa projeto parado | Workflow agendado de keep-alive; conferir o projeto antes de enviar a entrega |
 | Limite de e-mails do Supabase Auth | Confirmação de e-mail desligada na demonstração; convites por código, sem e-mail |
@@ -382,10 +384,12 @@ gh pr create --base main --title "feat(supabase): migração v2 com ocorrências
 
 ## Próximos passos imediatos (D1, 30/11)
 
-- [ ] Criar o board e as labels a partir deste plano ([S0-03](./sprint-0-fundacao/03-board-e-fluxo-de-git.md))
+- [ ] Criar o board e as labels a partir deste plano ([S0-01](./sprint-0-fundacao/01-board-e-fluxo-de-git.md))
 - [ ] Ativar o GitHub Pages (Settings → Pages → GitHub Actions) e rodar o workflow do Storybook
-- [ ] Dev 1 cria o projeto gratuito no Supabase e o ambiente local ([S0-04](./sprint-0-fundacao/04-supabase-gratuito.md))
-- [ ] Dev 2 abre o ADR-001 para revisão até o D3 ([S0-05](./sprint-0-fundacao/05-adr-regras-de-tarefas.md))
-- [ ] Registrar nos ADRs 002 a 004 as decisões aceitas em 28/11, com status **aceito** ([S0-06](./sprint-0-fundacao/06-adr-gamificacao.md), [S0-07](./sprint-0-fundacao/07-adr-acesso-e-consistencia.md))
-- [ ] Time revisa o [inventário de telas](../telas.md) e leva aos ADRs as [propostas do Figma completo](#o-que-o-figma-completo-acrescenta) ([S0-09](./sprint-0-fundacao/09-inventario-de-telas.md))
-- [ ] Cada dev roda o seu spike até o D4 ([S0-08](./sprint-0-fundacao/08-spikes.md))
+- [ ] Dev 1 cria o projeto gratuito no Supabase e o ambiente local ([S0-02](./sprint-0-fundacao/02-supabase-gratuito.md))
+- [ ] Dev 2 abre o ADR-001 para revisão até o D3 ([S0-03](./sprint-0-fundacao/03-adr-regras-de-tarefas.md))
+- [ ] Registrar nos ADRs 002 a 004 as decisões aceitas em 28/11, com status **aceito** ([S0-04](./sprint-0-fundacao/04-adr-gamificacao.md), [S0-05](./sprint-0-fundacao/05-adr-acesso-e-consistencia.md))
+- [ ] Time revisa o [inventário de telas](../telas.md) e leva aos ADRs as [propostas do Figma completo](#o-que-o-figma-completo-acrescenta)
+- [ ] Dev 3 organiza os módulos dos apps ([S0-07](./sprint-0-fundacao/07-modulos-e-regra-de-dependencia.md)) e começa os componentes web ([S1-08](./sprint-1-nucleo/08-componentes-web-base.md))
+- [ ] Quem cuida do Figma faz os [ajustes pendentes](./sprint-0-fundacao/README.md#ajustes-no-figma)
+- [ ] Cada dev roda o seu spike até o D4 ([S0-06](./sprint-0-fundacao/06-spikes.md))

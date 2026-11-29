@@ -10,9 +10,9 @@
 
 | # | Status | Task | Owner | Duração | Prio | Paralela? | Arquivo |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | ⏳ | E2E com Playwright | Dev 2 | 1.5 dia | P0 | ✅ D34 | [01-e2e-playwright.md](./01-e2e-playwright.md) |
+| 01 | ⏳ | E2E com Playwright | Dev 2 | 1 dia | P0 | ✅ D34 | [01-e2e-playwright.md](./01-e2e-playwright.md) |
 | 02 | ⏳ | Auditoria de acessibilidade e evidências | Dev 3 | 2 dias | P0 | ✅ D34 | [02-auditoria-de-acessibilidade.md](./02-auditoria-de-acessibilidade.md) |
-| 03 | ⏳ | CI final e release automatizada | Dev 1 | 1 dia | P0 | ⬅ 01 | [03-ci-final-e-release.md](./03-ci-final-e-release.md) |
+| 03 | ⏳ | CI final e release automatizada | Dev 1 | 0.5 dia | P0 | ⬅ 01 | [03-ci-final-e-release.md](./03-ci-final-e-release.md) |
 | 04 | ⏳ | Documentação técnica e README final | Dev 1 | 2 dias | P0 | ✅ D34 | [04-documentacao-tecnica.md](./04-documentacao-tecnica.md) |
 | 05 | ⏳ | Documentação de produto, regras e gamificação | Dev 2 | 1 dia | P0 | ✅ | [05-documentacao-de-produto.md](./05-documentacao-de-produto.md) |
 | 06 | ⏳ | Correções da auditoria | Dev 2 + Dev 3 | 1 dia cada | P0 | ⬅ 02 | [06-correcoes-da-auditoria.md](./06-correcoes-da-auditoria.md) |

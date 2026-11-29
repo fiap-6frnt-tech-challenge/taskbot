@@ -5,7 +5,7 @@
 | **Status** | proposto |
 | **Data** | AAAA-MM-DD |
 | **Autor** | Dev N (track) |
-| **Task** | link para a task (ex.: [S0-05](../planejamento/sprint-0-fundacao/05-adr-regras-de-tarefas.md)) |
+| **Task** | link para a task (ex.: [S0-03](../planejamento/sprint-0-fundacao/03-adr-regras-de-tarefas.md)) |
 | **Briefing** | página(s) do briefing que motivam a decisão |
 
 > Copie este arquivo para `NNNN-titulo-em-kebab-case.md` (ex.: `0001-regras-de-tarefas.md`) e apague as instruções em itálico.

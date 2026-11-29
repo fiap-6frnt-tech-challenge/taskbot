@@ -7,7 +7,7 @@
 | **Duração** | 2 dias |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/dominio-tarefas` |
-| **Depende de** | S0-05 |
+| **Depende de** | S0-03 |
 | **Desbloqueia** | S1-03, S1-05, S2-05, S2-07 |
 
 ## Contexto

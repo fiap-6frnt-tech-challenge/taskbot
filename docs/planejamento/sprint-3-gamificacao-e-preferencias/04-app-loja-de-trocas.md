@@ -16,7 +16,7 @@ A loja ("Troque peças por momentos") é obrigatória na área da criança (brie
 
 ## Implementação
 
-1. Lista de experiências ativas da família com custo e o "saldo disponível" (saldo − pedidos pendentes) explicado em linguagem simples.
+1. Lista de experiências ativas da família com custo, a marca "vira selo de família" e o "saldo disponível" (saldo − pedidos aguardando) explicado em linguagem simples.
 2. Pedir troca com confirmação; botão desabilitado com o motivo quando falta saldo ("Faltam 3 peças. Que tal uma tarefa da noite?").
 3. "Meus pedidos" com os estados do ADR-002:
    - aguardando, que a criança pode cancelar;

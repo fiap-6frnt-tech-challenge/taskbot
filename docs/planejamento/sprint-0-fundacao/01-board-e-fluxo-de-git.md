@@ -1,4 +1,4 @@
-# S0-03 — Board, fluxo de Git e templates
+# S0-01 — Board, fluxo de Git e templates
 
 | | |
 | --- | --- |

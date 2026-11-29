@@ -7,7 +7,7 @@
 | **Duração** | 1.5 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/familia-e-agenda` |
-| **Depende de** | S1-07, S1-08 |
+| **Depende de** | S1-07, S1-08, S1-09 |
 | **Desbloqueia** | S2-03, S3-01 |
 
 ## Contexto
@@ -25,6 +25,7 @@ O briefing pede gestão de vários filhos, convite com aceite para outro respons
    - lista de responsáveis com as mesmas permissões.
 3. **Agenda:** `createSchoolEvent`, `updateSchoolEvent` e `deleteSchoolEvent` (prova, entrega ou evento, criança, data e horário); aparece no Meu dia e no painel. Só cadastro manual ("Adicionar compromisso"): a integração com a FIAP School citada no Figma é opcional no briefing (p. 13) e fica fora.
 4. Tudo registrado no `activity_log`.
+5. **Criar família:** ligar ao cadastro em etapas do S1-09 as etapas de crianças, PIN e convite.
 
 ## Validação
 

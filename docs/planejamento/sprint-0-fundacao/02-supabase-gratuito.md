@@ -1,4 +1,4 @@
-# S0-04 — Supabase gratuito e ambiente local
+# S0-02 — Supabase gratuito e ambiente local
 
 | | |
 | --- | --- |
@@ -8,7 +8,7 @@
 | **Prioridade** | P0 |
 | **Branch** | `dev1-dados/supabase` |
 | **Depende de** | — |
-| **Desbloqueia** | S0-08, S1-01, S1-07 |
+| **Desbloqueia** | S0-06, S1-01, S1-07 |
 
 ## Contexto
 

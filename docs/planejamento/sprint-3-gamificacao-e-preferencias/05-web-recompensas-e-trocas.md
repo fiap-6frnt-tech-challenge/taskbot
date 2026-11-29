@@ -16,7 +16,7 @@ O briefing pede cadastro de experiências com custo em pontos e o acompanhamento
 
 ## Implementação
 
-1. **Recompensas:** lista, criar, editar e arquivar (nome, ícone, custo em peças).
+1. **Recompensas:** lista, criar, editar e arquivar (nome, ícone, custo em peças e se vira selo de família).
 2. **Trocas:**
    - o pedido que está aguardando pode ser aprovado, com o dia combinado, ou recusado, sempre por RPC atômica;
    - depois, "marcar como realizada";

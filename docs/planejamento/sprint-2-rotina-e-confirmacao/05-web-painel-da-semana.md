@@ -7,7 +7,7 @@
 | **Duração** | 1.5 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/painel` |
-| **Depende de** | S1-09, S2-09 (parcial) |
+| **Depende de** | S1-09, S2-09 |
 | **Desbloqueia** | S4-01 |
 
 ## Contexto

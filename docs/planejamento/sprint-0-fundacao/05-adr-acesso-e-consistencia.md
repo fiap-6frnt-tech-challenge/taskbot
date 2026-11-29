@@ -1,4 +1,4 @@
-# S0-07 — ADR-003 e ADR-004 · Acesso da criança, permissões e consistência
+# S0-05 — ADR-003 e ADR-004 · Acesso da criança, permissões e consistência
 
 | | |
 | --- | --- |
@@ -7,7 +7,7 @@
 | **Duração** | 1 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev1-dados/adr-acesso-e-consistencia` |
-| **Depende de** | S0-08 (Spike A) |
+| **Depende de** | S0-06 (Spike A) |
 | **Desbloqueia** | S1-01, S1-02, S2-03 |
 
 ## Contexto

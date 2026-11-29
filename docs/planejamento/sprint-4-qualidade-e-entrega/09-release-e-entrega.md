@@ -22,7 +22,7 @@ A entrega na plataforma da FIAP é um arquivo `.txt` ou `.docx` com os links (br
    - link do vídeo;
    - links da web, do APK e do Storybook;
    - caminho do README;
-   - conta do avaliador ou procedimento de cadastro.
+   - conta do avaliador (ou procedimento de cadastro) e os PINs das crianças de exemplo.
 4. Conferir que o repositório está público e que todos os links abrem em janela anônima.
 
 ## Validação

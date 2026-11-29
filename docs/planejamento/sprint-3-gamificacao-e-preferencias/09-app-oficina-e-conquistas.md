@@ -20,7 +20,7 @@
 ## Implementação
 
 1. **Mascote** em SVG (`react-native-svg` e versão web): expressões e estágios do Figma, cor do corpo escolhida pelo responsável; texto alternativo com a expressão e as peças.
-2. **Oficina ("Projeto Hélice"):** o robô montado; uma peça por habilidade com o estágio; "peças por autonomia"; Ateliê com patentes, Laboratório com manuais técnicos e árvore de habilidades.
+2. **Oficina ("Projeto Hélice"):** o robô montado; uma peça por habilidade com o estágio; "peças por autonomia"; Ateliê com patentes, Laboratório com manuais técnicos e árvore de habilidades (4 níveis com nome em cada habilidade, conforme o ADR-002).
 3. **Conquistas:** ganhas e bloqueadas (tracejado), peças raras e vitrine; nada some.
 4. **Celebração:** ao abrir o Meu dia depois de uma conquista nova (`markAchievementSeen`): peça encaixando, faíscas e melodia, conforme a tabela de "Movimento e som"; uma vez só; estática no baixo estímulo.
 5. Componentes de conquista também em `@taskbot/ui`, para o acompanhamento na web (S3-05).

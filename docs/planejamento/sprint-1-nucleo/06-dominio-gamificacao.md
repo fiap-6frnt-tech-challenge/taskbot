@@ -7,7 +7,7 @@
 | **Duração** | 1.5 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/dominio-gamificacao` |
-| **Depende de** | S0-06 |
+| **Depende de** | S0-04 |
 | **Desbloqueia** | S1-03, S3-04, S3-05, S3-09 |
 
 ## Contexto
@@ -24,7 +24,7 @@
    - estágio de cada peça do robô (Rascunho, Montado, Funcionando, Turbo) e estágio geral do mascote, conforme o ADR-002. Isso substitui `robotStage` e `STAGE_THRESHOLDS` (3 estágios pelo XP total); atualize o teste "Hélice sobe de estágio" em `test/use-cases.test.ts`.
 2. **Porta de aprovação atômica:** o caso de uso calcula o efeito (peças, pontos, conquistas) e a porta grava tudo de uma vez com guarda de status; o adaptador em memória imita.
 3. **Extrato:** saldo = soma dos lançamentos; saldo disponível = saldo − pedidos pendentes; `getStatement(childId)`.
-4. **Conquistas:** avaliação pura das regras do ADR-002 após cada aprovação; `listAchievements`, `markAchievementSeen` (celebração só uma vez).
+4. **Conquistas:** avaliação pura das regras do ADR-002 após cada aprovação e cada troca realizada (selo de família); `listAchievements`, `markAchievementSeen` (celebração só uma vez).
 5. **Trocas v2:**
    - estados do ADR-002 (aguardando, combinada, realizada, recusada e cancelada);
    - `requestRedemption` idempotente e contra o saldo disponível, e `cancelRedemption`;

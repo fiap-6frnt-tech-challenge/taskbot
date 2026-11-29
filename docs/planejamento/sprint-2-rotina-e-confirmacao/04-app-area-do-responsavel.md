@@ -17,7 +17,7 @@ O briefing pede no mobile a consulta de alertas e pedidos de ajuda e a confirma�
 ## Implementação
 
 1. **Alertas:** lista com pedido de ajuda em destaque, resumo do dia e "marcar como visto"; atualização em tempo real.
-2. **Fila:** componente "Aprovação (mobile)" com a autonomia (Fez sozinho, Com lembrete, Com ajuda), Aprovar, Revisar juntos e "Aprovar todas" (lote), além de "Aprovadas hoje" com quem aprovou.
+2. **Fila:** componente "Aprovação (mobile)" com a autonomia (Fez sozinho, Com lembrete, Com ajuda), Aprovar, Revisar juntos e "Aprovar todas" (lote), além de "Aprovadas hoje" com quem aprovou. A autonomia já vem marcada, como no S2-06, para aprovar com 1 toque.
 3. **Painel:** versão compacta do painel da semana (reaproveita o caso de uso da web).
 4. Feedback: carimbo "Aprovado", desfazer por 10 min e mensagem quando outro responsável já aprovou.
 

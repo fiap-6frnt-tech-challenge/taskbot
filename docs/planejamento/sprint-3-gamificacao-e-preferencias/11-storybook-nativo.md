@@ -7,7 +7,7 @@
 | **Duração** | 0.5 dia |
 | **Prioridade** | P1 |
 | **Branch** | `dev3-app/storybook-nativo` |
-| **Depende de** | S0-08 (Spike C), S2-09 |
+| **Depende de** | S0-06 (Spike C), S2-09 |
 | **Desbloqueia** | S4-07 |
 
 ## Contexto

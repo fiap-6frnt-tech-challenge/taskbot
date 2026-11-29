@@ -7,7 +7,7 @@
 | **Duração** | 1 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/sessao` |
-| **Depende de** | S0-04, S0-08 (Spike B) |
+| **Depende de** | S0-02, S0-06 (Spike B) |
 | **Desbloqueia** | S1-09, S2-05 a S2-08, S3-02 |
 
 ## Contexto

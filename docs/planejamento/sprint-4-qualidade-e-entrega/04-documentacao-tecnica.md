@@ -18,7 +18,7 @@ O README deve apontar para visão do produto, arquitetura, regras de tarefas, ga
 
 1. `docs/arquitetura.md`:
    - diagrama de componentes;
-   - dependências entre pacotes;
+   - dependências entre pacotes e módulos (diagrama gerado pela regra de dependência do S0-07);
    - persistência (tabelas, RLS, RPCs);
    - comunicação (Realtime);
    - decisões, com link para os ADRs.

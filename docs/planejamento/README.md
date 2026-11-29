@@ -18,7 +18,7 @@ Planejamento do **TaskBot**, o projeto final do Hackathon Pós Tech FRNT · Fase
 
 | Sprint | Foco | Dias | Datas |
 | --- | --- | --- | --- |
-| **[0 — Fundação](./sprint-0-fundacao/README.md)** | Tokens, Storybook e telas no Figma (feitos), Supabase gratuito, regras de tarefas e gamificação, acesso da criança, spikes | 5 | 30/11 → 04/12 |
+| **[0 — Fundação](./sprint-0-fundacao/README.md)** | Supabase gratuito, regras de tarefas e gamificação, acesso da criança, spikes, módulos dos apps e componentes web (adiantados) | 5 | 30/11 → 04/12 |
 | **[1 — Núcleo](./sprint-1-nucleo/README.md)** | Banco v2 com RLS por papel e RPCs atômicas, domínio completo, sessão web, componentes base | 9 | 05/12 → 13/12 |
 | **[2 — Rotina e confirmação](./sprint-2-rotina-e-confirmacao/README.md)** | Painel, fila, tarefas, família e agenda (web); Meu dia, tarefa guiada, foco, ajuda e escolhas (mobile); integração | 9 | 14/12 → 22/12 |
 | **[3 — Gamificação e preferências](./sprint-3-gamificacao-e-preferencias/README.md)** | Oficina, loja, trocas, alertas, preferências aplicadas, entrega contínua, segurança (feriados) | 9 | 23/12 → 31/12 |
@@ -29,7 +29,7 @@ Cada pasta de sprint tem um `README.md` (objetivo, ordem de execução, dependê
 ## Como usar
 
 1. Leia o **[PLANO.md](./PLANO.md)**, principalmente "Ponto de partida", "Decisões" e "Regras propostas".
-2. Crie o board a partir das tasks ([S0-03](./sprint-0-fundacao/03-board-e-fluxo-de-git.md)) e distribua conforme o **[alocacao-do-time.md](./alocacao-do-time.md)**.
+2. Crie o board a partir das tasks ([S0-01](./sprint-0-fundacao/01-board-e-fluxo-de-git.md)) e distribua conforme o **[alocacao-do-time.md](./alocacao-do-time.md)**.
 3. Em cada sprint, siga o `README.md` da pasta e os arquivos de task na ordem indicada.
 4. Feche cada sprint pelo gate antes de avançar.
 

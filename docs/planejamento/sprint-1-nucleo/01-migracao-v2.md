@@ -7,7 +7,7 @@
 | **Duração** | 2 dias |
 | **Prioridade** | P0 |
 | **Branch** | `dev1-dados/migracao-v2` |
-| **Depende de** | S0-05, S0-06, S0-07 |
+| **Depende de** | S0-03, S0-04, S0-05 |
 | **Desbloqueia** | S1-02, S1-03 |
 
 ## Contexto
@@ -30,7 +30,7 @@ Nova migração (`supabase/migrations/20261205000000_v2.sql`), sem alterar a ini
 8. **Alertas e histórico:** `alerts (family_id, child_id, kind, ref_id, created_at, read_at)` e `activity_log (family_id, actor_guardian_id, actor_child_id, action, entity, entity_id, data, created_at)`. Nas edições, `data` guarda o antes e o depois.
 9. **Convites:** `email` do convidado, `code` único (8 caracteres), `expires_at` (48 h) e `revoked_at`.
 10. **PIN:** `failed_attempts`, `locked_until` em `child_pins`; `child_sessions (auth_uid, child_id, expires_at)`.
-11. **Trocas:** status do ADR-002 (aguardando, combinada, realizada, recusada e cancelada) e `scheduled_for` (dia combinado); `unique (child_id, reward_id) where status = 'aguardando'`.
+11. **Trocas:** status do ADR-002 (aguardando, combinada, realizada, recusada e cancelada) e `scheduled_for` (dia combinado); `unique (child_id, reward_id) where status = 'aguardando'`; em `rewards`, `family_seal` (a troca realizada vira selo de família).
 12. Índices para as consultas de painel, fila e alertas; `family_id` desnormalizado em toda tabela nova.
 
 ## Validação

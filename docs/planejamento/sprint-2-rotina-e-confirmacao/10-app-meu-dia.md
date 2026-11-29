@@ -17,7 +17,7 @@
 ## Implementação
 
 1. Cabeçalho com data, saudação e contador de peças; mensagem do mascote (Ateliê).
-2. Próxima tarefa em destaque (cartão grande com "Começar") e linha do tempo manhã, tarde e noite, com "agora" no período atual.
+2. Próxima tarefa em destaque (cartão grande, com o ícone da tarefa em tamanho grande e "Começar") e linha do tempo manhã, tarde e noite, com "agora" no período atual. O briefing pede "fotos ou imagens grandes" (p. 8): usamos ícones e ilustrações grandes, sem fotos, por causa da LGPD.
 3. "Da escola": eventos da agenda com data relativa ("Sex · Entrega: …").
 4. Laboratório: resumo em cartões de estatística, linhas de missão e fundo aurora (some em alto contraste e baixo estímulo).
 5. **Modo simples:** uma tarefa por vez, cartão grande, um único botão, sem conteúdo secundário.

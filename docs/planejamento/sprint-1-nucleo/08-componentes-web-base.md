@@ -3,11 +3,12 @@
 | | |
 | --- | --- |
 | **Sprint** | [Sprint 1 — Núcleo](./README.md) |
+| **Quando** | Adiantada para o Sprint 0 (D1–D4) |
 | **Owner** | Dev 3 (Design System, app e acessibilidade) |
 | **Duração** | 2.5 dias |
 | **Prioridade** | P0 |
 | **Branch** | `dev3-app/ui-base` |
-| **Depende de** | S0-02 |
+| **Depende de** | — (o Storybook já existe) |
 | **Desbloqueia** | S1-09, S2-05 a S2-09, S3-07 |
 
 ## Contexto
@@ -26,7 +27,7 @@ As telas da web usam classes soltas (`.botao`, `.cartao`) em `globals.css`. O br
      - aviso (toast com `role="status"`, que some em 5 s; o de erro fica até ser fechado);
      - estado da tela (vazio por modo, sem itens, erro ao carregar e sem conexão);
      - carregando (esqueleto e indicador).
-   - O campo de PIN com teclado numérico só entra na web com o [S3-08](../sprint-3-gamificacao-e-preferencias/08-web-area-da-crianca.md) (P1).
+   - O campo de PIN com teclado numérico só entra na web com o [S3-08](../sprint-3-gamificacao-e-preferencias/08-web-area-da-crianca.md).
 3. Uma história por componente com todas as variantes e estados; `tags: ["autodocs"]`.
 
 ## Validação

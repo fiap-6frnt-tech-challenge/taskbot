@@ -1,4 +1,4 @@
-# S0-06 — ADR-002 · Gamificação
+# S0-04 — ADR-002 · Gamificação
 
 | | |
 | --- | --- |
@@ -7,7 +7,7 @@
 | **Duração** | 1 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/adr-gamificacao` |
-| **Depende de** | S0-05 (rascunho) |
+| **Depende de** | S0-03 (rascunho) |
 | **Desbloqueia** | S1-01, S1-06, S3-04, S3-05, S3-09 |
 
 ## Contexto
@@ -24,7 +24,9 @@ O briefing pede a estratégia de gamificação documentada e testada (p. 21) e s
 - os pontos por autonomia e os de cada estágio. O Figma usa +25 (sozinho), +12 (com lembrete) e +6 (com ajuda) por tarefa, e 100 pontos por nível. A recomendação é adotar esses números no lugar de 3, 2 e 1, porque as telas já os mostram;
 - como o estágio geral do mascote (5 variantes no Figma, incluindo "Turbo com peças raras") deriva das 4 peças;
 - os critérios de cada conquista. O Figma tem 12 patentes no Ateliê e 16 páginas de manual no Laboratório;
-- o "Bônus de constância · 5 dias" que aparece no extrato do Figma. Ele não pode virar sequência que se perde: a sugestão é contar 5 dias com tarefa feita na semana, sem exigir dias seguidos.
+- o "Bônus de constância · 5 dias" que aparece no extrato do Figma. Ele não pode virar sequência que se perde: a sugestão é contar 5 dias com tarefa feita na semana, sem exigir dias seguidos;
+- quais experiências viram selo de família quando a troca é realizada (no Figma, "Cozinhar juntos");
+- os nomes e critérios dos 4 níveis de cada habilidade. O Figma já sugere alguns, como "Lembra sozinho da higiene".
 
 Sugestão para o estágio geral: média dos estágios das peças, arredondada para baixo. Assim, uma habilidade pouco praticada não trava o robô inteiro.
 
@@ -37,7 +39,7 @@ Sugestão para o estágio geral: média dos estágios das peças, arredondada pa
    - **Trocas:** estados com os nomes do Figma: aguardando, combinada (aprovada, com o dia a combinar), realizada, recusada e cancelada (pela criança). Também saldo disponível com reserva, pedido repetido e saldo insuficiente.
    - **Correções:** "Desfazer" por 10 min (bloqueado se as peças já estiverem reservadas numa troca) e correção de autonomia (evolução nunca diminui).
    - **Representação por idade:** Ateliê (robô, patentes, celebração) e Laboratório (árvore de habilidades, manual técnico, só brilho e carimbo).
-   - **Justificativa:** motivação interna e Montessori, pedir ajuda sem penalidade, sem ranking nem comparação entre irmãos.
+   - **Justificativa:** motivação interna, consequências lógicas e Montessori (briefing p. 3), pedir ajuda sem penalidade, sem ranking nem comparação entre irmãos.
 2. Exemplos numéricos (Lia e Theo, Família Souza) para virar testes no S1-06.
 
 ## Validação

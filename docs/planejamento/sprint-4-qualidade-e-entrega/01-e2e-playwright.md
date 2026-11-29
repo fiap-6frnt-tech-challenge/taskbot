@@ -4,10 +4,10 @@
 | --- | --- |
 | **Sprint** | [Sprint 4 — Qualidade e entrega](./README.md) |
 | **Owner** | Dev 2 (Domínio e área dos pais) |
-| **Duração** | 1.5 dia |
+| **Duração** | 1 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev2-web/e2e` |
-| **Depende de** | S3-02, S3-08 (ou o passo da criança por RPC) |
+| **Depende de** | S2-13, S3-08 |
 | **Desbloqueia** | S4-03 |
 
 ## Contexto
@@ -16,10 +16,10 @@ O briefing pede pelo menos um fluxo principal automatizado: criar atividade, exe
 
 ## Implementação
 
-1. Pasta `apps/web/e2e` com Playwright e `@axe-core/playwright`; Supabase local com as migrações e um responsável de teste criado no setup.
+1. Partir do esqueleto do S2-13: Playwright, `@axe-core/playwright` e o job `e2e` com Supabase local já rodam na CI.
 2. **Jornada principal:**
    - responsável cria criança e tarefa com confirmação;
-   - a criança executa a tarefa (área web mínima ou RPC);
+   - a criança executa a tarefa na área da criança da web (S3-08);
    - o responsável aprova "fez sozinho";
    - peças e evolução conferidas no painel e no extrato.
 3. **Exceções:**

@@ -4,7 +4,7 @@
 | --- | --- |
 | **Sprint** | [Sprint 4 — Qualidade e entrega](./README.md) |
 | **Owner** | Dev 1 (Dados, segurança e plataforma) |
-| **Duração** | 1 dia |
+| **Duração** | 0.5 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev1-dados/ci-final` |
 | **Depende de** | S4-01, S3-02 |
@@ -16,7 +16,7 @@ O briefing pede pipeline versionado acionado por push ou PR, com verificação d
 
 ## Implementação
 
-1. Job E2E na CI (com Supabase local) e relatório como artefato.
+1. Job `e2e` do S2-13 rodando a jornada completa do S4-01, com o relatório como artefato.
 2. Checks obrigatórios na `main`: qualidade, integração, E2E e os 3 builds.
 3. `release.yml` na tag: CI completa + APK + notas de versão geradas a partir dos commits.
 4. Badge da CI e link da última execução verde no README.
