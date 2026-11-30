@@ -131,7 +131,7 @@ export interface TaskOccurrence {
 
 - ADR-002: pontos por autonomia, e as regras de "Desfazer" e "Corrigir autonomia".
 - ADR-004: RPCs com guarda de status, chave única por efeito e versão da tarefa.
-- Figma: selo "Pausada" sem ajuda (hoje só existe "Pausada · pediu ajuda"); selos dos pais para Adiada, Cancelada e Não realizada, em cor neutra e com ícone e texto; texto de "Em revisão" para a criança.
+- Figma, resolvido em 30/11: o "Selo de status" ganhou "Pausada" sem ajuda (o selo antigo virou "Pausada · pediu ajuda") e os selos neutros Adiada, Cancelada e Não realizada, com símbolo e texto, nos dois modos. O "Cartão de tarefa" ganhou o estado "Em revisão" no Ateliê e no Laboratório.
 - P1: "Só hoje" (S2-07) e "Desfazer" de adiar ou cancelar. P2: "Enviar foto". Fora do MVP: conclusão retroativa.
 
 ### Impacto nas próximas tasks

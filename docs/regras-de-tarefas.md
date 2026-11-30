@@ -37,7 +37,7 @@ Os estados gravados usam os selos do Figma ([Botões, selos e etiquetas](https:/
 | Em revisão | `em_revisao` | Em revisão | O responsável pediu para olharem juntos. A criança continua e envia de novo |
 | Feito | `feita` | Feito · carimbo Concluído (automática) ou Aprovado (responsável) | Contou: peças e evolução creditadas |
 
-Estas três situações são calculadas, não são gravadas e só aparecem para os responsáveis:
+Estas três situações são calculadas, não são gravadas e só aparecem para os responsáveis, com os selos neutros Adiada, Cancelada e Não realizada:
 
 | Situação | Valor | Como se calcula | Como aparece |
 | --- | --- | --- | --- |
@@ -261,7 +261,7 @@ A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravaçã
 
 - Só o responsável, só em Aguardando confirmação e só no dia da ocorrência. Nos dias que já passaram, a fila mostra só "Aprovar": a criança fez a parte dela e não tem mais como refazer.
 - Não credita nem retira nada. O texto da fila diz: "'Revisar juntos' devolve a tarefa sem tirar nada."
-- A criança vê o selo Em revisão e o botão "Continuar", com as etapas ainda marcadas. Texto sugerido: "Vamos olhar juntos? Depois é só enviar de novo."
+- A criança vê o selo Em revisão e o botão "Continuar", com as etapas ainda marcadas. No Figma (Cartão de tarefa, estado Em revisão), o Ateliê mostra "Todos os passos feitos", "Seu responsável quer ver com você" e "Vamos olhar juntos? Depois é só enviar de novo."; o Laboratório mostra "Seu responsável pediu para revisarem juntos. Depois, é só enviar de novo."
 - Não há limite de revisões, e a criança não vê quantas foram.
 - Se o dia acaba em Em revisão, a ocorrência fica "não realizada", como qualquer ocorrência aberta.
 
@@ -388,7 +388,7 @@ Textos novos para a criança, a revisar com o Dev 3:
 
 | Onde | Texto sugerido |
 | --- | --- |
-| Em revisão | "Vamos olhar juntos? Depois é só enviar de novo." |
+| Em revisão | "Vamos olhar juntos? Depois é só enviar de novo." (já no Figma) |
 | Tarefa que saiu do dia (adiada ou "Hoje não") | "Essa tarefa saiu do seu dia. Nada se perde." |
 | Fim do relógio | "O tempo acabou. Termine no seu ritmo." |
 
