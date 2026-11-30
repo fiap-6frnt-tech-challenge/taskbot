@@ -33,7 +33,7 @@ Cada tarefa vira uma **ocorrência por dia**, com seis estados gravados (os selo
 7. **Cópia na ocorrência.** O primeiro registro copia o título (ou o da opção escolhida), a habilidade e as peças. A fila, o histórico e o crédito usam a cópia.
 8. **Dois níveis de confirmação.** Na "Automática", Terminei leva direto a Feito, com autonomia `sozinho` (ou `com_ajuda`, se a criança pediu ajuda). Em "Responsável confirma", Terminei leva a Aguardando confirmação, e um responsável aprova escolhendo a autonomia. "Enviar foto" é nível futuro (P2) e só entra no enum e no formulário quando for implementado.
 9. **Critério de conclusão.** A criança termina depois de marcar todas as etapas, ou direto, se a tarefa não tem etapas. O horário é referência, nunca prazo.
-10. **"Revisar juntos".** O responsável devolve uma tarefa que está Aguardando confirmação, e só no dia dela. Nada é creditado nem retirado. A criança continua e envia de novo. Depois de Feito, só valem "Desfazer" (até 10 min) e "Corrigir autonomia" ([ADR-002](../planejamento/sprint-0-fundacao/04-adr-gamificacao.md)).
+10. **"Revisar juntos".** O responsável devolve uma tarefa que está Aguardando confirmação, e só no dia dela. Nada é creditado nem retirado. A criança continua e envia de novo. Depois de Feito, só valem "Desfazer" (até 10 min) e "Corrigir autonomia" ([ADR-002](./0002-gamificacao.md)).
 11. **Adiar e "Hoje não".** Só o responsável, só enquanto a criança não enviou, e só para hoje ou dias futuros. Adiar leva a ocorrência, com o progresso, para uma data depois da prevista em que a tarefa não acontece.
 12. **"Eu escolho", 1 de 3.** É uma tarefa com 3 opções (título, ícone e uma dica curta), com o mesmo horário, as mesmas peças e a mesma habilidade, como no Figma ("Qualquer uma vale as mesmas peças"). A escolha fica na ocorrência, pode ser trocada ("Escolher outra") enquanto ela está A fazer e fica valendo a partir de Começar. Substitui o `choiceGroup` repetido em 3 tarefas.
 13. **Ordem livre.** A criança reordena, no dia e no período, só as tarefas marcadas com "A criança escolhe a ordem". As outras ficam nos seus lugares. A ordem vale só para aquele dia.
@@ -129,7 +129,7 @@ export interface TaskOccurrence {
 
 **Pendências**
 
-- ADR-002: pontos por autonomia, e as regras de "Desfazer" e "Corrigir autonomia".
+- ADR-002, resolvido em 30/11: pontos por autonomia, e as regras de "Desfazer" e "Corrigir autonomia" ([ADR-002](./0002-gamificacao.md)).
 - ADR-004: RPCs com guarda de status, chave única por efeito e versão da tarefa.
 - Figma, resolvido em 30/11: o "Selo de status" ganhou "Pausada" sem ajuda (o selo antigo virou "Pausada · pediu ajuda") e os selos neutros Adiada, Cancelada e Não realizada, com símbolo e texto, nos dois modos. O "Cartão de tarefa" ganhou o estado "Em revisão" no Ateliê e no Laboratório.
 - P1: "Só hoje" (S2-07) e "Desfazer" de adiar ou cancelar. P2: "Enviar foto". Fora do MVP: conclusão retroativa.
