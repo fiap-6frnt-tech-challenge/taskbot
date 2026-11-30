@@ -41,3 +41,38 @@ O Storybook publicado fica em https://fiap-6frnt-tech-challenge.github.io/taskbo
 
 Sem variáveis do Supabase, web e mobile rodam em **modo demonstração** com a Família Souza (Lia no Ateliê, Theo no Laboratório).
 Para usar o Supabase, copie `.env.example` para `apps/web/.env.local` e `apps/mobile/.env` e aplique `supabase/migrations`.
+
+## Como contribuir
+
+Cada task do [planejamento](docs/planejamento/README.md) é uma issue no [board do projeto](https://github.com/orgs/fiap-6frnt-tech-challenge/projects/3), com as colunas Backlog, Em andamento, Em revisão e Feito.
+
+A `main` é protegida. Toda mudança entra por PR e só é mergeada com 1 aprovação e os checks da CI verdes (`Lint, typecheck e testes`, `Build web`, `Build mobile` e `Build storybook`). Push direto e force-push na `main` são recusados.
+
+1. Saia da `main` atualizada numa branch do seu track: `dev1-dados/<task>`, `dev2-web/<task>` ou `dev3-app/<task>`. Spikes usam `spike/<nome>` e não entram na `main`.
+2. Escreva os commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), com a descrição em português: `tipo(escopo): descrição`.
+3. Abra o PR para a `main`. O template pede o arquivo da task, o `Closes #<issue>` (que liga o PR ao card do board e fecha a issue no merge) e o checklist de qualidade.
+4. Outro dev revisa. Com a aprovação e a CI verde, faça o merge.
+
+```bash
+git checkout main && git pull
+git checkout -b dev1-dados/migracao-v2
+# ... trabalho ...
+git commit -m "feat(supabase): migração v2 com ocorrências, extrato e alertas"
+git push -u origin dev1-dados/migracao-v2
+gh pr create --base main   # pede título e corpo, já com o template
+```
+
+| Tipo | Quando usar |
+| --- | --- |
+| `feat` | funcionalidade nova |
+| `fix` | correção de bug |
+| `docs` | documentação, ADRs e planejamento |
+| `test` | testes novos ou ajustes em testes |
+| `refactor` | mudança de código sem mudar comportamento |
+| `style` | formatação, sem mudar a lógica |
+| `perf` | melhoria de desempenho |
+| `build` | dependências, Turborepo e configuração de build |
+| `ci` | workflows do GitHub Actions |
+| `chore` | manutenção que não se encaixa nos outros tipos |
+
+O escopo é o pacote, o app ou a área da mudança: `domain`, `supabase`, `web`, `mobile`, `ui`, `design-system`, `storybook`, `adr` ou `planejamento`. Exemplos: `feat(domain): ocorrências de tarefas recorrentes`, `fix(web): foco do teclado na fila de confirmação`, `docs(adr): ADR-001 regras de tarefas`.
