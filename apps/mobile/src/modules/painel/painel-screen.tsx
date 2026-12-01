@@ -2,9 +2,9 @@ import { getWeekBoard } from '@taskbot/domain';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { BottomTabInset, MaxContentWidth, Spacing } from '@/shared/constants/theme';
 import { container, DEMO_FAMILY_ID } from '@/infra/container';
 import { useAsync } from '@/infra/use-async';
 

@@ -1,6 +1,6 @@
 import { getMyDay } from "@taskbot/domain";
 import { container, DEMO_CHILD_ID } from "@/infra/container";
-import { MeuDia } from "@/modules/crianca/meu-dia";
+import { MeuDia } from "@/modules/meu-dia";
 
 export const dynamic = "force-dynamic";
 

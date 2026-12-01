@@ -1,3 +1,3 @@
-import { MeuDiaScreen } from '@/modules/crianca/meu-dia-screen';
+import { MeuDiaScreen } from '@/modules/meu-dia';
 
 export default MeuDiaScreen;

@@ -1,3 +1,3 @@
-import { PainelScreen } from '@/modules/pais/painel-screen';
+import { PainelScreen } from '@/modules/painel';
 
 export default PainelScreen;
