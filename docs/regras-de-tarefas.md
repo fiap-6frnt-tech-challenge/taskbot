@@ -92,7 +92,7 @@ stateDiagram-v2
 
 As saídas de uma ocorrência aberta para Aguardando confirmação e Feito estão no primeiro diagrama.
 
-- **Feito** é o fim. A única volta é o "Desfazer" de uma aprovação, em até 10 minutos ([ADR-002](./planejamento/sprint-0-fundacao/04-adr-gamificacao.md)).
+- **Feito** é o fim. A única volta é o "Desfazer" de uma aprovação, em até 10 minutos ([ADR-002](./adr/0002-gamificacao.md)).
 - **Aguardando confirmação nunca expira.** A criança já fez a parte dela, e um responsável pode aprovar no dia seguinte.
 - **Em andamento e Pausada** seguem as mesmas regras. Se o app fecha sem avisar, a ocorrência continua Em andamento, e a criança vê "Continuar" do mesmo jeito.
 - **Pedir ajuda** é uma marca, não um estado. Em andamento, ela pausa a tarefa (T03). Nos outros estados abertos, o estado não muda (A04).
@@ -172,7 +172,7 @@ Os campos são os do formulário "Editar tarefa" do Figma ([Pais · Tarefas](htt
 | Período | Obrigatório: manhã, tarde ou noite |
 | Horário | Opcional, HH:MM, dentro do período: manhã até 11:59, tarde de 12:00 a 17:59 e noite a partir de 18:00 |
 | Minutos | Opcional, de 1 a 120. É o tempo sugerido para a tarefa inteira e alimenta o relógio |
-| Peças | Número inteiro. Os limites ficam no ADR-002 |
+| Peças | Número inteiro, de 1 a 10. É o mesmo em qualquer autonomia ([gamificação](./gamificacao.md#4-peças)) |
 | Recorrência | Única (uma data, de hoje em diante) ou dias da semana (pelo menos um). Os 7 dias marcados valem como "Todo dia" (`diaria`) |
 | Nível de confirmação | "Automática" ou "Responsável confirma". "Enviar foto" fica escondido enquanto for P2 |
 | Etapas | Opcionais, uma por linha, até 10, com até 80 caracteres cada |
