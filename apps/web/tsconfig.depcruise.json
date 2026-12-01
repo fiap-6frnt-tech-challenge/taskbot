@@ -1,0 +1,6 @@
+{
+  // Só para a regra de dependência (pnpm deps:check), que roda da raiz do monorepo.
+  // Sem baseUrl, o dependency-cruiser resolveria o alias "@/*" a partir da raiz, e não desta pasta.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "baseUrl": "." }
+}

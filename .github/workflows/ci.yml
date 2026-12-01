@@ -45,6 +45,10 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      # Regras em .dependency-cruiser.cjs: domínio puro, adaptador só na infra, módulo só pelo index.ts
+      - name: Regra de dependência
+        run: pnpm deps:check
+
       - name: Typecheck
         run: pnpm typecheck
 

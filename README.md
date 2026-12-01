@@ -22,6 +22,8 @@ supabase/
 
 Camadas: `apps` (UI) → casos de uso de `@taskbot/domain` → portas (interfaces) → adaptadores (`supabase-adapter` ou em memória para testes e demonstração).
 
+Nos apps, as telas ficam em módulos por funcionalidade (`src/modules/painel`, `src/modules/fila`, `src/modules/meu-dia`...), e cada módulo expõe só o próprio `index.ts`. O que é comum fica em `src/shared`, e a composição (a escolha do adaptador) em `src/infra`. A CI confere essa regra de dependência com o dependency-cruiser (regras em [`.dependency-cruiser.cjs`](.dependency-cruiser.cjs)), e o diagrama gerado fica em [docs/dependencias.md](docs/dependencias.md).
+
 ## Como rodar
 
 Requisitos: Node 20.19+ e pnpm 10.
@@ -34,6 +36,8 @@ pnpm dev:storybook # http://localhost:6006
 pnpm test          # testes dos casos de uso e dos tokens
 pnpm typecheck
 pnpm lint
+pnpm deps:check    # regra de dependência entre pacotes e módulos
+pnpm deps:grafo    # atualiza o diagrama de docs/dependencias.md
 pnpm build       # build da web (Next.js) e export do mobile (Expo)
 ```
 
