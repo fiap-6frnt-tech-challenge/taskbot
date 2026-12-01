@@ -1,6 +1,6 @@
 import { getWeekBoard } from "@taskbot/domain";
 import { container, DEMO_FAMILY_ID } from "@/infra/container";
-import { PainelSemana } from "@/modules/pais/painel-semana";
+import { PainelSemana } from "@/modules/painel";
 
 export const dynamic = "force-dynamic";
 
