@@ -22,5 +22,9 @@
     "dependency-cruiser": "^17.4.3",
     "turbo": "^2.11.13",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0"
   }
 }

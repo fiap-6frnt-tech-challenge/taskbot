@@ -44,7 +44,23 @@ pnpm build       # build da web (Next.js) e export do mobile (Expo)
 O Storybook publicado fica em https://fiap-6frnt-tech-challenge.github.io/taskbot/ (workflow `storybook.yml`, com o GitHub Pages ativado).
 
 Sem variáveis do Supabase, web e mobile rodam em **modo demonstração** com a Família Souza (Lia no Ateliê, Theo no Laboratório).
-Para usar o Supabase, copie `.env.example` para `apps/web/.env.local` e `apps/mobile/.env` e aplique `supabase/migrations`.
+
+## Supabase local
+
+Requisitos: Docker Desktop em execução, Node 20.19+ e pnpm 10. Na raiz do projeto, execute:
+
+```bash
+pnpm dlx supabase start
+pnpm dlx supabase db reset
+```
+
+O primeiro comando inicia os serviços locais; o segundo recria o banco local e aplica as migrações de `supabase/migrations` e o `supabase/seed.sql`. O reset apaga os dados existentes no banco local.
+
+Copie `.env.example` para `apps/web/.env.local` e `apps/mobile/.env`. Execute `pnpm dlx supabase status` e preencha as variáveis de URL com a **API URL** e as variáveis `*_ANON_KEY` com a chave pública (**publishable** ou **anon**) exibida. Não use a chave `secret` ou `service_role` nos apps nem no repositório.
+
+Na web rodando na mesma máquina, a URL local normalmente é `http://127.0.0.1:54321`. No emulador Android, use `http://10.0.2.2:54321`; em um celular físico, use o IP do computador acessível pela rede, por exemplo `http://192.168.1.20:54321` (o acesso depende da rede e do firewall). Para usar o projeto remoto de demonstração, substitua a URL e a chave pelas do projeto no painel do Supabase.
+
+No PowerShell, se a execução de `pnpm.ps1` estiver bloqueada, use `pnpm.cmd` nos comandos acima. Para encerrar os serviços locais, execute `pnpm dlx supabase stop`.
 
 ## Como contribuir
 

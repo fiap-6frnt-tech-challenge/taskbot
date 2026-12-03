@@ -1,4 +1,4 @@
-# Configuração mínima do Supabase CLI (supabase start / supabase db push)
+# Configuração do Supabase CLI para desenvolvimento local
 project_id = "taskbot"
 
 [api]
@@ -9,4 +9,13 @@ port = 54322
 major_version = 17
 
 [auth]
+enabled = true
 site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**", "taskbot://**"]
+enable_signup = true
+enable_anonymous_sign_ins = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
