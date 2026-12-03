@@ -1,0 +1,100 @@
+.botao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: var(--botao-padrao);
+  min-width: var(--alvo-minimo);
+  padding: 0 var(--espaco-5);
+  border: 2px solid transparent;
+  border-radius: var(--raio-botao);
+  font: inherit;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transicao),
+    border-color var(--transicao),
+    transform var(--transicao);
+}
+
+.botao:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(2px);
+}
+
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.botao[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.primario {
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
+}
+
+/* No Ateliê, o botão principal tem o degrau */
+:global([data-modo="atelie"]) .primario:not(:disabled) {
+  box-shadow: var(--sombra-degrau-botao);
+}
+
+/* Mistura com a cor do texto: escurece no claro e clareia no escuro, sem perder contraste */
+.primario:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cor-marca) 85%, var(--cor-texto));
+}
+
+.suave {
+  background: var(--cor-marca-suave);
+  color: var(--cor-texto);
+}
+
+.suave:hover:not(:disabled) {
+  border-color: var(--cor-marca);
+}
+
+.fantasma {
+  background: transparent;
+  color: var(--cor-marca);
+}
+
+.fantasma:hover:not(:disabled) {
+  background: var(--cor-marca-suave);
+}
+
+.neutro {
+  background: var(--cor-superficie);
+  border-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.neutro:hover:not(:disabled) {
+  border-color: var(--cor-texto-suave);
+}
+
+.mini {
+  min-height: var(--botao-mini);
+  padding: 0 var(--espaco-3);
+  font-size: 0.875rem;
+}
+
+/* Mini tem 38 px de altura e 48 px de área de toque */
+.mini::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, var(--alvo-minimo));
+  height: var(--alvo-minimo);
+  transform: translate(-50%, -50%);
+}
+
+.grande {
+  min-height: var(--botao-grande);
+  padding: 0 var(--espaco-8);
+  border-radius: var(--raio-botao-grande);
+  font-size: 1.25rem;
+}

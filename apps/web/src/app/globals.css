@@ -47,24 +47,6 @@ a {
   padding: var(--espaco-4);
 }
 
-.botao {
-  min-height: var(--alvo-toque);
-  min-width: var(--alvo-toque);
-  padding: 0 var(--espaco-4);
-  border: 0;
-  border-radius: var(--raio-botao);
-  background: var(--cor-marca);
-  color: var(--cor-sobre-marca);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform var(--transicao);
-}
-
-.botao:active {
-  transform: scale(0.97);
-}
-
 .grade {
   display: grid;
   gap: var(--espaco-4);

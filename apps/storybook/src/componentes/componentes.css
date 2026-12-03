@@ -1,0 +1,20 @@
+/* Só para arrumar as histórias */
+.historia-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.historia-coluna {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: 28rem;
+}
+
+.historia-rotulo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
