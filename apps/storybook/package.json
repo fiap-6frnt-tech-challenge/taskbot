@@ -12,6 +12,7 @@
   "dependencies": {
     "@taskbot/design-tokens": "workspace:*",
     "@taskbot/ui": "workspace:*",
+    "@taskbot/ui-native": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -25,9 +26,12 @@
     "@fontsource/space-grotesk": "^5.3.0",
     "@storybook/addon-a11y": "^10.6.9",
     "@storybook/addon-docs": "^10.6.9",
+    "@storybook/react-native-web-vite": "10.6.9",
     "@storybook/react-vite": "^10.6.9",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "react-native": "0.88.1",
+    "react-native-web": "~0.21.4",
     "storybook": "^10.6.9",
     "typescript": "^5.9.3",
     "vite": "^8.4.0"
