@@ -22,22 +22,29 @@ type Story = StoryObj<typeof meta>;
 
 export const Padrao: Story = {};
 
-/** Tamanho (linhas) × estilo (colunas), como no Figma. Fonte, raio e degrau seguem o modo da barra. */
-export const EstilosETamanhos: Story = {
-  render: () => (
-    <div className="historia-coluna historia-larga">
-      {tamanhos.map((tamanho) => (
-        <div key={tamanho} className="historia-linha">
-          {estilos.map((estilo) => (
-            <Botao key={estilo} estilo={estilo} tamanho={tamanho} icone={<Icone nome="check" />}>
-              Concluir
-            </Botao>
-          ))}
-        </div>
-      ))}
-    </div>
-  ),
-};
+/** Tamanho (linhas) × estilo (colunas: Primário, Suave, Fantasma e Neutro), como no Figma. */
+const grade = () => (
+  <div className="historia-coluna historia-larga">
+    {tamanhos.map((tamanho) => (
+      <div key={tamanho} className="historia-linha">
+        {estilos.map((estilo) => (
+          <Botao key={estilo} estilo={estilo} tamanho={tamanho} icone={<Icone nome="check" />}>
+            Concluir
+          </Botao>
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
+/** Baloo 2, raio de 16 px (22 px no Grande) e degrau no Primário. */
+export const Atelie: Story = { render: grade, globals: { modo: "atelie" } };
+
+/** Outfit, raio de 8 px, sem degrau. */
+export const Laboratorio: Story = { render: grade, globals: { modo: "laboratorio" } };
+
+/** Inter, raio de 14 px, sem degrau. */
+export const Pais: Story = { render: grade, globals: { modo: "pais" } };
 
 /** Desabilitado (45%, sem sombra, com o motivo por perto) e carregando (giro e verbo no gerúndio). */
 export const Estados: Story = {
