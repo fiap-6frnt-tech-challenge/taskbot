@@ -3,7 +3,15 @@ html {
 }
 
 body {
-  background: var(--cor-fundo);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  line-height: var(--altura-linha);
+}
+
+/* Cada história recebe as preferências num <div> próprio (veja o decorator). Fundo branco como as páginas de componentes do Figma */
+.historia-preferencias {
+  background: var(--cor-superficie);
   color: var(--cor-texto);
   font-family: var(--fonte-corpo);
   line-height: var(--altura-linha);

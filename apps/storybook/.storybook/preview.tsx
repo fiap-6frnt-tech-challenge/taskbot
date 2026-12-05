@@ -30,14 +30,28 @@ function setAttribute(name: string, value: string | undefined) {
   else document.documentElement.setAttribute(name, value);
 }
 
-const withPreferences: Decorator = (Story, { globals }) => {
-  setAttribute("data-modo", globals.modo);
+/**
+ * Na página de docs, todas as histórias dividem o mesmo <html>. Por isso as preferências vão num
+ * <div> por história, juntando a barra (globals) com o que a história fixa (storyGlobals).
+ * O nível de fonte fica no <html>, porque o rem depende da raiz.
+ */
+const withPreferences: Decorator = (Story, { globals, storyGlobals }) => {
+  const g = { ...globals, ...storyGlobals };
   setAttribute("data-tema", globals.tema === "sistema" ? undefined : globals.tema);
   setAttribute("data-contraste", globals.contraste === "alto" ? "alto" : undefined);
-  setAttribute("data-fonte", globals.fonte === "padrao" ? undefined : globals.fonte);
-  setAttribute("data-fonte-nivel", globals.nivelFonte);
-  setAttribute("data-baixo-estimulo", globals.baixoEstimulo === "sim" ? "true" : undefined);
-  return <Story />;
+  setAttribute("data-fonte-nivel", g.nivelFonte);
+  return (
+    <div
+      className="historia-preferencias"
+      data-modo={g.modo}
+      data-tema={g.tema === "sistema" ? undefined : g.tema}
+      data-contraste={g.contraste === "alto" ? "alto" : undefined}
+      data-fonte={g.fonte === "padrao" ? undefined : g.fonte}
+      data-baixo-estimulo={g.baixoEstimulo === "sim" ? "true" : undefined}
+    >
+      <Story />
+    </div>
+  );
 };
 
 const preview: Preview = {
