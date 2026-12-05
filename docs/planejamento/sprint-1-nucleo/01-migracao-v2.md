@@ -20,7 +20,7 @@ O [ADR-002](../../adr/0002-gamificacao.md) define o extrato, os pontos de evolu�
 
 ## Implementação
 
-Nova migração em dois arquivos, sem alterar a inicial: `supabase/migrations/20261205000000_v2_enums.sql`, só com os valores dos enums, e `20261205000001_v2.sql`, com o resto. Os valores ficam num arquivo próprio porque o Postgres não deixa usar, na mesma transação, um valor criado por `add value` (o padrão `a_fazer`, por exemplo), e o Supabase CLI aplica cada arquivo numa transação.
+Nova migração (`supabase/migrations/20261205000000_v2.sql`), sem alterar a inicial:
 
 1. **Famílias e crianças:**
    - família: `timezone text not null default 'America/Sao_Paulo'` e `alert_settings jsonb` (o que avisar e horário do resumo);
@@ -67,8 +67,7 @@ Nova migração em dois arquivos, sem alterar a inicial: `supabase/migrations/20
 
 ## Validação
 
-- [ ] `supabase db reset` aplica as migrações em banco vazio
-- [ ] `supabase test db` passa: `supabase/tests/migracao-v2.test.sql` confere os itens abaixo
+- [ ] `supabase db reset` aplica as duas migrações em banco vazio
 - [ ] Enums do banco espelham os tipos do domínio (mesmos valores), sem `adiada`, `cancelada`, `nao_realizada` nem um nível de foto
 - [ ] Toda tabela nova tem `family_id`, RLS ligada e índice na chave de consulta
 - [ ] As chaves únicas recusam duplicatas: `unique (task_id, date)` em ocorrências e exceções, `unique (child_id, date, period)` em `day_orders` e o alerta aberto por ocorrência
@@ -82,5 +81,5 @@ Nova migração em dois arquivos, sem alterar a inicial: `supabase/migrations/20
 - Não apague colunas que o adaptador atual usa antes do S1-03 estar mergeado. O `choice_group` está em `mappers.ts`: crie `choices` agora e remova `choice_group` depois do S1-03.
 - Trocar `aprovada` por `feita` mexe no tipo `CompletionStatus`, em `complete-task.ts`, `approve-completion.ts` e `week-board.ts`, nos testes do domínio e no Meu dia da web e do app (`status === "aprovada"`). Combine com o Dev 2 para isso entrar junto com o PR de tipos do S1-04 (D6).
 - Renomear os estados da troca mexe em `RedemptionStatus` (`entities/reward.ts`), em `use-cases/redemptions.ts` e no teste da loja. Entra junto com o S1-06.
-- O Postgres não deixa usar um valor de enum criado por `add value` na mesma transação. Os renomes podem ser usados na hora. Por isso os valores novos ficam no arquivo `_v2_enums`, aplicado antes do resto.
+- O Postgres não deixa usar um valor de enum criado por `add value` na mesma transação. Os renomes podem ser usados na hora, mas nada na migração (padrão, índice ou `check`) pode depender de `realizada` ou `cancelada`.
 - `children.pieces`, `children.skill_xp` e `rewards.active` continuam no banco até o S1-03 trocar o adaptador (`mappers.ts` lê e grava os três). Remova depois, junto com `choice_group`. O saldo inicial das fixtures e dos dados de demonstração entra como lançamentos de tarefas passadas, não como `ajuste`.
