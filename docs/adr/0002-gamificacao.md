@@ -107,7 +107,7 @@ As conquistas saem dos marcos dessas trilhas e nunca se perdem.
     - O pedido copia o custo.
     - Há um pedido aguardando por criança e experiência. Pedir de novo devolve o mesmo.
     - Cada experiência custa de 1 a 500 peças. Mudar o custo ou arquivar a experiência não afeta os pedidos que já existem.
-14. **Ações repetidas e simultâneas têm um efeito só.** O extrato tem uma chave única por efeito, e as RPCs têm guarda de status ([ADR-004](../planejamento/sprint-0-fundacao/05-adr-acesso-e-consistencia.md)).
+14. **Ações repetidas e simultâneas têm um efeito só.** O extrato tem uma chave única por efeito, e as RPCs têm guarda de status ([ADR-004](./0004-consistencia.md)).
     - Aprovar duas vezes credita uma vez.
     - Aprovar a mesma troca em duas abas debita uma vez.
     - Se um responsável aprova e outro recusa ao mesmo tempo, vale o primeiro, e o outro vê quem fez e quando.
@@ -116,7 +116,7 @@ As conquistas saem dos marcos dessas trilhas e nunca se perdem.
     - **Laboratório:** árvore de habilidades com nível e XP, manual técnico, e só brilho e carimbo.
     - **Pais:** estágio, indicador e extrato.
     - Com baixo estímulo, tudo fica estático e sem som. O modo simples mostra uma coisa por tela. Toda informação tem texto, e nenhuma depende só de cor.
-16. **Sem comparação.** Não há ranking nem placar entre irmãos. Cada criança vê só os próprios dados (RLS do [ADR-003](../planejamento/sprint-0-fundacao/05-adr-acesso-e-consistencia.md)). O único marco coletivo é o selo de família, que é da família inteira.
+16. **Sem comparação.** Não há ranking nem placar entre irmãos. Cada criança vê só os próprios dados (RLS do [ADR-003](./0003-acesso-da-crianca.md)). O único marco coletivo é o selo de família, que é da família inteira.
 
 ### Contrato proposto para o S1-06 (só tipos)
 
