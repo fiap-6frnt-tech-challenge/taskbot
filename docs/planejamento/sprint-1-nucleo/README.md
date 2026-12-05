@@ -10,7 +10,7 @@
 
 | # | Status | Task | Owner | Duração | Prio | Paralela? | Arquivo |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | ⏳ | Migração v2 do banco | Dev 1 | 2 dias | P0 | ✅ D6 | [01-migracao-v2.md](./01-migracao-v2.md) |
+| 01 | 🟢 | Migração v2 do banco | Dev 1 | 2 dias | P0 | ✅ D6 | [01-migracao-v2.md](./01-migracao-v2.md) |
 | 02 | ⏳ | RLS por papel, acesso da criança e RPCs atômicas | Dev 1 | 2.5 dias | P0 | ⬅ 01 | [02-rls-acesso-e-rpcs.md](./02-rls-acesso-e-rpcs.md) |
 | 03 | ⏳ | Adaptador Supabase v2 | Dev 1 | 1.5 dia | P0 | ⬅ 02, 04 | [03-adaptador-supabase-v2.md](./03-adaptador-supabase-v2.md) |
 | 04 | ⏳ | Domínio: tarefas, recorrência e ocorrências | Dev 2 | 2 dias | P0 | ✅ D6 | [04-dominio-tarefas-e-ocorrencias.md](./04-dominio-tarefas-e-ocorrencias.md) |

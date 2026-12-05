@@ -35,3 +35,8 @@ As políticas atuais dão acesso total a qualquer sessão da família. Com a ses
 
 - Funções `security definer` sempre com `set search_path = public` e checagem explícita de papel no começo.
 - Teste manual com 2 famílias antes do PR; os testes automáticos entram no S2-01.
+- Gatilhos do S1-01 que as RPCs precisam conhecer:
+  - `tasks_stamp` soma 1 em `version` e grava `updated_by` e `updated_at` em toda escrita na tarefa. `update_task` e `archive_task` só conferem `where version = $esperada`, sem somar;
+  - o histórico dos cadastros vem do gatilho só na escrita direta da API (`current_user = 'authenticated'`). Dentro da RPC, a própria função grava o `activity_log`;
+  - a ocorrência copia título, habilidade e peças da tarefa quando a RPC não informa. No "Eu escolho" e no "Só hoje", a RPC informa a cópia;
+  - `piece_ledger` e `activity_log` recusam `update` e `delete`. O Desfazer lança um estorno.
