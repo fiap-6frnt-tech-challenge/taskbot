@@ -32,8 +32,8 @@ O [inventário](../../telas.md) diz a prioridade e a task de cada tela. Os ADRs 
 | 02 | ⏳ | Supabase gratuito e ambiente local | Dev 1 | 1 dia | P0 | ✅ D1 | [02-supabase-gratuito.md](./02-supabase-gratuito.md) |
 | 03 | 🟢 | ADR-001 · Regras de tarefas | Dev 2 | 1.5 dia | P0 | ✅ D1 | [03-adr-regras-de-tarefas.md](./03-adr-regras-de-tarefas.md) |
 | 04 | 🟢 | ADR-002 · Gamificação | Dev 2 | 1 dia | P0 | ⬅ 03 | [04-adr-gamificacao.md](./04-adr-gamificacao.md) |
-| 05 | ⏳ | ADR-003 e ADR-004 · Acesso da criança e consistência | Dev 1 | 1 dia | P0 | ⬅ 06 (A) | [05-adr-acesso-e-consistencia.md](./05-adr-acesso-e-consistencia.md) |
-| 06 | ⏳ | Spikes de risco (um por dev) | Todos | 0.5 dia cada | P0 | ✅ D2–D3 | [06-spikes.md](./06-spikes.md) |
+| 05 | 🟢 | ADR-003 e ADR-004 · Acesso da criança e consistência | Dev 1 | 1 dia | P0 | ⬅ 06 (A) | [05-adr-acesso-e-consistencia.md](./05-adr-acesso-e-consistencia.md) |
+| 06 | 🟢 | Spikes de risco (um por dev) | Todos | 0.5 dia cada | P0 | ✅ D2–D3 | [06-spikes.md](./06-spikes.md) |
 | 07 | 🟢 | Módulos por funcionalidade e regra de dependência | Dev 3 | 0.5 dia | P0 | ✅ D1 | [07-modulos-e-regra-de-dependencia.md](./07-modulos-e-regra-de-dependencia.md) |
 | S1-08 | ⏳ | Componentes web base (`@taskbot/ui`), adiantada do Sprint 1 | Dev 3 | 2.5 dias | P0 | ✅ D1–D4 | [08-componentes-web-base.md](../sprint-1-nucleo/08-componentes-web-base.md) |
 

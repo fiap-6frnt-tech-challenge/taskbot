@@ -305,7 +305,7 @@ O extrato fica em "Trocas e extrato", na área dos pais, por criança e por per�
 
 ## 14. Ações repetidas, conflitos e saldo insuficiente
 
-A atomicidade fica nas RPCs do [ADR-004](./planejamento/sprint-0-fundacao/05-adr-acesso-e-consistencia.md). O adaptador em memória segue a mesma regra. Repetir a ação devolve o estado atual. Uma ação que o estado não permite devolve `status_invalido`, com quem fez a outra ação e quando.
+A atomicidade fica nas RPCs do [ADR-004](./adr/0004-consistencia.md). O adaptador em memória segue a mesma regra. Repetir a ação devolve o estado atual. Uma ação que o estado não permite devolve `status_invalido`, com quem fez a outra ação e quando.
 
 | Situação | Resultado | Como garantimos |
 | --- | --- | --- |

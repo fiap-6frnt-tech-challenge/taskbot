@@ -146,7 +146,7 @@ As saídas de uma ocorrência aberta para Aguardando confirmação e Feito estã
 | Editar, adiar ou cancelar um dia que já passou | `acao_nao_permitida` | S1-04 |
 | Trocar a escolha depois de Começar | `status_invalido` | S1-05 |
 | Desfazer uma aprovação depois de 10 minutos | `acao_nao_permitida` | S1-06 |
-| Criança aprovar, revisar, adiar, cancelar ou editar | Negado no backend: a criança só chama as RPCs dela ([ADR-003](./planejamento/sprint-0-fundacao/05-adr-acesso-e-consistencia.md)) | S2-01 |
+| Criança aprovar, revisar, adiar, cancelar ou editar | Negado no backend: a criança só chama as RPCs dela ([ADR-003](./adr/0003-acesso-da-crianca.md)) | S2-01 |
 | Responsável de outra família, em qualquer ação | `fora_da_familia` | S1-04 |
 | Campo do formulário inválido | `dados_invalidos` (código novo) | S1-04 |
 
@@ -229,7 +229,7 @@ Numa tarefa que se repete, o formulário pergunta "Essa tarefa se repete. Aplica
 
 O primeiro registro da ocorrência copia o título, a habilidade e as peças, já com as mudanças de "Só hoje". No "Eu escolho", o título copiado é o da opção escolhida e acompanha a troca até Começar. A fila e o histórico mostram a cópia, e a aprovação credita as peças da cópia.
 
-**Edição simultânea** ([ADR-004](./planejamento/sprint-0-fundacao/05-adr-acesso-e-consistencia.md))
+**Edição simultânea** ([ADR-004](./adr/0004-consistencia.md))
 
 A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravação recebe `conflito_de_versao`, e a tela mostra "Esta tarefa foi alterada por Caio às 18h05. Recarregar e aplicar de novo?" (S2-07).
 
@@ -356,7 +356,7 @@ Não muda estado nem regra. O modo foco só retém os avisos do app para a crian
 
 ## 16. Ações repetidas e simultâneas
 
-A atomicidade fica nas RPCs do [ADR-004](./planejamento/sprint-0-fundacao/05-adr-acesso-e-consistencia.md). O adaptador em memória segue a mesma regra: repetir a ação devolve o estado atual, e uma ação que o estado não permite devolve `status_invalido`, com quem fez a outra ação e quando.
+A atomicidade fica nas RPCs do [ADR-004](./adr/0004-consistencia.md). O adaptador em memória segue a mesma regra: repetir a ação devolve o estado atual, e uma ação que o estado não permite devolve `status_invalido`, com quem fez a outra ação e quando.
 
 | Situação | Resultado | Como garantimos |
 | --- | --- | --- |

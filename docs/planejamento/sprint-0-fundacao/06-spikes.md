@@ -20,6 +20,8 @@
 
 **Saída:** limites encontrados (taxa de login anônimo, validade da sessão) e o padrão para o S1-02. Se houver bloqueio, prova mínima do plano B (Edge Function), registrada no ADR-003.
 
+**Registro:** [Spike A — Sessão da criança](../../adr/spikes/a-sessao-da-crianca.md)
+
 ## Spike B — Sessão no Next 16 (Dev 2)
 
 **Pergunta:** `@supabase/ssr` com cookies no `proxy.ts` do Next 16, Server Components e Server Actions chamando casos de uso com um container por requisição?
@@ -28,6 +30,8 @@
 2. Medir se o modo demonstração (em memória) continua funcionando sem variáveis.
 
 **Saída:** padrão de container por requisição para o S1-07.
+
+**Registro:** [Spike B — Sessão no Next 16](../../adr/spikes/b-sessao-no-next.md)
 
 ## Spike C — Nativos no Storybook e fontes no app (Dev 3)
 
@@ -38,6 +42,8 @@
 3. Barra de abas do Figma (item ativo em pílula, ícones Duotone e cores do modo) com `NativeTabs`. Se não der, abas JS do Expo Router com barra própria.
 
 **Saída:** caminho escolhido para documentar os nativos (ou plano B com capturas no MDX), o padrão de texto escalável para o S1-10 e o tipo de abas para o S2-03.
+
+**Registro:** [Spike C — Nativos no Storybook, fontes e abas](../../adr/spikes/c-nativos-e-fontes.md)
 
 ## Validação
 
