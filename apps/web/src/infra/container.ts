@@ -3,7 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { JwtPayload } from "@supabase/supabase-js";
 import type { FamilyId, GuardianId } from "@taskbot/domain";
-import { createInMemoryDeps, familiaSouza, lia, theo, responsaveis, tarefasDemo, recompensasDemo, agendaDemo } from "@taskbot/domain/testing";
+import { createInMemoryDeps, familiaSouza, lia, theo, responsaveis, tarefasDemo, recompensasDemo, agendaDemo, lancamentosDemo, ocorrenciasDemo } from "@taskbot/domain/testing";
 import { createSupabaseDeps } from "@taskbot/supabase-adapter";
 import { clienteDaRequisicao, configDoSupabase } from "./supabase";
 
@@ -22,6 +22,9 @@ const demonstracao = createInMemoryDeps({
   tasks: tarefasDemo,
   rewards: recompensasDemo,
   schoolEvents: agendaDemo,
+  // Saldo e pontos de partida do roteiro (12 e 30 peças; 90 e 40 pontos)
+  ledger: lancamentosDemo,
+  occurrences: ocorrenciasDemo,
 });
 const responsavelDaDemonstracao = responsaveis[0]!;
 

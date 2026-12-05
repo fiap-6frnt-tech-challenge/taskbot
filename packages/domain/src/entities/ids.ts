@@ -7,3 +7,4 @@ export type OccurrenceId = string;
 export type RewardId = string;
 export type RedemptionId = string;
 export type SchoolEventId = string;
+export type LedgerEntryId = string;

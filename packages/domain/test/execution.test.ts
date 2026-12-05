@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { advanceStep, approveCompletion, approveInBatch, chooseOption, getMyDayV2, pauseTask, reorderDay, requestHelp, resumeTask, reviewTogether, startTask, submitTask, timerDurationSeconds, timerFinished, type Task } from "../src";
-import { createInMemoryDeps, familiaSouza, lia, responsaveis, tarefasDemo } from "../src/testing";
+import { advanceStep, approveCompletion, approveInBatch, chooseOption, getBalance, getSkillXp, getMyDayV2, pauseTask, reorderDay, requestHelp, resumeTask, reviewTogether, startTask, submitTask, timerDurationSeconds, timerFinished, type Task } from "../src";
+import { createInMemoryDeps, familiaSouza, lancamentosDemo, lia, responsaveis, tarefasDemo } from "../src/testing";
 
 const date = "2026-12-03";
-const setup = (tasks = tarefasDemo) => createInMemoryDeps({ families: [familiaSouza], children: [lia], guardians: responsaveis, tasks, now: new Date("2026-12-03T22:00:00Z") });
+const setup = (tasks = tarefasDemo) => createInMemoryDeps({ families: [familiaSouza], children: [lia], guardians: responsaveis, tasks, ledger: lancamentosDemo, now: new Date("2026-12-03T22:00:00Z") });
+/** Saldo da Lia (12 peças no início, pelo extrato das fixtures). */
+const pecas = async (d: ReturnType<typeof createInMemoryDeps>) => (await getBalance(d, { childId: lia.id })).pieces;
 const input = (taskId: string) => ({ childId: lia.id, taskId, date });
 const mochila = input("tarefa-mochila");
 const dentes = input("tarefa-dentes");
@@ -45,24 +47,25 @@ describe("S1-05: execucao", () => {
   it("terminar com automática credita na hora", async () => {
     const d = setup(); const done = await finish(d, dentes.taskId);
     expect(done).toMatchObject({ status: "feita", autonomy: "sozinho" }); await submitTask(d, dentes);
-    expect((await d.children.findById(lia.id))!.pieces).toBe(lia.pieces + 1);
+    expect(await pecas(d)).toBe(12 + 1);
   });
   it("aprovar credita uma vez e guarda quem aprovou", async () => {
     const d = setup(); const sent = await finish(d, mochila.taskId);
     const approved = await approveCompletion(d, { guardianId: "resp-ana", completionId: sent.id, autonomy: "sozinho" });
     expect(approved).toMatchObject({ status: "feita", approvedBy: "resp-ana" });
-    await approveCompletion(d, { guardianId: "resp-caio", completionId: sent.id, autonomy: "com_ajuda" });
-    expect((await d.children.findById(lia.id))!.pieces).toBe(lia.pieces + 3);
+    expect(await approveCompletion(d, { guardianId: "resp-ana", completionId: sent.id, autonomy: "sozinho" })).toEqual(approved);
+    await expect(approveCompletion(d, { guardianId: "resp-caio", completionId: sent.id, autonomy: "com_ajuda" })).rejects.toMatchObject({ code: "status_invalido", details: { by: "resp-ana" } });
+    expect(await pecas(d)).toBe(12 + 3);
   });
   it("revisar juntos não altera saldo nem evolução", async () => {
-    const d = setup(); const sent = await finish(d, mochila.taskId); const before = await d.children.findById(lia.id);
+    const d = setup(); const sent = await finish(d, mochila.taskId);
     expect(await reviewTogether(d, { guardianId: "resp-ana", completionId: sent.id })).toMatchObject({ status: "em_revisao", stepIndex: 3 });
-    expect(await d.children.findById(lia.id)).toEqual(before);
+    expect(await pecas(d)).toBe(12); expect((await getSkillXp(d, { childId: lia.id })).organizacao).toBe(0);
     await expect(approveCompletion(d, { guardianId: "resp-caio", completionId: sent.id, autonomy: "sozinho" })).rejects.toMatchObject({ code: "status_invalido" });
     expect(await resumeTask(d, mochila)).toMatchObject({ status: "em_andamento", stepIndex: 3 });
     expect((await submitTask(d, mochila)).status).toBe("aguardando");
     await approveCompletion(d, { guardianId: "resp-caio", completionId: sent.id, autonomy: "sozinho" });
-    expect((await d.children.findById(lia.id))!.pieces).toBe(lia.pieces + 3);
+    expect(await pecas(d)).toBe(12 + 3);
   });
   it("pedir ajuda antes de começar não manda para a fila", async () => {
     const d = setup(); expect((await requestHelp(d, mochila)).status).toBe("a_fazer");
@@ -100,7 +103,7 @@ describe("S1-05: execucao", () => {
     const d = setup(); const a = await finish(d, dentes.taskId); const b = await finish(d, mochila.taskId);
     expect(a.status).toBe("feita"); expect(b.status).toBe("aguardando");
     await approveCompletion(d, { guardianId: "resp-ana", completionId: b.id, autonomy: "sozinho" });
-    expect((await d.children.findById(lia.id))!.pieces).toBe(16);
+    expect(await pecas(d)).toBe(16);
   });
   it("E2: Lia pede ajuda, continua e envia as duas tarefas", async () => {
     const d = setup();
@@ -111,7 +114,7 @@ describe("S1-05: execucao", () => {
       const sent = await submitTask(d, item);
       expect(sent.status).toBe(item === mochila ? "aguardando" : "feita");
       if (item === dentes) expect(sent.autonomy).toBe("com_ajuda");
-      else expect((await approveInBatch(d, { guardianId: "resp-ana", completionIds: [sent.id], autonomy: "sozinho" }))[0]!.autonomy).toBe("com_ajuda");
+      else expect((await approveInBatch(d, { guardianId: "resp-ana", completionIds: [sent.id], autonomy: "sozinho" })).approved[0]!.autonomy).toBe("com_ajuda");
     }
   });
   it("permite avancar e enviar a ocorrencia que estava em andamento na virada", async () => {
@@ -156,7 +159,8 @@ describe("S1-05: execucao", () => {
     await d.tasksV2.replaceVersion(task.version, { ...task, pieces: 10, skill: "estudos", version: task.version + 1 });
     await expect(approveCompletion(d, { guardianId: "outra-familia", completionId: sent.id, autonomy: "sozinho" })).rejects.toMatchObject({ code: "fora_da_familia" });
     await approveCompletion(d, { guardianId: "resp-ana", completionId: sent.id, autonomy: "sozinho" });
-    expect(await d.children.findById(lia.id)).toMatchObject({ pieces: lia.pieces + 3, skillXp: { organizacao: lia.skillXp.organizacao + 3, estudos: 0 } });
+    expect(await pecas(d)).toBe(3); // a cópia: 3 peças, não as 10 da versão nova
+    expect(await getSkillXp(d, { childId: lia.id })).toMatchObject({ organizacao: 25, estudos: 0 });
   });
   it("pedir ajuda em revisao mantem as etapas e nao reabre a fila", async () => {
     const d = setup(); const sent = await finish(d, mochila.taskId);

@@ -117,13 +117,22 @@ export function createSupabaseDeps(db: SupabaseClient) {
       return required(await db.from("rewards").select("*").eq("family_id", familyId)).map(rewardFromRow);
     },
     async save(r) {
-      check(await db.from("rewards").upsert({ id: r.id, family_id: r.familyId, title: r.title, icon: r.icon, cost: r.cost, active: r.active }));
+      check(await db.from("rewards").upsert({ id: r.id, family_id: r.familyId, title: r.title, icon: r.icon, cost: r.cost, active: !r.archivedAt }));
     },
   };
 
   const redemptions: RedemptionRepository = {
     async findById(id) {
       const row = check(await db.from("redemptions").select("*").eq("id", id).maybeSingle());
+      return row ? redemptionFromRow(row) : null;
+    },
+    async listByChild(childId) {
+      return required(await db.from("redemptions").select("*").eq("child_id", childId)).map(redemptionFromRow);
+    },
+    async findAwaiting(childId, rewardId) {
+      const row = check(
+        await db.from("redemptions").select("*").eq("child_id", childId).eq("reward_id", rewardId).eq("status", "aguardando").maybeSingle(),
+      );
       return row ? redemptionFromRow(row) : null;
     },
     async save(r) {
@@ -168,6 +177,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
   const notifier: GuardianNotifier = {
     async helpRequested() {},
     async awaitingConfirmation() {},
+    async redemptionRequested() {},
   };
 
   const clock: Clock = { now: () => new Date(), today: (timezone) => toIsoDate(new Date(), timezone) };

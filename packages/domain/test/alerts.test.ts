@@ -57,7 +57,7 @@ describe("alertas", () => {
         { ...occurrence, id: "feito-outro-dia", status: "feita", approvedAt: new Date("2026-12-07T04:00:00Z") },
         { ...occurrence, id: "aguarda", status: "aguardando" },
       ],
-      redemptions: [{ id: "troca", childId: lia.id, rewardId: "premio", cost: 3, status: "pendente", requestedAt: now }],
+      redemptions: [{ id: "troca", childId: lia.id, rewardId: "premio", cost: 3, status: "aguardando", requestedAt: now }],
     });
     expect(await dailySummary(deps, familiaSouza.id, "2026-12-06")).toMatchObject({ completed: 1, awaiting: 1, redemptions: 1 });
   });
