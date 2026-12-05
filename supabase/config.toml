@@ -15,6 +15,11 @@ additional_redirect_urls = ["http://localhost:3000/**", "taskbot://**"]
 enable_signup = true
 enable_anonymous_sign_ins = true
 minimum_password_length = 8
+# SPIKE B: token curto para ver o proxy.ts renovar a sessão (o padrão é 3600).
+# Precisa passar de 90 s: o supabase-js trata o token como vencido 90 s antes do exp
+# (EXPIRY_MARGIN_MS). Com 60, toda chamada renova, o Server Component renova de novo
+# o token que o proxy acabou de receber e o navegador fica com um refresh token já usado.
+jwt_expiry = 120
 
 [auth.email]
 enable_signup = true

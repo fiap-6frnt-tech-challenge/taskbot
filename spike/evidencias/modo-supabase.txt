@@ -1,0 +1,36 @@
+
+# 1. Sem sessão
+
+✔ /painel sem sessão → 307 para /entrar?voltar=/painel — 307 /entrar?voltar=%2Fpainel
+✔ /entrar abre
+
+# 2. Cadastro e login por Server Action
+
+✔ Cadastro: 303 para /painel e cookie de sessão — 303 /painel cookies=sb-127-auth-token-flow-b6f365378be26938a917cf6d9d2b8767-code-verifier,sb-127-auth-token-flows-code-verifier,sb-127-auth-token-code-verifier,sb-127-auth-token
+✔ Com a sessão, /painel renderiza o responsável da sessão — status 200
+✔ Senha errada: mensagem única, sem dizer se o e-mail existe — status 200
+✔ Login respeita o ?voltar= (só caminho interno) — 303 /fila
+✔ ?voltar= externo cai no /painel (sem redirecionamento aberto) — /painel
+✔ ?voltar=/\exemplo.com também cai no /painel — /painel
+
+# 3. Server Action que grava (approveCompletion com o container da requisição)
+
+✔ Outra família não vê a conclusão na fila
+✔ Id forjado de outra família não aprova (RLS na leitura do caso de uso) — status http 500, conclusão aguardando
+✔ A fila da Ana mostra a conclusão
+✔ Aprovar grava no banco com o responsável da sessão — http 200, {"status":"aprovada","approved_by":"042d8ddd-5742-4136-b148-67350d5fa809","autonomy":"sozinho"}, peças=3
+
+# 4. Sessão anônima (criança) não entra na área dos pais
+
+✔ Cookie de sessão anônima → /painel redireciona — 307 /entrar?voltar=%2Fpainel
+
+# 5. Renovação do token pelo proxy.ts
+
+  token vale 120s; esperando 120s para vencer...
+✔ Token vencido: o proxy renova, grava o cookie novo e a página abre — status 200, cookie renovado; Set-Cookie: sb-127-auth-token=…
+
+# 6. Sair
+
+✔ Depois de sair, /painel volta a redirecionar — 307
+
+15/15 verificações passaram

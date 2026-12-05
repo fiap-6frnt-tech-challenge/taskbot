@@ -1,0 +1,8 @@
+
+# Modo demonstração (sem variáveis)
+
+✔ /painel abre sem login no modo demonstração — status 200
+✔ A página inicial mostra o selo do modo demonstração
+✔ Fila em memória abre — fila vazia nos dados de demonstração
+
+3/3 verificações passaram
