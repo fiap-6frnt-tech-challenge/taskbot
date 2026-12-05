@@ -122,7 +122,7 @@ Cada item diz: anatomia e medidas do Figma, estados, API e regras de uso.
 - `estilo`: **Primário** (fundo marca, texto sobre marca; degrau só no Ateliê) · **Suave** (fundo marca suave, borda 2 px marca, texto) · **Fantasma** (transparente, borda 2 px `--cor-borda`, texto) · **Neutro** (fundo superfície 2, sem borda, texto; ganha borda no alto contraste).
 - `tamanho`: Mini 38 px (padding 4/12) · Padrão 48 px (10/18) · Grande 64 px (10/26, raio grande). Espaço entre ícone e texto: 8 px.
 - `icone`: opcional, 24 px (28 px no Grande), antes do texto. Use `<Icone nome="…" />`.
-- Estados: foco (anel por fora, afastado 3 px) · desabilitado (45%, sem sombra, **com o motivo por perto** via `aria-describedby`) · carregando (`carregando`: giro no lugar do ícone, mesmo tamanho, verbo no gerúndio, mantém o foco e ignora cliques).
+- Estados: hover (seção 6; não está no Figma) · foco (anel por fora, afastado 3 px) · desabilitado (45%, sem sombra, **com o motivo por perto** via `aria-describedby`) · carregando (`carregando`: giro no lugar do ícone, mesmo tamanho, verbo no gerúndio, mantém o foco e ignora cliques).
 - Uso: um único Primário por área. Ação secundária em diálogos: Fantasma.
 
 ### Selo de status — `SeloStatus`, `SeloPeca`
@@ -199,7 +199,7 @@ Cada item diz: anatomia e medidas do Figma, estados, API e regras de uso.
 | Carregando | Esqueleto com a forma do conteúdo; indicador depois de 1 s; botão com giro e gerúndio |
 | Vazio | Diz o que aconteceu e o próximo passo; uma ação |
 | Alto contraste | Superfícies viram fundo: o que dependia só de fundo para ter contorno (Neutro) ganha `--cor-borda` com `:global([data-contraste="alto"])` |
-| Hover | O Figma não define. Não invente estado de hover |
+| Hover | O Figma não define. No botão: 12% de `--cor-texto` sobre o fundo do estilo (`color-mix`), com `transition: background-color var(--transicao)`, só em `@media (hover: hover)`. Escurece no claro e clareia no escuro, então o contraste só melhora. Não crie outros hovers sem o design |
 
 ---
 
@@ -240,3 +240,4 @@ Cada item diz: anatomia e medidas do Figma, estados, API e regras de uso.
 | Alvo de caixa e opção | "44 px na linha inteira" | 48 px, o mínimo do projeto |
 | Símbolos ⏸ e ▶ do selo | Aparecem como emoji no Figma | Forçados como texto (`︎`), na cor do selo |
 | Ícone dos botões | Sempre o desenho do Ateliê | Slot livre: a tela escolhe |
+| Hover do botão | Não existe | 12% de `--cor-texto` sobre o fundo, com transição (seção 6). Validar com o design |
