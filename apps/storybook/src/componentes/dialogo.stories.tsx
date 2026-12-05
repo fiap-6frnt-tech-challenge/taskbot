@@ -1,35 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Botao, Dialogo, type TipoDialogo } from "@taskbot/ui";
-import { useState } from "react";
+import { Botao, Dialogo, Icone, Mascote, type NomeIcone } from "@taskbot/ui";
+import { useState, type ReactNode } from "react";
+import "./componentes.css";
 
-const textos: Record<TipoDialogo, { titulo: string; corpo: string; confirmar: string }> = {
-  confirmacao: { titulo: "Aprovar 3 tarefas?", corpo: "As peças entram no robô da Lia agora.", confirmar: "Aprovar" },
-  ajuda: { titulo: "Pedir ajuda?", corpo: "Um responsável recebe um aviso. A tarefa fica pausada.", confirmar: "Pedir ajuda" },
-  celebracao: { titulo: "Peça nova!", corpo: "Você ganhou uma antena para o seu robô.", confirmar: "Ver na oficina" },
-  manual: { titulo: "Manual desbloqueado", corpo: "Agora você pode montar o braço articulado.", confirmar: "Abrir manual" },
-};
-
-function Exemplo({ tipo }: { tipo: TipoDialogo }) {
+function Exemplo({ render }: { render: (fechar: () => void) => { titulo: string; sobrelinha?: string; ilustracao?: ReactNode; corpo: ReactNode; acoes?: ReactNode } }) {
   const [aberto, setAberto] = useState(false);
-  const texto = textos[tipo];
+  const fechar = () => setAberto(false);
+  const d = render(fechar);
   return (
     <>
       <Botao onClick={() => setAberto(true)}>Abrir diálogo</Botao>
-      <Dialogo
-        aberto={aberto}
-        onFechar={() => setAberto(false)}
-        tipo={tipo}
-        titulo={texto.titulo}
-        acoes={
-          <>
-            <Botao estilo="neutro" onClick={() => setAberto(false)}>
-              Agora não
-            </Botao>
-            <Botao onClick={() => setAberto(false)}>{texto.confirmar}</Botao>
-          </>
-        }
-      >
-        <p>{texto.corpo}</p>
+      <Dialogo aberto={aberto} onFechar={fechar} titulo={d.titulo} sobrelinha={d.sobrelinha} ilustracao={d.ilustracao} acoes={d.acoes}>
+        {d.corpo}
       </Dialogo>
     </>
   );
@@ -39,18 +21,101 @@ const meta = {
   title: "Componentes/Feedback/Diálogo",
   component: Exemplo,
   tags: ["autodocs"],
-  args: { tipo: "confirmacao" },
-  argTypes: { tipo: { control: "inline-radio", options: Object.keys(textos) } },
 } satisfies Meta<typeof Exemplo>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Prende o foco, fecha com Esc e devolve o foco ao botão. No celular, as ações ficam empilhadas. */
-export const Confirmacao: Story = {};
+/** Área dos pais: alinhado à esquerda, ações à direita. Prende o foco, fecha com Esc e devolve o foco. */
+export const Confirmacao: Story = {
+  globals: { modo: "pais" },
+  args: {
+    render: (fechar) => ({
+      titulo: 'Excluir "Regar as plantas"?',
+      corpo: <p>A tarefa sai da rotina de Lia daqui para frente. As peças que ela já ganhou continuam com ela.</p>,
+      acoes: (
+        <>
+          <Botao estilo="fantasma" onClick={fechar}>
+            Cancelar
+          </Botao>
+          <Botao onClick={fechar}>Excluir tarefa</Botao>
+        </>
+      ),
+    }),
+  },
+};
 
-export const PedirAjuda: Story = { args: { tipo: "ajuda" } };
+const motivos: { icone: NomeIcone; texto: string }[] = [
+  { icone: "duvida", texto: "Não entendi o que fazer" },
+  { icone: "dificil", texto: "Está difícil" },
+  { icone: "caixaDeFerramentas", texto: "Falta um material" },
+  { icone: "conversa", texto: "Quero conversar" },
+];
 
-export const Celebracao: Story = { args: { tipo: "celebracao" } };
+/** Ateliê: mascote, texto centralizado e os motivos do pedido (conteúdo da tela, não do diálogo). */
+export const PedirAjuda: Story = {
+  globals: { modo: "atelie" },
+  args: {
+    render: (fechar) => ({
+      titulo: "Tudo bem pedir ajuda",
+      ilustracao: <Mascote expressao="pediuAjuda" tamanho={110} />,
+      corpo: (
+        <>
+          <p>Vamos avisar seus responsáveis. Ninguém perde peças por pedir ajuda.</p>
+          <div className="historia-motivos">
+            {motivos.map((m) => (
+              <button key={m.texto} type="button" className="historia-motivo" onClick={fechar}>
+                <Icone nome={m.icone} tamanho={36} />
+                {m.texto}
+              </button>
+            ))}
+          </div>
+          <Botao estilo="fantasma" onClick={fechar}>
+            Voltar
+          </Botao>
+        </>
+      ),
+    }),
+  },
+};
 
-export const ManualDesbloqueado: Story = { args: { tipo: "manual" } };
+export const Celebracao: Story = {
+  globals: { modo: "atelie" },
+  args: {
+    render: (fechar) => ({
+      titulo: "Hélice agora está Montada",
+      sobrelinha: "Nova patente!",
+      ilustracao: <Mascote expressao="comemoraComFaiscas" tamanho={130} />,
+      corpo: <p>Faísca já consegue voar baixinho. A patente foi guardada na sua pasta de inventora.</p>,
+      acoes: (
+        <>
+          <Botao onClick={fechar}>Ver na oficina</Botao>
+          <Botao estilo="fantasma" onClick={fechar}>
+            Fechar
+          </Botao>
+        </>
+      ),
+    }),
+  },
+};
+
+/** Laboratório: alinhado à esquerda, ações à esquerda. */
+export const ManualDesbloqueado: Story = {
+  globals: { modo: "laboratorio" },
+  args: {
+    render: (fechar) => ({
+      titulo: "Organização: Estável",
+      sobrelinha: "Manual desbloqueado",
+      ilustracao: <Mascote expressao="felizComCheck" tamanho={96} />,
+      corpo: <p>Nova página no manual técnico do T-14: planeja a semana sem lembrete.</p>,
+      acoes: (
+        <>
+          <Botao onClick={fechar}>Abrir habilidades</Botao>
+          <Botao estilo="fantasma" onClick={fechar}>
+            Fechar
+          </Botao>
+        </>
+      ),
+    }),
+  },
+};

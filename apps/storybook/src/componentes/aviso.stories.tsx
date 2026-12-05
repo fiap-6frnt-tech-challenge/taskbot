@@ -4,21 +4,34 @@ import { useState } from "react";
 import "./componentes.css";
 
 const textos: Record<TipoAviso, string> = {
-  sucesso: "Tarefa aprovada.",
-  informacao: "A agenda da semana foi atualizada.",
-  enviado: "Enviado para o responsável.",
-  ajuda: "Pedido de ajuda enviado.",
-  erro: "Não foi possível salvar. Tente de novo.",
+  sucesso: "Tarefa criada para Lia.",
+  informacao: 'Rafael aprovou "Arrumar a mochila".',
+  enviado: "Enviado! Quando confirmarem, as peças chegam na sua oficina.",
+  ajuda: "Avisamos seus responsáveis. Já já alguém vem.",
+  erro: "Não deu para salvar. Confira a conexão e tente de novo.",
 };
+
+const acoes: Partial<Record<TipoAviso, string>> = { sucesso: "Desfazer", erro: "Tentar de novo" };
 
 function Exemplo({ tipo }: { tipo: TipoAviso }) {
   const [visivel, setVisivel] = useState(true);
+  const fechar = () => setVisivel(false);
   return visivel ? (
-    <Aviso tipo={tipo} onFechar={() => setVisivel(false)}>
+    <Aviso
+      tipo={tipo}
+      onFechar={fechar}
+      acao={
+        acoes[tipo] && (
+          <Botao estilo="fantasma" tamanho="mini" onClick={fechar}>
+            {acoes[tipo]}
+          </Botao>
+        )
+      }
+    >
       {textos[tipo]}
     </Aviso>
   ) : (
-    <Botao estilo="neutro" onClick={() => setVisivel(true)}>
+    <Botao estilo="fantasma" onClick={() => setVisivel(true)}>
       Mostrar de novo
     </Botao>
   );
@@ -35,14 +48,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Some em 5 s; pausa com o mouse ou o foco em cima. */
+/** Some em 5 s; pausa com o mouse ou o foco em cima. Na tela, fica dentro de `AreaDeAvisos`. */
 export const Sucesso: Story = {};
 
 export const Informacao: Story = { args: { tipo: "informacao" } };
 
-export const Enviado: Story = { args: { tipo: "enviado" } };
+/** Para a criança: fonte do Ateliê. */
+export const Enviado: Story = { args: { tipo: "enviado" }, globals: { modo: "atelie" } };
 
-export const Ajuda: Story = { args: { tipo: "ajuda" } };
+export const Ajuda: Story = { args: { tipo: "ajuda" }, globals: { modo: "atelie" } };
 
 /** Fica até alguém fechar. */
 export const Erro: Story = { args: { tipo: "erro" } };

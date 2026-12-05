@@ -1,50 +1,79 @@
+/* Figma: Formulários e feedback › Aviso */
+.area {
+  position: fixed;
+  inset: auto var(--espaco-4) var(--espaco-4) auto;
+  z-index: 10;
+  display: grid;
+  gap: var(--espaco-3);
+  width: min(100% - var(--espaco-8), 26.25rem);
+}
+
 .aviso {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--espaco-3);
-  width: min(100%, 28rem);
-  padding: var(--espaco-3) var(--espaco-3) var(--espaco-3) var(--espaco-4);
+  width: 100%;
+  max-width: 26.25rem;
+  padding: var(--espaco-3) var(--espaco-4);
   border: 1px solid var(--cor-borda);
-  border-left: var(--espaco-1) solid var(--tom-texto);
-  border-radius: var(--raio-item);
-  background: var(--cor-superficie);
+  border-radius: 14px;
+  background: var(--tom-fundo);
   color: var(--cor-texto);
-  box-shadow: var(--sombra-cartao);
+  box-shadow: var(--sombra-botao-ajuda);
 }
 
-.icone {
-  display: inline-grid;
+.mensagem {
+  flex: 1;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Ateliê: mensagem na fonte do corpo (Nunito) em 700 */
+:global([data-modo="atelie"]) .mensagem {
+  font-weight: 700;
+}
+
+.fechar {
+  box-sizing: border-box;
+  display: grid;
   flex: none;
   place-items: center;
-  width: var(--espaco-8);
-  height: var(--espaco-8);
-  border-radius: var(--raio-pilula);
-  background: var(--tom-fundo);
-  color: var(--tom-texto);
-  font-weight: 800;
+  min-width: var(--alvo-minimo);
+  min-height: var(--alvo-minimo);
+  margin: calc(var(--espaco-3) * -1) calc(var(--espaco-3) * -1) calc(var(--espaco-3) * -1) 0;
+  border: 0;
+  border-radius: var(--raio-botao);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.texto {
-  flex: 1;
+.fechar:focus-visible {
+  outline: var(--foco-largura) solid var(--cor-foco);
+  outline-offset: calc(var(--foco-largura) * -1);
 }
 
 .sucesso {
   --tom-fundo: var(--cor-feito-suave);
-  --tom-texto: var(--cor-feito);
 }
 
 .informacao {
   --tom-fundo: var(--cor-marca-suave);
-  --tom-texto: var(--cor-texto);
 }
 
 .enviado {
-  --tom-fundo: var(--cor-aguardando-suave);
-  --tom-texto: var(--cor-aguardando);
+  --tom-fundo: var(--cor-peca-suave);
 }
 
-.ajuda,
-.erro {
+.ajuda {
   --tom-fundo: var(--cor-ajuda-suave);
-  --tom-texto: var(--cor-ajuda);
+}
+
+.erro {
+  --tom-fundo: var(--cor-erro-suave);
+  border: 1.5px solid var(--cor-erro);
+  color: var(--cor-erro);
 }

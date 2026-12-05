@@ -1,48 +1,58 @@
 import { cx } from "./cx";
 import s from "./carregando.module.css";
 
-/** Giro decorativo, usado também no botão. */
-export function Giro({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cx(s.giro, className)} />;
+/** Arco que gira sobre o trilho (1 volta a cada 0,9 s). Parado no baixo estímulo. */
+export function Giro({ cor = "atual", className }: { cor?: "atual" | "marca"; className?: string }) {
+  return <span aria-hidden="true" className={cx(s.giro, cor === "marca" && s.giroMarca, className)} />;
 }
 
-/** "Carregando…" só aparece depois de 1 s, para não piscar em respostas rápidas. */
-function TextoAtrasado() {
-  return <span className={s.atrasado}>Carregando…</span>;
-}
-
-/** Indicador para ações e trechos pequenos. */
+/** "Carregando…" com o indicador, numa pílula. */
 export function Indicador() {
   return (
     <span role="status" className={s.indicador}>
-      <Giro />
-      <TextoAtrasado />
+      <Giro cor="marca" />
+      Carregando…
     </span>
   );
 }
 
 export type VarianteEsqueleto = "lista" | "cartao";
 
-/** Esqueleto na cor do trilho. No baixo estímulo, não brilha. */
+const LARGURAS = ["49%", "57%", "65%"];
+
+/** Esqueleto com a forma do conteúdo, na cor do trilho. Passou de 1 s, aparece o indicador. */
 export function Esqueleto({ variante = "lista", linhas = 3 }: { variante?: VarianteEsqueleto; linhas?: number }) {
   return (
-    <div role="status" className={s.esqueleto}>
+    <div className={s.esqueleto}>
       {variante === "cartao" ? (
         <div aria-hidden="true" className={s.cartao}>
-          <span className={cx(s.bloco, s.icone)} />
-          <span className={cx(s.bloco, s.titulo)} />
-          <span className={cx(s.bloco, s.linha)} />
+          <span className={cx(s.bloco, s.pilula)} />
+          <div className={s.cartaoTopo}>
+            <span className={cx(s.bloco, s.figura)} />
+            <div className={s.textos}>
+              <span className={cx(s.bloco, s.titulo)} />
+              <span className={cx(s.bloco, s.subtitulo)} />
+            </div>
+          </div>
+          <span className={cx(s.bloco, s.progresso)} />
           <span className={cx(s.bloco, s.botaoFalso)} />
         </div>
       ) : (
-        Array.from({ length: linhas }, (_, i) => (
-          <div key={i} aria-hidden="true" className={s.item}>
-            <span className={cx(s.bloco, s.avatar)} />
-            <span className={cx(s.bloco, s.linha)} />
-          </div>
-        ))
+        <div aria-hidden="true" className={s.lista}>
+          {Array.from({ length: linhas }, (_, i) => (
+            <div key={i} className={s.item}>
+              <span className={cx(s.bloco, s.quadrado)} />
+              <div className={s.textos}>
+                <span className={cx(s.bloco, s.linha)} style={{ width: LARGURAS[i % LARGURAS.length] }} />
+                <span className={cx(s.bloco, s.linhaCurta)} />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
-      <TextoAtrasado />
+      <div className={s.atrasado}>
+        <Indicador />
+      </div>
     </div>
   );
 }

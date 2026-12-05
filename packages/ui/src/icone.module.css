@@ -1,0 +1,29 @@
+.icone {
+  display: inline-flex;
+  flex: none;
+}
+
+.icone svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Fora do Ateliê (Laboratório e pais) vale o desenho do Laboratório.
+   shortcut: segue o ancestral com data-modo="atelie" mais distante; se um dia houver área do Laboratório dentro do Ateliê, trocar por variável CSS por modo */
+.atelie {
+  display: none;
+}
+
+:global([data-modo="atelie"]) .icone .atelie {
+  display: block;
+}
+
+:global([data-modo="atelie"]) .icone .laboratorio {
+  display: none;
+}
+
+.mascote {
+  display: block;
+  flex: none;
+  height: auto;
+}

@@ -9,12 +9,56 @@
 .historia-coluna {
   display: grid;
   gap: var(--espaco-4);
-  max-width: 28rem;
+  max-width: 22.5rem;
+}
+
+.historia-larga {
+  max-width: none;
 }
 
 .historia-rotulo {
-  margin: 0;
+  margin: var(--espaco-1) 0 0;
   color: var(--cor-texto-suave);
   font-size: 0.8125rem;
+}
+
+.historia-grupo {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.historia-legenda {
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Motivos do "Pedir ajuda" (Figma: Diálogo › Pedir ajuda) */
+.historia-motivos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: calc(var(--espaco-2) + 2px);
+}
+
+.historia-motivo {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--espaco-2) + 2px);
+  min-height: 4rem;
+  padding: calc(var(--espaco-2) + 2px) var(--espaco-3);
+  border: 0;
+  border-radius: 18px;
+  background: var(--cor-ajuda-suave);
+  color: var(--cor-texto);
+  font: inherit;
   font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.historia-motivo:focus-visible {
+  outline: var(--foco-largura) solid var(--cor-foco);
+  outline-offset: var(--foco-afastamento);
 }

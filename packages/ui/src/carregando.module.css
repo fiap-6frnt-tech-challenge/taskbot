@@ -1,12 +1,21 @@
+/* Figma: Formulários e feedback › Indicador de carregamento e Carregando */
 .giro {
+  box-sizing: border-box;
   display: inline-block;
   flex: none;
-  width: 1em;
-  height: 1em;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-right-color: currentColor;
   border-radius: var(--raio-pilula);
-  animation: girar 0.8s linear infinite;
+  animation: girar 0.9s linear infinite;
+}
+
+.giroMarca {
+  border-color: var(--cor-trilho);
+  border-top-color: var(--cor-marca);
+  border-right-color: var(--cor-marca);
 }
 
 @keyframes girar {
@@ -16,12 +25,25 @@
 }
 
 .indicador {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: var(--espaco-2);
+  gap: calc(var(--espaco-2) + 2px);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
   color: var(--cor-texto-suave);
+  font-weight: 600;
 }
 
+.esqueleto {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-3);
+}
+
+/* O indicador só aparece depois de 1 s, para não piscar em respostas rápidas */
 .atrasado {
   animation: aparecer 0s 1s both;
 }
@@ -32,34 +54,50 @@
   }
 }
 
-.esqueleto {
-  display: grid;
-  gap: var(--espaco-3);
+.lista {
+  box-sizing: border-box;
+  justify-self: stretch;
+  padding: var(--espaco-6);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-vidro);
 }
 
 .item {
   display: flex;
   align-items: center;
   gap: var(--espaco-3);
-  padding: var(--espaco-3);
-  border-radius: var(--raio-item);
-  background: var(--cor-superficie);
+  padding: var(--espaco-3) 0;
+}
+
+.textos {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
 }
 
 .cartao {
+  box-sizing: border-box;
+  justify-self: stretch;
   display: grid;
-  gap: var(--espaco-3);
-  padding: var(--espaco-5);
+  gap: calc(var(--espaco-3) + 2px);
+  padding: calc(var(--espaco-6) + var(--espaco-1));
   border-radius: var(--raio-cartao-tarefa);
   background: var(--cor-superficie);
   box-shadow: var(--sombra-cartao-tarefa);
 }
 
+.cartaoTopo {
+  display: flex;
+  gap: var(--espaco-4);
+}
+
 .bloco {
   display: block;
-  border-radius: var(--raio-item);
   background: linear-gradient(90deg, var(--cor-trilho) 40%, var(--cor-superficie-2) 50%, var(--cor-trilho) 60%) 0 0 / 300% 100%;
-  animation: brilho 1.6s linear infinite;
+  animation: brilho 2.4s linear infinite;
 }
 
 @keyframes brilho {
@@ -71,26 +109,57 @@
   }
 }
 
-.avatar,
-.icone {
-  width: var(--espaco-10);
-  height: var(--espaco-10);
-  border-radius: var(--raio-pilula);
+.quadrado {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
 }
 
 .linha {
-  flex: 1;
-  height: var(--espaco-4);
+  height: var(--espaco-3);
+  border-radius: 6px;
+}
+
+.linhaCurta {
+  width: 7.5rem;
+  height: 10px;
+  border-radius: 6px;
+}
+
+.pilula {
+  width: 7.5rem;
+  height: 1.625rem;
+  border-radius: var(--raio-pilula);
+}
+
+.figura {
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--espaco-6);
 }
 
 .titulo {
-  width: 70%;
+  width: 100%;
+  max-width: 12.5rem;
   height: var(--espaco-6);
+  border-radius: var(--espaco-2);
+}
+
+.subtitulo {
+  width: 70%;
+  max-width: 8.75rem;
+  height: var(--espaco-4);
+  border-radius: var(--espaco-2);
+}
+
+.progresso {
+  height: 10px;
+  border-radius: var(--raio-pilula);
 }
 
 .botaoFalso {
-  height: var(--alvo-toque);
-  border-radius: var(--raio-botao-grande);
+  height: 3.5rem;
+  border-radius: var(--espaco-5);
 }
 
 /* Baixo estímulo e movimento reduzido: sem brilho e sem giro */
@@ -104,8 +173,4 @@
   .giro {
     animation: none;
   }
-}
-
-.esqueleto > .atrasado {
-  color: var(--cor-texto-suave);
 }

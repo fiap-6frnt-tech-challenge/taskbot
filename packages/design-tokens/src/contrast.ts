@@ -38,5 +38,7 @@ export const contrastPairs: ContrastPair[] = [
   { label: "Aguardando / aguardando suave", foreground: "aguardando", background: "aguardandoSuave", minimum: 4.5 },
   { label: "Ajuda / ajuda suave", foreground: "ajuda", background: "ajudaSuave", minimum: 4.5 },
   { label: "Peça / peça suave", foreground: "peca", background: "pecaSuave", minimum: 4.5 },
+  { label: "Erro / superfície", foreground: "erro", background: "superficie", minimum: 4.5 },
+  { label: "Erro / erro suave", foreground: "erro", background: "erroSuave", minimum: 4.5 },
   { label: "Anel de foco / fundo", foreground: "foco", background: "fundo", minimum: 3 },
 ];

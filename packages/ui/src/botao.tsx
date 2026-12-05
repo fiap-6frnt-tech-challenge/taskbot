@@ -1,6 +1,5 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Giro } from "./carregando";
-import c from "./comum.module.css";
 import { cx } from "./cx";
 import s from "./botao.module.css";
 
@@ -10,14 +9,17 @@ export type TamanhoBotao = "mini" | "padrao" | "grande";
 export interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   estilo?: EstiloBotao;
   tamanho?: TamanhoBotao;
-  /** Mantém o foco e o rótulo, mostra o giro e ignora cliques. */
+  /** Ícone antes do rótulo (ex.: `<Icone nome="check" />`). */
+  icone?: ReactNode;
+  /** Troca o ícone pelo giro, mantém o foco e ignora cliques. Use o verbo no gerúndio ("Salvando…"). */
   carregando?: boolean;
 }
 
-/** O raio e a fonte seguem o `data-modo` mais próximo. Desabilitado: deixe o motivo por perto. */
+/** Fonte, raio e degrau seguem o `data-modo` mais próximo. Desabilitado: deixe o motivo por perto. */
 export function Botao({
   estilo = "primario",
   tamanho = "padrao",
+  icone,
   carregando = false,
   type = "button",
   className,
@@ -29,12 +31,12 @@ export function Botao({
     <button
       {...props}
       type={type}
-      className={cx(s.botao, s[estilo], s[tamanho], c.foco, className)}
+      className={cx(s.botao, s[estilo], s[tamanho], className)}
       aria-disabled={carregando || undefined}
       aria-busy={carregando || undefined}
       onClick={carregando ? undefined : onClick}
     >
-      {carregando && <Giro />}
+      {carregando ? <Giro className={s.giro} /> : icone}
       {children}
     </button>
   );
