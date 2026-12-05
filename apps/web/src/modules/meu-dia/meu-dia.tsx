@@ -1,4 +1,5 @@
 import type { DayPeriod, MyDay } from "@taskbot/domain";
+import { Botao } from "@taskbot/ui";
 
 const PERIODOS: Record<DayPeriod, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 
@@ -11,7 +12,7 @@ export function MeuDia({ dia }: { dia: MyDay }) {
         <section className="cartao" aria-label="Agora">
           <p>Agora</p>
           <h2>{dia.highlight.task.title}</h2>
-          <button className="botao" type="button">Começar</button>
+          <Botao tamanho="grande">Começar</Botao>
         </section>
       )}
       {(Object.keys(PERIODOS) as DayPeriod[]).map((periodo) => (

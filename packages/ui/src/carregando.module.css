@@ -1,0 +1,111 @@
+.giro {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--raio-pilula);
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.indicador {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-texto-suave);
+}
+
+.atrasado {
+  animation: aparecer 0s 1s both;
+}
+
+@keyframes aparecer {
+  from {
+    visibility: hidden;
+  }
+}
+
+.esqueleto {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  border-radius: var(--raio-item);
+  background: var(--cor-superficie);
+}
+
+.cartao {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+  border-radius: var(--raio-cartao-tarefa);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao-tarefa);
+}
+
+.bloco {
+  display: block;
+  border-radius: var(--raio-item);
+  background: linear-gradient(90deg, var(--cor-trilho) 40%, var(--cor-superficie-2) 50%, var(--cor-trilho) 60%) 0 0 / 300% 100%;
+  animation: brilho 1.6s linear infinite;
+}
+
+@keyframes brilho {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.avatar,
+.icone {
+  width: var(--espaco-10);
+  height: var(--espaco-10);
+  border-radius: var(--raio-pilula);
+}
+
+.linha {
+  flex: 1;
+  height: var(--espaco-4);
+}
+
+.titulo {
+  width: 70%;
+  height: var(--espaco-6);
+}
+
+.botaoFalso {
+  height: var(--alvo-toque);
+  border-radius: var(--raio-botao-grande);
+}
+
+/* Baixo estímulo e movimento reduzido: sem brilho e sem giro */
+:global([data-baixo-estimulo="true"]) .bloco,
+:global([data-baixo-estimulo="true"]) .giro {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloco,
+  .giro {
+    animation: none;
+  }
+}
+
+.esqueleto > .atrasado {
+  color: var(--cor-texto-suave);
+}

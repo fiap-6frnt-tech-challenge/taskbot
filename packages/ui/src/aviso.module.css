@@ -1,0 +1,50 @@
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  width: min(100%, 28rem);
+  padding: var(--espaco-3) var(--espaco-3) var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: var(--espaco-1) solid var(--tom-texto);
+  border-radius: var(--raio-item);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-cartao);
+}
+
+.icone {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--espaco-8);
+  height: var(--espaco-8);
+  border-radius: var(--raio-pilula);
+  background: var(--tom-fundo);
+  color: var(--tom-texto);
+  font-weight: 800;
+}
+
+.texto {
+  flex: 1;
+}
+
+.sucesso {
+  --tom-fundo: var(--cor-feito-suave);
+  --tom-texto: var(--cor-feito);
+}
+
+.informacao {
+  --tom-fundo: var(--cor-marca-suave);
+  --tom-texto: var(--cor-texto);
+}
+
+.enviado {
+  --tom-fundo: var(--cor-aguardando-suave);
+  --tom-texto: var(--cor-aguardando);
+}
+
+.ajuda,
+.erro {
+  --tom-fundo: var(--cor-ajuda-suave);
+  --tom-texto: var(--cor-ajuda);
+}

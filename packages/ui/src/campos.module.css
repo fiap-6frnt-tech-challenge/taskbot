@@ -1,0 +1,160 @@
+.campo {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+/* Só o rótulo e o controle apagam: o motivo, na dica, continua legível */
+.desabilitado .rotulo,
+.desabilitado .controle,
+.desabilitado .marca,
+.desabilitado .rotuloMarcavel {
+  opacity: 0.6;
+}
+
+.rotulo {
+  padding: 0;
+  font-weight: 700;
+}
+
+.dica {
+  display: block;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+}
+
+.erro {
+  margin: 0;
+  color: var(--cor-ajuda);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.controle {
+  width: 100%;
+  min-height: var(--alvo-minimo);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-item);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  transition: border-color var(--transicao);
+}
+
+.controle:hover:not(:disabled) {
+  border-color: var(--cor-texto-suave);
+}
+
+.controle::placeholder {
+  color: var(--cor-texto-suave);
+}
+
+.controle[aria-invalid="true"] {
+  border-color: var(--cor-ajuda);
+}
+
+.controle:disabled {
+  cursor: not-allowed;
+}
+
+.area {
+  resize: vertical;
+}
+
+.selecao {
+  cursor: pointer;
+}
+
+.marcavel {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  min-height: var(--alvo-minimo);
+  padding: var(--espaco-2) 0;
+  cursor: pointer;
+}
+
+.marca {
+  flex: none;
+  width: var(--espaco-6);
+  height: var(--espaco-6);
+  margin: 0;
+  accent-color: var(--cor-marca);
+  cursor: inherit;
+}
+
+.grupo {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmentos {
+  display: flex;
+  gap: var(--espaco-1);
+  padding: var(--espaco-1);
+  border-radius: var(--raio-botao);
+  background: var(--cor-superficie-2);
+}
+
+.segmento {
+  flex: 1;
+  display: flex;
+}
+
+.segmentoRotulo {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo-minimo);
+  padding: 0 var(--espaco-3);
+  border-radius: var(--raio-botao);
+  color: var(--cor-texto-suave);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--transicao),
+    color var(--transicao);
+}
+
+.segmento input:checked + .segmentoRotulo {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-item-linha-do-tempo);
+}
+
+/* O rádio fica escondido: o foco aparece no segmento */
+.segmento input:focus-visible + .segmentoRotulo {
+  outline: var(--foco-largura) solid var(--cor-foco);
+  outline-offset: var(--foco-afastamento);
+}
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.valor {
+  color: var(--cor-marca);
+  font-weight: 700;
+}
+
+.deslizante:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.deslizante {
+  width: 100%;
+  min-height: var(--alvo-minimo);
+  margin: 0;
+  accent-color: var(--cor-marca);
+  cursor: pointer;
+}

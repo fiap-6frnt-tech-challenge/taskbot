@@ -16,6 +16,7 @@ packages/
   domain/              Entidades, portas e casos de uso (Clean Architecture, sem UI)
   design-tokens/       Paleta "Laboratório aurora", fontes, raios, alvos de toque, movimento
   supabase-adapter/    Implementação das portas do domínio com Supabase
+  ui/                  Componentes web (React + CSS Modules só com os tokens)
 supabase/
   migrations/          Esquema Postgres com RLS por família
 ```

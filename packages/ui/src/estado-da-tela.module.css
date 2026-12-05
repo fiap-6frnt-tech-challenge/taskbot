@@ -1,0 +1,57 @@
+.estado {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-10) var(--espaco-6);
+  border: 2px dashed var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  text-align: center;
+}
+
+.simbolo {
+  display: inline-grid;
+  place-items: center;
+  width: var(--espaco-12);
+  height: var(--espaco-12);
+  border-radius: var(--raio-pilula);
+  background: var(--tom-fundo);
+  color: var(--tom-texto);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+/* No Ateliê, a ilustração cresce */
+:global([data-modo="atelie"]) .simbolo {
+  width: calc(var(--espaco-12) * 2);
+  height: calc(var(--espaco-12) * 2);
+  font-size: 2.5rem;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.texto {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.vazio,
+.sem_itens {
+  --tom-fundo: var(--cor-marca-suave);
+  --tom-texto: var(--cor-texto);
+}
+
+.erro {
+  --tom-fundo: var(--cor-ajuda-suave);
+  --tom-texto: var(--cor-ajuda);
+}
+
+.sem_conexao {
+  --tom-fundo: var(--cor-aguardando-suave);
+  --tom-texto: var(--cor-aguardando);
+}

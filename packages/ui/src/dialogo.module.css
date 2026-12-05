@@ -1,0 +1,86 @@
+.dialogo {
+  width: min(100% - var(--espaco-8), 32rem);
+  padding: var(--espaco-6);
+  border: 0;
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-vidro);
+  text-align: center;
+}
+
+.dialogo::backdrop {
+  background: color-mix(in srgb, var(--cor-texto) 45%, transparent);
+}
+
+.icone {
+  display: inline-grid;
+  place-items: center;
+  width: var(--espaco-12);
+  height: var(--espaco-12);
+  border-radius: var(--raio-pilula);
+  background: var(--tom-fundo);
+  color: var(--tom-texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.confirmacao {
+  --tom-fundo: var(--cor-marca-suave);
+  --tom-texto: var(--cor-texto);
+}
+
+.ajuda {
+  --tom-fundo: var(--cor-ajuda-suave);
+  --tom-texto: var(--cor-ajuda);
+}
+
+.celebracao {
+  --tom-fundo: var(--cor-feito-suave);
+  --tom-texto: var(--cor-feito);
+}
+
+.manual {
+  --tom-fundo: var(--cor-peca-suave);
+  --tom-texto: var(--cor-peca);
+}
+
+.titulo {
+  margin: var(--espaco-3) 0 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.corpo {
+  margin-top: var(--espaco-3);
+  color: var(--cor-texto-suave);
+}
+
+.corpo > :first-child {
+  margin-top: 0;
+}
+
+.corpo > :last-child {
+  margin-bottom: 0;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-6);
+}
+
+/* No celular, as ações ficam empilhadas e a principal (a última) fica em cima */
+@media (max-width: 767px) {
+  .acoes {
+    flex-direction: column-reverse;
+  }
+
+  .acoes > * {
+    width: 100%;
+  }
+}

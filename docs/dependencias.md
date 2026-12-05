@@ -36,6 +36,7 @@ subgraph J["packages"]
 K["design-tokens"]
 L["domain"]
 M["supabase-adapter"]
+N["ui"]
 end
 3-->4
 3-->C
@@ -47,8 +48,10 @@ end
 4-->M
 A-->L
 C-->L
+C-->N
 D-->L
 M-->L
+N-->K
 ```
 
 ## Mobile
