@@ -178,6 +178,7 @@
   height: 10px;
   border-radius: var(--raio-pilula);
   background: var(--cor-marca);
+  mask: none;
 }
 
 .marcador:focus-visible {
