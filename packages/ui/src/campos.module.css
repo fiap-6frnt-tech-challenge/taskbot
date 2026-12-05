@@ -155,12 +155,13 @@
   background: var(--cor-marca);
 }
 
+/* Check desenhado (o caractere ✓ muda de forma conforme a fonte disponível) */
 .marcador:checked::before {
-  content: "✓";
-  color: var(--cor-sobre-marca);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1;
+  content: "";
+  width: 12px;
+  height: 10px;
+  background: var(--cor-sobre-marca);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1.5 5.2 4.4 8 10.5 1.8' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .opcao {
