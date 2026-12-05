@@ -315,7 +315,7 @@ export interface BatchApproval {
 
 **Pendências**
 
-- S1-02: as RPCs do catálogo, as travas, o gatilho do extrato e do log e os códigos de erro.
+- S1-02: as RPCs do catálogo, as travas e os códigos de erro. Os gatilhos do extrato e do log entraram no S1-01.
 - S1-03: as portas de comando e o mapeamento dos erros, com o conflito.
 - S2-01: os [testes de consistência](#testes-de-integração-s2-01) abaixo.
 - P1: reenvio sem internet (S2-11) e desfazer adiar ou "Hoje não" (`restore_occurrence`).
