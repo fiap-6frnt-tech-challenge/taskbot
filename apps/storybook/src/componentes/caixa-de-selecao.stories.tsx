@@ -6,16 +6,15 @@ const meta = {
   title: "Componentes/Formulários/Caixa de seleção",
   component: CaixaDeSelecao,
   tags: ["autodocs"],
-  args: { rotulo: "Pedir confirmação do responsável" },
+  args: { rotulo: "A criança escolhe a ordem" },
 } satisfies Meta<typeof CaixaDeSelecao>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Padrao: Story = {};
+export const Desmarcada: Story = {};
 
+/** Marcada com ✓, não só com cor. */
 export const Marcada: Story = { args: { defaultChecked: true } };
 
-export const ComDescricao: Story = { args: { descricao: "A tarefa vai para a fila antes de contar." } };
-
-export const Desabilitada: Story = { args: { disabled: true, descricao: "Disponível depois de criar a criança." } };
+export const Desabilitada: Story = { args: { disabled: true } };

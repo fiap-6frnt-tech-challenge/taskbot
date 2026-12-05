@@ -1,0 +1,49 @@
+/* Contêiner comum do diálogo e do estado da tela (Figma: Formulários e feedback).
+   Ateliê: sem borda, sombra de cartão, 28 px de respiro. Laboratório e pais: borda, sombra de vidro, 24 px.
+   O Figma usa raio de 28 e 16 px nesses contêineres; os tokens de raio de cartão são 26 e 14 px. Vale o token. */
+.cartao {
+  box-sizing: border-box;
+  padding: var(--espaco-6);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-vidro);
+}
+
+:global([data-modo="atelie"]) .cartao {
+  padding: calc(var(--espaco-6) + var(--espaco-1));
+  border-color: transparent;
+  box-shadow: var(--sombra-cartao);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+:global([data-modo="atelie"]) .titulo {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.texto {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.sobrelinha {
+  margin: 0;
+  color: var(--cor-peca);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.33;
+  text-transform: uppercase;
+}

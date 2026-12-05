@@ -25,6 +25,9 @@ export interface SemanticColors {
   iconeDestaque: string;
   iconePreenchimento: string;
   foco: string;
+  /** Erro de formulário e de aviso. Só aparece nos componentes do Figma, não na página Cores. */
+  erro: string;
+  erroSuave: string;
 }
 
 export const colors: Record<ColorScheme, SemanticColors> = {
@@ -52,6 +55,8 @@ export const colors: Record<ColorScheme, SemanticColors> = {
     iconeDestaque: "#F7A8CC",
     iconePreenchimento: "#FFFFFF",
     foco: "#0B7078",
+    erro: "#B42318",
+    erroSuave: "#FDECEA",
   },
   escuro: {
     fundo: "#17142A",
@@ -77,6 +82,8 @@ export const colors: Record<ColorScheme, SemanticColors> = {
     iconeDestaque: "#FF8DC4",
     iconePreenchimento: "#9D8CFF",
     foco: "#4FD8E0",
+    erro: "#FF9C8F",
+    erroSuave: "#3F1D1A",
   },
 };
 
@@ -105,6 +112,8 @@ export const figmaColorNames: Record<keyof SemanticColors, { variable: string; c
   iconeDestaque: { variable: "icone/destaque", codeSyntax: "--ico-ac" },
   iconePreenchimento: { variable: "icone/preenchimento", codeSyntax: "--f-lav" },
   foco: { variable: "foco/anel", codeSyntax: "--focus" },
+  erro: { variable: "— (cor fixa nos componentes)", codeSyntax: "--error" },
+  erroSuave: { variable: "— (cor fixa nos componentes)", codeSyntax: "--error-soft" },
 };
 
 /**

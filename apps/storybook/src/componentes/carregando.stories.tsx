@@ -13,9 +13,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Na cor do trilho; "Carregando…" aparece depois de 1 s. No baixo estímulo, não brilha. */
-export const Lista: Story = {};
+/** Na cor do trilho, com brilho lento (parado no baixo estímulo). Passou de 1 s, aparece o indicador. */
+export const Lista: Story = { globals: { modo: "pais" } };
 
-export const CartaoDeTarefa: Story = { args: { variante: "cartao" } };
+export const CartaoDeTarefa: Story = { args: { variante: "cartao" }, globals: { modo: "atelie" } };
 
-export const IndicadorGiro: Story = { name: "Indicador", render: () => <Indicador /> };
+export const IndicadorComTexto: Story = { name: "Indicador", render: () => <Indicador /> };
