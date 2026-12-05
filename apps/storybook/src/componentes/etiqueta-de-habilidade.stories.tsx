@@ -14,13 +14,17 @@ type Story = StoryObj<typeof meta>;
 
 export const Padrao: Story = {};
 
-export const Todas: Story = {
-  render: () => (
-    <div className="historia-linha">
-      <EtiquetaHabilidade habilidade="estudos" />
-      <EtiquetaHabilidade habilidade="organizacao" />
-      <EtiquetaHabilidade habilidade="autocuidado" />
-      <EtiquetaHabilidade habilidade="casa" />
-    </div>
-  ),
-};
+const todas = () => (
+  <div className="historia-linha">
+    <EtiquetaHabilidade habilidade="estudos" />
+    <EtiquetaHabilidade habilidade="organizacao" />
+    <EtiquetaHabilidade habilidade="autocuidado" />
+    <EtiquetaHabilidade habilidade="casa" />
+  </div>
+);
+
+/** Ícone Duotone do Ateliê e pílula. */
+export const Atelie: Story = { render: todas, globals: { modo: "atelie" } };
+
+/** Ícone de traço do Laboratório e raio de 8 px. */
+export const Laboratorio: Story = { render: todas, globals: { modo: "laboratorio" } };

@@ -14,13 +14,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Padrao: Story = {};
 
-/** Enviado (espera um responsável), Concluído (automática) e Aprovado (responsável). */
-export const Todos: Story = {
-  render: () => (
-    <div className="historia-linha">
-      <Carimbo tipo="enviado" />
-      <Carimbo tipo="concluido" />
-      <Carimbo tipo="aprovado" />
-    </div>
-  ),
-};
+const todos = () => (
+  <div className="historia-linha">
+    <Carimbo tipo="aprovado" />
+    <Carimbo tipo="concluido" />
+    <Carimbo tipo="enviado" />
+  </div>
+);
+
+/** Aprovado (responsável), Concluído (automática) e Enviado (espera um responsável). */
+export const Atelie: Story = { render: todos, globals: { modo: "atelie" } };
+
+export const Laboratorio: Story = { render: todos, globals: { modo: "laboratorio" } };

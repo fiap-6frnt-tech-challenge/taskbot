@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Botao, type EstiloBotao, type TamanhoBotao } from "@taskbot/ui";
+import { Botao, Icone, type EstiloBotao, type TamanhoBotao } from "@taskbot/ui";
 import "./componentes.css";
 
 const estilos: EstiloBotao[] = ["primario", "suave", "fantasma", "neutro"];
@@ -9,10 +9,11 @@ const meta = {
   title: "Componentes/Botão",
   component: Botao,
   tags: ["autodocs"],
-  args: { children: "Começar", estilo: "primario", tamanho: "padrao" },
+  args: { children: "Concluir", estilo: "primario", tamanho: "padrao", icone: <Icone nome="check" /> },
   argTypes: {
     estilo: { control: "inline-radio", options: estilos },
     tamanho: { control: "inline-radio", options: tamanhos },
+    icone: { control: false },
   },
 } satisfies Meta<typeof Botao>;
 
@@ -21,15 +22,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Padrao: Story = {};
 
-/** Estilo × tamanho. O raio, a fonte e o degrau do Ateliê seguem o modo da barra. */
+/** Tamanho (linhas) × estilo (colunas), como no Figma. Fonte, raio e degrau seguem o modo da barra. */
 export const EstilosETamanhos: Story = {
   render: () => (
-    <div className="historia-coluna">
-      {estilos.map((estilo) => (
-        <div key={estilo} className="historia-linha">
-          {tamanhos.map((tamanho) => (
-            <Botao key={tamanho} estilo={estilo} tamanho={tamanho}>
-              {estilo} {tamanho}
+    <div className="historia-coluna historia-larga">
+      {tamanhos.map((tamanho) => (
+        <div key={tamanho} className="historia-linha">
+          {estilos.map((estilo) => (
+            <Botao key={estilo} estilo={estilo} tamanho={tamanho} icone={<Icone nome="check" />}>
+              Concluir
             </Botao>
           ))}
         </div>
@@ -38,24 +39,21 @@ export const EstilosETamanhos: Story = {
   ),
 };
 
-/** Desabilitado com o motivo por perto, e carregando (mantém o foco e ignora cliques). */
+/** Desabilitado (45%, sem sombra, com o motivo por perto) e carregando (giro e verbo no gerúndio). */
 export const Estados: Story = {
   render: () => (
-    <div className="historia-coluna">
+    <div className="historia-linha">
       <div>
         <Botao disabled aria-describedby="motivo">
-          Aprovar
+          Salvar
         </Botao>
         <p id="motivo" className="historia-rotulo">
-          Escolha ao menos uma tarefa para aprovar.
+          Preencha o nome da tarefa.
         </p>
       </div>
-      <div className="historia-linha">
-        <Botao carregando>Salvando</Botao>
-        <Botao estilo="neutro" carregando>
-          Enviando
-        </Botao>
-      </div>
+      <Botao carregando>Salvando…</Botao>
     </div>
   ),
 };
+
+export const SemIcone: Story = { args: { icone: undefined, children: "Começar" } };

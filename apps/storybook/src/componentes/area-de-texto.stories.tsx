@@ -6,7 +6,7 @@ const meta = {
   title: "Componentes/Formulários/Área de texto",
   component: AreaDeTexto,
   tags: ["autodocs"],
-  args: { rotulo: "Recado para a criança", placeholder: "Opcional" },
+  args: { rotulo: "Etapas (uma por linha)", placeholder: "Ex.: Pegar o caderno" },
   decorators: [(Story) => <div className="historia-coluna"><Story /></div>],
 } satisfies Meta<typeof AreaDeTexto>;
 
@@ -15,6 +15,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Padrao: Story = {};
 
-export const ComErro: Story = { args: { erro: "O recado tem no máximo 200 caracteres." } };
+export const Preenchida: Story = { args: { defaultValue: "Pegar caderno e lápis\nLer o enunciado com calma" } };
 
-export const Desabilitado: Story = { args: { disabled: true, dica: "Só o responsável que criou a tarefa muda o recado." } };
+export const Erro: Story = { args: { defaultValue: "", erro: "Escreva ao menos uma etapa." } };

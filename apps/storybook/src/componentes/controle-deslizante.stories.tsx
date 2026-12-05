@@ -4,16 +4,14 @@ import { useState } from "react";
 import "./componentes.css";
 
 function Exemplo({ disabled }: { disabled?: boolean }) {
-  const [valor, setValor] = useState(15);
+  const [valor, setValor] = useState(70);
   return (
     <div className="historia-coluna">
       <ControleDeslizante
-        rotulo="Tempo da tarefa"
-        min={5}
-        max={60}
-        step={5}
+        rotulo="Volume do app"
+        descricao="Separado do volume do aparelho"
         valor={valor}
-        formatar={(v) => `${v} min`}
+        formatar={(v) => `${v}%`}
         onChange={(e) => setValor(e.currentTarget.valueAsNumber)}
         disabled={disabled}
       />
@@ -30,6 +28,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Como em Preferências › Volume do app. */
 export const Padrao: Story = {};
 
 export const Desabilitado: Story = { args: { disabled: true } };

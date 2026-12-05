@@ -3,18 +3,10 @@ import { AlternadorSegmentado } from "@taskbot/ui";
 import { useState } from "react";
 import "./componentes.css";
 
-function Exemplo({ opcoes, ocultarLegenda }: { opcoes: string[]; ocultarLegenda?: boolean }) {
+function Exemplo({ legenda, descricao, opcoes }: { legenda: string; descricao?: string; opcoes: string[] }) {
   const [valor, setValor] = useState(opcoes[0] ?? "");
   return (
-    <div className="historia-coluna">
-      <AlternadorSegmentado
-        legenda="Período"
-        opcoes={opcoes.map((o) => ({ valor: o, rotulo: o }))}
-        valor={valor}
-        onMudar={setValor}
-        ocultarLegenda={ocultarLegenda}
-      />
-    </div>
+    <AlternadorSegmentado legenda={legenda} descricao={descricao} opcoes={opcoes.map((o) => ({ valor: o, rotulo: o }))} valor={valor} onMudar={setValor} />
   );
 }
 
@@ -22,17 +14,15 @@ const meta = {
   title: "Componentes/Alternador segmentado",
   component: Exemplo,
   tags: ["autodocs"],
-  args: { opcoes: ["Manhã", "Tarde", "Noite"] },
+  args: { legenda: "Tamanho da fonte", descricao: "4 níveis, somados à escala do sistema", opcoes: ["A", "A+", "A++", "A+++"] },
 } satisfies Meta<typeof Exemplo>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Tab entra no grupo; as setas trocam a opção. */
-export const TresOpcoes: Story = {};
+/** Como em Preferências. Tab entra no grupo; as setas trocam a opção. */
+export const QuatroOpcoes: Story = {};
 
-export const DuasOpcoes: Story = { args: { opcoes: ["Semana", "Mês"] } };
+export const TresOpcoes: Story = { args: { legenda: "Tema", descricao: undefined, opcoes: ["Sistema", "Claro", "Escuro"] } };
 
-export const QuatroOpcoes: Story = { args: { opcoes: ["A", "A+", "A++", "A+++"] } };
-
-export const LegendaOculta: Story = { args: { ocultarLegenda: true } };
+export const DuasOpcoes: Story = { args: { legenda: "Contraste", descricao: undefined, opcoes: ["Padrão", "Alto"] } };

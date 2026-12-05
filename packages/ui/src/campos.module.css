@@ -1,160 +1,318 @@
+/* Figma: Formulários e feedback › Campo de texto, Seleção, Área de texto, Caixa de seleção e opção */
 .campo {
   display: grid;
-  gap: var(--espaco-2);
-}
-
-/* Só o rótulo e o controle apagam: o motivo, na dica, continua legível */
-.desabilitado .rotulo,
-.desabilitado .controle,
-.desabilitado .marca,
-.desabilitado .rotuloMarcavel {
-  opacity: 0.6;
+  gap: 6px;
 }
 
 .rotulo {
-  padding: 0;
-  font-weight: 700;
+  color: var(--cor-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-.dica {
-  display: block;
+.mensagem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   color: var(--cor-texto-suave);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .erro {
-  margin: 0;
-  color: var(--cor-ajuda);
-  font-size: 0.875rem;
-  font-weight: 700;
+  color: var(--cor-erro);
 }
 
-.controle {
+.iconeErro {
+  box-sizing: border-box;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-erro);
+}
+
+/* Caixa: raio de 8 px (o Figma não tem token para ele), borda de 1,5 px */
+.caixa {
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--alvo-minimo);
-  padding: var(--espaco-2) var(--espaco-3);
-  border: 2px solid var(--cor-borda);
-  border-radius: var(--raio-item);
+  padding: var(--espaco-3) calc(var(--espaco-3) + 2px);
+  border: 1.5px solid var(--cor-borda);
+  border-radius: 8px;
   background: var(--cor-superficie);
   color: var(--cor-texto);
   font: inherit;
-  transition: border-color var(--transicao);
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
-.controle:hover:not(:disabled) {
-  border-color: var(--cor-texto-suave);
-}
-
-.controle::placeholder {
+.caixa::placeholder {
   color: var(--cor-texto-suave);
+  opacity: 1;
 }
 
-.controle[aria-invalid="true"] {
-  border-color: var(--cor-ajuda);
+/* Foco: borda da marca de 2 px e anel ciano de 3 px colado por fora */
+.caixa:focus-visible {
+  border-width: 2px;
+  border-color: var(--cor-marca);
+  outline: none;
+  box-shadow: 0 0 0 var(--foco-largura) var(--cor-foco);
 }
 
-.controle:disabled {
+.caixa[aria-invalid="true"] {
+  border-width: 2px;
+  border-color: var(--cor-erro);
+}
+
+/* Desabilitado: só a caixa apaga (60%) e fica sem anel; rótulo e motivo continuam legíveis */
+.caixa:disabled {
+  background: var(--cor-superficie-2);
+  opacity: 0.6;
   cursor: not-allowed;
 }
 
 .area {
+  min-height: 8.125rem;
   resize: vertical;
 }
 
 .selecao {
+  position: relative;
+  display: block;
+}
+
+.selecao select {
+  padding-right: var(--espaco-10);
+  appearance: none;
   cursor: pointer;
 }
 
+.selecao::after {
+  content: "▾";
+  position: absolute;
+  top: 50%;
+  right: calc(var(--espaco-3) + 2px);
+  transform: translateY(-50%);
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Linha inteira clicável, alvo de 44 px no Figma (48 px pelo mínimo do projeto) */
 .marcavel {
   display: flex;
-  align-items: flex-start;
-  gap: var(--espaco-3);
+  align-items: center;
+  gap: calc(var(--espaco-2) + 2px);
   min-height: var(--alvo-minimo);
-  padding: var(--espaco-2) 0;
+  color: var(--cor-texto);
+  font-size: 1rem;
+  line-height: 1.5;
   cursor: pointer;
 }
 
-.marca {
+.marcavelDesabilitado {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.descricao {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* Linhas de preferência (alternador e deslizante): rótulo de 16 px, como em Preferências */
+.rotuloPreferencia {
+  color: var(--cor-texto);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Marcador de 22 px: contorno de 2 px no texto suave; marcado, cheio da marca com ✓ branco */
+.marcador {
+  box-sizing: border-box;
+  display: grid;
   flex: none;
-  width: var(--espaco-6);
-  height: var(--espaco-6);
+  place-content: center;
+  width: 22px;
+  height: 22px;
   margin: 0;
-  accent-color: var(--cor-marca);
+  border: 2px solid var(--cor-texto-suave);
+  border-radius: 5px;
+  background: var(--cor-superficie);
+  appearance: none;
   cursor: inherit;
+}
+
+.marcador:checked {
+  border-color: var(--cor-marca);
+  background: var(--cor-marca);
+}
+
+.marcador:checked::before {
+  content: "✓";
+  color: var(--cor-sobre-marca);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.opcao {
+  border-radius: var(--raio-pilula);
+}
+
+.opcao:checked {
+  background: var(--cor-superficie);
+}
+
+.opcao:checked::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-marca);
+}
+
+.marcador:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--foco-largura) var(--cor-foco);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.grupo legend {
+  padding: 0;
 }
 
 .grupo {
   display: grid;
-  gap: var(--espaco-2);
+  gap: 6px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+/* Segmentos do tamanho do texto, separados por linha; o escolhido fica cheio da marca */
 .segmentos {
-  display: flex;
-  gap: var(--espaco-1);
-  padding: var(--espaco-1);
-  border-radius: var(--raio-botao);
-  background: var(--cor-superficie-2);
+  display: inline-flex;
+  justify-self: start;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
 }
 
 .segmento {
-  flex: 1;
   display: flex;
+}
+
+.segmento + .segmento {
+  border-left: 1px solid var(--cor-borda);
 }
 
 .segmentoRotulo {
-  flex: 1;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: var(--alvo-minimo);
-  padding: 0 var(--espaco-3);
-  border-radius: var(--raio-botao);
-  color: var(--cor-texto-suave);
-  font-weight: 700;
-  text-align: center;
+  min-height: calc(var(--alvo-minimo) - 2px);
+  padding: var(--espaco-2) calc(var(--espaco-3) + 2px);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  line-height: 1.5;
   cursor: pointer;
-  transition:
-    background-color var(--transicao),
-    color var(--transicao);
 }
 
 .segmento input:checked + .segmentoRotulo {
-  background: var(--cor-superficie);
-  color: var(--cor-texto);
-  box-shadow: var(--sombra-item-linha-do-tempo);
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
 }
 
-/* O rádio fica escondido: o foco aparece no segmento */
+/* O rádio fica escondido: o anel aparece no segmento, por dentro para não ser cortado */
 .segmento input:focus-visible + .segmentoRotulo {
   outline: var(--foco-largura) solid var(--cor-foco);
-  outline-offset: var(--foco-afastamento);
+  outline-offset: calc(var(--foco-largura) * -1);
 }
 
-.cabecalho {
+.deslizanteLinha {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--espaco-3);
 }
 
 .valor {
-  color: var(--cor-marca);
-  font-weight: 700;
+  min-width: 3ch;
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.deslizante {
+  box-sizing: border-box;
+  flex: 1;
+  height: var(--alvo-minimo);
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.deslizante::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--cor-marca), var(--cor-marca)) 0 / var(--cheio) 100% no-repeat, var(--cor-trilho);
+}
+
+.deslizante::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--cor-marca), var(--cor-marca)) 0 / var(--cheio) 100% no-repeat, var(--cor-trilho);
+}
+
+.deslizante::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border: 3px solid var(--cor-marca);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  appearance: none;
+}
+
+.deslizante::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--cor-marca);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+}
+
+.deslizante:focus-visible {
+  outline: none;
+}
+
+.deslizante:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 var(--foco-largura) var(--cor-foco);
+}
+
+.deslizante:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 var(--foco-largura) var(--cor-foco);
 }
 
 .deslizante:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.deslizante {
-  width: 100%;
-  min-height: var(--alvo-minimo);
-  margin: 0;
-  accent-color: var(--cor-marca);
-  cursor: pointer;
 }

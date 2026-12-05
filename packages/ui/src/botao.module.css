@@ -1,27 +1,40 @@
+/* Figma: Botões, selos e etiquetas › Botão, e Formulários e feedback › Botão · estados */
 .botao {
+  box-sizing: border-box;
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--espaco-2);
   min-height: var(--botao-padrao);
-  min-width: var(--alvo-minimo);
-  padding: 0 var(--espaco-5);
+  padding: 0 calc(var(--espaco-4) + 2px);
   border: 2px solid transparent;
   border-radius: var(--raio-botao);
   font: inherit;
-  font-family: var(--fonte-titulo);
-  font-weight: 700;
+  font-family: var(--fonte-corpo);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color var(--transicao),
-    border-color var(--transicao),
-    transform var(--transicao);
 }
 
-.botao:active:not(:disabled, [aria-disabled="true"]) {
-  transform: translateY(2px);
+/* Ateliê: fonte de título (Baloo 2, 800). Laboratório: fonte do corpo (Outfit, 700). Pais: Inter, 600 */
+:global([data-modo="atelie"]) .botao {
+  font-family: var(--fonte-titulo);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+:global([data-modo="laboratorio"]) .botao {
+  font-weight: 700;
+}
+
+/* Foco: anel ciano de 3 px por fora, afastado 3 px */
+.botao:focus-visible {
+  outline: var(--foco-largura) solid var(--cor-foco);
+  outline-offset: var(--foco-afastamento);
 }
 
 .botao:disabled {
@@ -38,48 +51,41 @@
   color: var(--cor-sobre-marca);
 }
 
-/* No Ateliê, o botão principal tem o degrau */
+/* Só no Ateliê o primário tem o degrau; desabilitado fica sem sombra */
 :global([data-modo="atelie"]) .primario:not(:disabled) {
   box-shadow: var(--sombra-degrau-botao);
 }
 
-/* Mistura com a cor do texto: escurece no claro e clareia no escuro, sem perder contraste */
-.primario:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--cor-marca) 85%, var(--cor-texto));
-}
-
 .suave {
   background: var(--cor-marca-suave);
-  color: var(--cor-texto);
-}
-
-.suave:hover:not(:disabled) {
   border-color: var(--cor-marca);
+  color: var(--cor-texto);
 }
 
 .fantasma {
   background: transparent;
-  color: var(--cor-marca);
-}
-
-.fantasma:hover:not(:disabled) {
-  background: var(--cor-marca-suave);
-}
-
-.neutro {
-  background: var(--cor-superficie);
   border-color: var(--cor-borda);
   color: var(--cor-texto);
 }
 
-.neutro:hover:not(:disabled) {
-  border-color: var(--cor-texto-suave);
+.neutro {
+  background: var(--cor-superficie-2);
+  color: var(--cor-texto);
+}
+
+/* Alto contraste: a superfície some no fundo, então o Neutro ganha contorno */
+:global([data-contraste="alto"]) .neutro {
+  border-color: var(--cor-borda);
 }
 
 .mini {
   min-height: var(--botao-mini);
   padding: 0 var(--espaco-3);
   font-size: 0.875rem;
+}
+
+:global([data-modo="atelie"]) .mini {
+  font-size: 0.9375rem;
 }
 
 /* Mini tem 38 px de altura e 48 px de área de toque */
@@ -94,7 +100,26 @@
 
 .grande {
   min-height: var(--botao-grande);
-  padding: 0 var(--espaco-8);
+  padding: 0 calc(var(--espaco-6) + 2px);
   border-radius: var(--raio-botao-grande);
   font-size: 1.25rem;
+}
+
+:global([data-modo="atelie"]) .grande {
+  font-size: 1.375rem;
+}
+
+/* Ícone e giro: 24 px (28 px no Grande) */
+.botao > :first-child:not(:only-child) {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.grande > :first-child:not(:only-child) {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.giro {
+  border-width: 3px;
 }

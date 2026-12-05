@@ -1,24 +1,26 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Botao } from "./botao";
 import { cx } from "./cx";
+import { Icone, type NomeIcone } from "./icone";
 import s from "./aviso.module.css";
 
 export type TipoAviso = "sucesso" | "informacao" | "enviado" | "ajuda" | "erro";
 
-const ICONES: Record<TipoAviso, string> = { sucesso: "✓", informacao: "i", enviado: "↑", ajuda: "✋\uFE0E", erro: "!" };
+const ICONES: Record<TipoAviso, NomeIcone> = { sucesso: "check", informacao: "sino", enviado: "peca", ajuda: "ajuda", erro: "duvida" };
 
 export interface AvisoProps {
   tipo?: TipoAviso;
   children: ReactNode;
   onFechar: () => void;
+  /** Ação curta, como `<Botao estilo="fantasma" tamanho="mini">Desfazer</Botao>`. */
+  acao?: ReactNode;
   /** ms; o de erro só sai quando alguém fecha. */
   duracao?: number;
 }
 
-/** Toast: some em 5 s e pausa com o mouse ou o foco em cima. */
-export function Aviso({ tipo = "informacao", children, onFechar, duracao = 5000 }: AvisoProps) {
+/** Toast: some em 5 s e pausa com o mouse ou o foco em cima. Coloque dentro de `AreaDeAvisos`. */
+export function Aviso({ tipo = "informacao", children, onFechar, acao, duracao = 5000 }: AvisoProps) {
   const [pausado, setPausado] = useState(false);
 
   useEffect(() => {
@@ -36,13 +38,17 @@ export function Aviso({ tipo = "informacao", children, onFechar, duracao = 5000 
       onFocus={() => setPausado(true)}
       onBlur={() => setPausado(false)}
     >
-      <span aria-hidden="true" className={s.icone}>
-        {ICONES[tipo]}
-      </span>
-      <div className={s.texto}>{children}</div>
-      <Botao estilo="fantasma" tamanho="mini" onClick={onFechar} aria-label="Fechar aviso">
+      <Icone nome={ICONES[tipo]} tamanho={32} />
+      <div className={s.mensagem}>{children}</div>
+      {acao}
+      <button type="button" className={s.fechar} onClick={onFechar} aria-label="Fechar aviso">
         ✕
-      </Botao>
+      </button>
     </div>
   );
+}
+
+/** Canto inferior da tela (web): empilha os avisos. */
+export function AreaDeAvisos({ children }: { children: ReactNode }) {
+  return <div className={s.area}>{children}</div>;
 }

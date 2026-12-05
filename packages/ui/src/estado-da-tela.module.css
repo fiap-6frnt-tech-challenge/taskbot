@@ -1,57 +1,36 @@
+/* Figma: Formulários e feedback › Estado da tela */
 .estado {
+  composes: cartao from "./cartao-de-aviso.module.css";
   display: grid;
   justify-items: center;
-  gap: var(--espaco-3);
-  padding: var(--espaco-10) var(--espaco-6);
-  border: 2px dashed var(--cor-borda);
-  border-radius: var(--raio-cartao);
+  gap: calc(var(--espaco-2) + 2px);
+  width: 100%;
+  max-width: 25rem;
   text-align: center;
 }
 
-.simbolo {
-  display: inline-grid;
-  place-items: center;
-  width: var(--espaco-12);
-  height: var(--espaco-12);
-  border-radius: var(--raio-pilula);
-  background: var(--tom-fundo);
-  color: var(--tom-texto);
-  font-size: 1.5rem;
-  font-weight: 800;
+.estado > :last-child:not(.texto, .titulo) {
+  margin-top: var(--espaco-1);
 }
 
-/* No Ateliê, a ilustração cresce */
-:global([data-modo="atelie"]) .simbolo {
-  width: calc(var(--espaco-12) * 2);
-  height: calc(var(--espaco-12) * 2);
-  font-size: 2.5rem;
+.circulo {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-marca-suave);
+}
+
+.circuloErro {
+  background: var(--cor-erro-suave);
 }
 
 .titulo {
-  margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: 1.25rem;
-  line-height: 1.2;
+  composes: titulo from "./cartao-de-aviso.module.css";
 }
 
 .texto {
-  max-width: 36ch;
-  margin: 0;
-  color: var(--cor-texto-suave);
-}
-
-.vazio,
-.sem_itens {
-  --tom-fundo: var(--cor-marca-suave);
-  --tom-texto: var(--cor-texto);
-}
-
-.erro {
-  --tom-fundo: var(--cor-ajuda-suave);
-  --tom-texto: var(--cor-ajuda);
-}
-
-.sem_conexao {
-  --tom-fundo: var(--cor-aguardando-suave);
-  --tom-texto: var(--cor-aguardando);
+  composes: texto from "./cartao-de-aviso.module.css";
 }

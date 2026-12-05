@@ -6,21 +6,20 @@ const meta = {
   title: "Componentes/Formulários/Campo de texto",
   component: CampoTexto,
   tags: ["autodocs"],
-  args: { rotulo: "Nome da tarefa", placeholder: "Ex.: arrumar a mochila" },
+  args: { rotulo: "E-mail", type: "email", placeholder: "nome@exemplo.com", dica: "Usamos só para entrar e para avisos." },
   decorators: [(Story) => <div className="historia-coluna"><Story /></div>],
 } satisfies Meta<typeof CampoTexto>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Foco: borda da marca e anel ciano (use Tab). */
 export const Padrao: Story = {};
 
-export const ComDica: Story = { args: { dica: "Use um verbo: a criança lê isso no Meu dia." } };
+export const Preenchido: Story = { args: { defaultValue: "ana@exemplo.com" } };
 
 /** O erro vem com ícone e texto, não só com cor. */
-export const ComErro: Story = { args: { defaultValue: "", erro: "Escreva o nome da tarefa." } };
+export const Erro: Story = { args: { type: "text", defaultValue: "ana.exemplo.com", erro: "Falta o @ no e-mail." } };
 
-/** 60% de opacidade e o motivo na dica. */
-export const Desabilitado: Story = {
-  args: { disabled: true, defaultValue: "Escovar os dentes", dica: "Tarefas da escola são editadas na agenda." },
-};
+/** Só a caixa apaga; o motivo fica legível. */
+export const Desabilitado: Story = { args: { disabled: true, defaultValue: "ana@exemplo.com", dica: "Só quem criou a família pode mudar." } };

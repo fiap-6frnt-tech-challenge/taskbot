@@ -7,13 +7,15 @@ const meta = {
   component: Selecao,
   tags: ["autodocs"],
   args: {
-    rotulo: "Habilidade",
+    rotulo: "Criança",
+    defaultValue: "",
     children: (
       <>
-        <option value="estudos">Estudos</option>
-        <option value="organizacao">Organização</option>
-        <option value="autocuidado">Autocuidado</option>
-        <option value="casa">Casa</option>
+        <option value="" disabled>
+          Escolha uma criança
+        </option>
+        <option value="lia">Lia</option>
+        <option value="theo">Theo</option>
       </>
     ),
   },
@@ -23,8 +25,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Padrao: Story = {};
+export const Padrao: Story = { args: { dica: "A tarefa aparece no dia dela." } };
 
-export const ComErro: Story = { args: { erro: "Escolha uma habilidade." } };
+export const Preenchida: Story = { args: { defaultValue: "lia", dica: "A tarefa aparece no dia dela." } };
 
-export const Desabilitado: Story = { args: { disabled: true, dica: "A habilidade não muda depois da primeira conclusão." } };
+export const Erro: Story = { args: { erro: "Escolha para quem é a tarefa." } };
+
+export const Desabilitada: Story = { args: { disabled: true, defaultValue: "lia", dica: "Só quem criou a família pode mudar." } };
