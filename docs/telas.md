@@ -27,7 +27,7 @@ No celular, o responsável continua acessando as telas P2 do app pela web respon
 
 - **Esqueci minha senha** (tela Entrar) é P2, porque precisa de SMTP próprio. Até lá, o link não aparece.
 - **Aceitar convite** não tem tela própria. A rota `/convite/<codigo>` abre o Criar conta com o convite já preenchido.
-- O responsável entra com a senha e a criança com o PIN ([ADR-003](./planejamento/sprint-0-fundacao/05-adr-acesso-e-consistencia.md)).
+- O responsável entra com a senha e a criança com o PIN ([ADR-003](./adr/0003-acesso-da-crianca.md)).
 
 ## Criança
 
