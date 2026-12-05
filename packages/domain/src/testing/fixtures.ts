@@ -1,7 +1,7 @@
 import { DEFAULT_PREFERENCES, type Child, type Guardian, type Reward, type SchoolEvent, type Task } from "../entities";
 
 /** Família de demonstração usada no vídeo: Lia (Ateliê) e Theo (Laboratório). */
-export const familiaSouza = { id: "fam-souza", name: "Família Souza" };
+export const familiaSouza = { id: "fam-souza", name: "Família Souza", timezone: "America/Sao_Paulo" };
 
 export const responsaveis: Guardian[] = [
   { id: "resp-ana", familyId: familiaSouza.id, name: "Ana", email: "ana@example.com" },
@@ -33,6 +33,9 @@ export const theo: Child = {
 export const tarefasDemo: Task[] = [
   {
     id: "tarefa-mochila",
+    seriesId: "tarefa-mochila",
+    startsOn: "2026-11-30",
+    version: 1,
     familyId: familiaSouza.id,
     childId: lia.id,
     title: "Arrumar a mochila",
@@ -48,6 +51,9 @@ export const tarefasDemo: Task[] = [
   },
   {
     id: "tarefa-dentes",
+    seriesId: "tarefa-dentes",
+    startsOn: "2026-11-30",
+    version: 1,
     familyId: familiaSouza.id,
     childId: lia.id,
     title: "Escovar os dentes",

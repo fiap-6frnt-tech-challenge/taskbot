@@ -1,4 +1,4 @@
-import type { ChildId, CompletionId, FamilyId, GuardianId, TaskId } from "./ids";
+import type { ChildId, CompletionId, FamilyId, GuardianId, OccurrenceId, TaskId } from "./ids";
 import type { Autonomy } from "./autonomy";
 import type { Skill } from "./skill";
 
@@ -19,7 +19,8 @@ export interface TaskStep {
   durationSeconds?: number;
 }
 
-export interface Task {
+/** Formato anterior, mantido apenas para os fluxos que serão trocados na S1-03/S1-05. */
+export interface LegacyTask {
   id: TaskId;
   familyId: FamilyId;
   childId: ChildId;
@@ -39,18 +40,66 @@ export interface Task {
   choiceGroup?: string;
 }
 
-export type CompletionStatus = "aguardando" | "aprovada";
+export type LegacyCompletionStatus = OccurrenceStatus;
 
 /** Registro de uma tarefa feita num dia. */
-export interface TaskCompletion {
+export interface LegacyTaskCompletion {
   id: CompletionId;
   taskId: TaskId;
   childId: ChildId;
   date: string; // AAAA-MM-DD
-  status: CompletionStatus;
+  status: LegacyCompletionStatus;
   /** A criança pediu ajuda durante a tarefa. */
   helpRequested: boolean;
   autonomy?: Autonomy;
   approvedBy?: GuardianId;
   approvedAt?: Date;
+}
+
+/** Contratos v2 para as ocorrências, independentes do adaptador legado. */
+export type OccurrenceStatus = "a_fazer" | "em_andamento" | "pausada" | "aguardando" | "em_revisao" | "feita";
+export type DaySituation = OccurrenceStatus | "adiada" | "cancelada" | "nao_realizada";
+export type ExceptionKind = "adiada" | "cancelada" | "alterada";
+export type EditScope = "daqui_para_frente" | "so_hoje";
+
+export interface TaskChoice {
+  title: string;
+  icon: string;
+  hint?: string;
+}
+
+export interface Task extends Omit<LegacyTask, "choiceGroup"> {
+  seriesId: TaskId;
+  startsOn: string;
+  endsOn?: string;
+  version: number;
+  archivedAt?: Date;
+  durationMinutes?: number;
+  choices?: [TaskChoice, TaskChoice, TaskChoice];
+}
+
+export interface TaskOccurrence extends Omit<LegacyTaskCompletion, "id" | "status"> {
+  id: OccurrenceId;
+  status: OccurrenceStatus;
+  stepIndex: number;
+  elapsedSeconds: number;
+  xp: number;
+  approvalSeq: number;
+  choice?: 0 | 1 | 2;
+  title: string;
+  skill: Skill;
+  pieces: number;
+  startedAt?: Date;
+  submittedAt?: Date;
+}
+
+export interface OccurrenceException {
+  familyId: FamilyId;
+  childId: ChildId;
+  createdBy: GuardianId;
+  taskId: TaskId;
+  date: string;
+  kind: ExceptionKind;
+  postponedTo?: string;
+  changes?: Partial<Pick<Task, "title" | "icon" | "period" | "time" | "durationMinutes" | "steps" | "pieces">>;
 }

@@ -24,7 +24,7 @@ export function PainelScreen() {
               <ThemedText type="subtitle">{filho.name}</ThemedText>
               {filho.days.map((d, i) => (
                 <ThemedText key={d.date} type="small">
-                  {DIAS[i]}: {d.feito} feito · {d.aguardando} aguardando · {d.pendente} pendente
+                  {DIAS[i]}: {d.feito} feito · {d.aguardando} aguardando · {d.pendente} pendente · {d.naoRealizada} não realizada
                 </ThemedText>
               ))}
             </ThemedView>

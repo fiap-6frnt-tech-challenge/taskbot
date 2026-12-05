@@ -3,6 +3,7 @@ import type {
   ChildId,
   CompletionId,
   FamilyId,
+  Family,
   Guardian,
   GuardianId,
   Redemption,
@@ -10,9 +11,12 @@ import type {
   Reward,
   RewardId,
   SchoolEvent,
-  Task,
-  TaskCompletion,
+  LegacyTask,
+  LegacyTaskCompletion,
   TaskId,
+  Task,
+  TaskOccurrence,
+  OccurrenceException,
 } from "../entities";
 
 /**
@@ -25,23 +29,26 @@ export interface ChildRepository {
   save(child: Child): Promise<void>;
 }
 
+export interface FamilyRepository {
+  findById(id: FamilyId): Promise<Family | null>;
+}
+
 export interface GuardianRepository {
   findById(id: GuardianId): Promise<Guardian | null>;
 }
 
-export interface TaskRepository {
-  findById(id: TaskId): Promise<Task | null>;
-  listByChild(childId: ChildId): Promise<Task[]>;
-  save(task: Task): Promise<void>;
-  delete(id: TaskId): Promise<void>;
+export interface LegacyTaskRepository {
+  findById(id: TaskId): Promise<LegacyTask | null>;
+  listByChild(childId: ChildId): Promise<LegacyTask[]>;
+  save(task: LegacyTask): Promise<void>;
 }
 
-export interface CompletionRepository {
-  findById(id: CompletionId): Promise<TaskCompletion | null>;
-  findByTaskAndDate(taskId: TaskId, date: string): Promise<TaskCompletion | null>;
-  listByChildBetween(childId: ChildId, from: string, to: string): Promise<TaskCompletion[]>;
-  listAwaitingByFamily(familyId: FamilyId): Promise<TaskCompletion[]>;
-  save(completion: TaskCompletion): Promise<void>;
+export interface LegacyCompletionRepository {
+  findById(id: CompletionId): Promise<LegacyTaskCompletion | null>;
+  findByTaskAndDate(taskId: TaskId, date: string): Promise<LegacyTaskCompletion | null>;
+  listByChildBetween(childId: ChildId, from: string, to: string): Promise<LegacyTaskCompletion[]>;
+  listAwaitingByFamily(familyId: FamilyId): Promise<LegacyTaskCompletion[]>;
+  save(completion: LegacyTaskCompletion): Promise<void>;
 }
 
 export interface RewardRepository {
@@ -68,8 +75,33 @@ export interface GuardianNotifier {
 
 export interface Clock {
   now(): Date;
+  today(timezone: string): string;
 }
 
 export interface IdGenerator {
   next(): string;
+}
+
+/** O compare-and-swap deve gravar as duas versões na mesma transação. */
+export interface TaskRepository {
+  findById(id: TaskId): Promise<Task | null>;
+  /** Retorna as versões em ordem de criação. */
+  listByChild(childId: ChildId): Promise<Task[]>;
+  /** Inclui versões atribuídas anteriormente a outra criança. */
+  listBySeries(seriesId: TaskId): Promise<Task[]>;
+  insert(task: Task): Promise<void>;
+  replaceVersion(expectedVersion: number, previous: Task, next?: Task): Promise<boolean>;
+}
+
+export interface OccurrenceRepository {
+  findByTaskAndDate(taskId: TaskId, date: string): Promise<TaskOccurrence | null>;
+  listByChild(childId: ChildId): Promise<TaskOccurrence[]>;
+}
+
+export interface OccurrenceExceptionRepository {
+  findByTaskAndDate(taskId: TaskId, date: string): Promise<OccurrenceException | null>;
+  listByTaskIds(taskIds: TaskId[]): Promise<OccurrenceException[]>;
+  /** Insere atomicamente sem duplicar a data prevista ou a data de destino na série. */
+  saveIfAbsent(exception: OccurrenceException, seriesTaskIds: TaskId[]): Promise<boolean>;
+  remove(taskId: TaskId, date: string): Promise<void>;
 }

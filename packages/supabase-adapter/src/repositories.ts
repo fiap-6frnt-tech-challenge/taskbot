@@ -1,16 +1,18 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   ChildRepository,
+  FamilyRepository,
   Clock,
-  CompletionRepository,
+  LegacyCompletionRepository,
   GuardianNotifier,
   GuardianRepository,
   IdGenerator,
   RedemptionRepository,
   RewardRepository,
   SchoolEventRepository,
-  TaskRepository,
+  LegacyTaskRepository,
 } from "@taskbot/domain";
+import { toIsoDate } from "@taskbot/domain";
 import {
   childFromRow,
   childToRow,
@@ -40,6 +42,14 @@ export function createSupabaseDeps(db: SupabaseClient) {
   const familyOfChild = async (childId: string): Promise<string> =>
     required(await db.from("children").select("family_id").eq("id", childId).single()).family_id;
 
+  const families: FamilyRepository = {
+    async findById(id) {
+      const row = check(await db.from("families").select("*").eq("id", id).maybeSingle());
+      // O schema v1 não tem timezone; S1-01 usa o mesmo padrão para os dados existentes.
+      return row ? { id: row.id, name: row.name, timezone: row.timezone ?? "America/Sao_Paulo" } : null;
+    },
+  };
+
   const children: ChildRepository = {
     async findById(id) {
       const row = check(await db.from("children").select("*").eq("id", id).maybeSingle());
@@ -60,7 +70,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
     },
   };
 
-  const tasks: TaskRepository = {
+  const tasks: LegacyTaskRepository = {
     async findById(id) {
       const row = check(await db.from("tasks").select("*").eq("id", id).maybeSingle());
       return row ? taskFromRow(row) : null;
@@ -71,12 +81,9 @@ export function createSupabaseDeps(db: SupabaseClient) {
     async save(task) {
       check(await db.from("tasks").upsert(taskToRow(task)));
     },
-    async delete(id) {
-      check(await db.from("tasks").delete().eq("id", id));
-    },
   };
 
-  const completions: CompletionRepository = {
+  const completions: LegacyCompletionRepository = {
     async findById(id) {
       const row = check(await db.from("task_completions").select("*").eq("id", id).maybeSingle());
       return row ? completionFromRow(row) : null;
@@ -166,8 +173,8 @@ export function createSupabaseDeps(db: SupabaseClient) {
     },
   };
 
-  const clock: Clock = { now: () => new Date() };
+  const clock: Clock = { now: () => new Date(), today: (timezone) => toIsoDate(new Date(), timezone) };
   const ids: IdGenerator = { next: () => crypto.randomUUID() };
 
-  return { children, guardians, tasks, completions, rewards, redemptions, schoolEvents, notifier, clock, ids };
+  return { families, children, guardians, tasks, completions, rewards, redemptions, schoolEvents, notifier, clock, ids };
 }
