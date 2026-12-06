@@ -171,7 +171,7 @@ Todas são `security definer`, conferem o papel na primeira linha e filtram pela
 | `decide_redemption(redemption, approve, scheduled_for)` | Aguardando | `(troca, pedido, 1)` | Combinada com débito, ou Recusada; log |
 | `complete_redemption(redemption)` | Combinada | `(child_id, selo:<experiência>)` | Realizada; selo para cada criança da família; log |
 
-As RPCs de acesso (`sign_in_child`, `sign_out_child`, `set_child_pin`, `create_family`, `create_invite`, `revoke_invite` e `accept_invite`) estão no [ADR-003](./0003-acesso-da-crianca.md).
+As RPCs de acesso (`sign_in_child`, `sign_out_child`, `set_child_pin`, `create_family`, `create_invite`, `revoke_invite` e `accept_invite`) estão no [ADR-003](./0003-acesso-da-crianca.md). As assinaturas, as respostas e os códigos de erro de cada RPC estão em [docs/rpcs.md](../rpcs.md).
 
 ### Dois responsáveis aprovam juntos
 

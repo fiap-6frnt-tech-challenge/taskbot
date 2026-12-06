@@ -305,22 +305,23 @@ select is((select expires_at - created_at from guardian_invites where email = 'c
 -- Histórico ("Quem fez o quê")
 -- ---------------------------------------------------------------------------
 
--- Ana cria e edita uma tarefa direto pela API
+-- Ana cria uma tarefa e edita uma experiência direto pela API. Editar a tarefa passa
+-- pela RPC update_task (S1-02), que grava o próprio histórico.
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000000a1", "role": "authenticated"}', true);
 insert into tasks (family_id, child_id, title, icon, skill, recurrence, period, confirmation, pieces)
 values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000c1', 'Escovar os dentes',
         'escova', 'autocuidado', '{"kind": "diaria"}', 'noite', 'automatica', 1);
-update tasks set time = '20:00' where title = 'Escovar os dentes';
+update rewards set cost = 8 where id = '00000000-0000-0000-0000-0000000000f1';
 reset role;
 
 select results_eq(
-  $$ select action, entity, actor_guardian_id, child_id from activity_log where entity = 'tasks' order by id $$,
+  $$ select action, entity, actor_guardian_id, child_id from activity_log where entity in ('tasks', 'rewards') order by id $$,
   $$ values ('criar', 'tasks', '00000000-0000-0000-0000-0000000000a1'::uuid, '00000000-0000-0000-0000-0000000000c1'::uuid),
-            ('editar', 'tasks', '00000000-0000-0000-0000-0000000000a1'::uuid, '00000000-0000-0000-0000-0000000000c1'::uuid) $$,
+            ('editar', 'rewards', '00000000-0000-0000-0000-0000000000a1'::uuid, null::uuid) $$,
   'escrita direta da API entra no histórico, com quem fez');
-select is((select data from activity_log where entity = 'tasks' and action = 'editar'),
-  '{"antes": {"time": null}, "depois": {"time": "20:00:00"}}'::jsonb,
+select is((select data from activity_log where entity = 'rewards' and action = 'editar'),
+  '{"antes": {"cost": 5}, "depois": {"cost": 8}}'::jsonb,
   'a edição guarda só o que mudou, com o antes e o depois');
 select is((select updated_by from tasks where title = 'Escovar os dentes'),
   '00000000-0000-0000-0000-0000000000a1'::uuid, 'a tarefa guarda quem alterou');
@@ -333,9 +334,9 @@ set local role authenticated;
 select public.teste_rpc_definer();
 reset role;
 
-select is((select count(*)::integer from activity_log where entity = 'tasks'), 2,
+select is((select count(*)::integer from activity_log where entity = 'tasks'), 1,
   'escrita dentro de uma RPC não passa pelo gatilho');
-select is((select version from tasks where title = 'Escovar os dentes'), 3,
+select is((select version from tasks where title = 'Escovar os dentes'), 2,
   'a escrita da RPC também soma 1 na versão');
 select is_empty(
   $$ select 1 from activity_log where entity = 'children' $$,
