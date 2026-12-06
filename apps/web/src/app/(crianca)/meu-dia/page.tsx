@@ -1,10 +1,11 @@
 import { getMyDay } from "@taskbot/domain";
-import { container, DEMO_CHILD_ID } from "@/infra/container";
+import { DEMO_CHILD_ID, getDeps } from "@/infra/container";
 import { MeuDia } from "@/modules/meu-dia";
 
 export const dynamic = "force-dynamic";
 
 export default async function MeuDiaPage() {
-  const dia = await getMyDay(container.deps, { childId: DEMO_CHILD_ID });
+  // A criança ainda não entra na web: a Lia de demonstração fica até o S3-08
+  const dia = await getMyDay(await getDeps(), { childId: DEMO_CHILD_ID });
   return <MeuDia dia={dia} />;
 }

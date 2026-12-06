@@ -1,0 +1,30 @@
+/* Layout provisório das telas de acesso. O do Figma (Conta → Família → Pronto) entra no S1-09. */
+.tela {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  margin-block: var(--espaco-4);
+}
+
+.erro {
+  margin: 0;
+  color: var(--cor-erro);
+}
+
+.aviso {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-marca-suave);
+  color: var(--cor-texto);
+}
+
+.rodape {
+  color: var(--cor-texto-suave);
+}

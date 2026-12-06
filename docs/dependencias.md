@@ -29,29 +29,35 @@ G["tarefa"]
 H["tarefas"]
 I["trocas"]
 end
+J["proxy.ts"]
 end
 end
 end
-subgraph J["packages"]
-K["design-tokens"]
-L["domain"]
-M["supabase-adapter"]
-N["ui"]
+subgraph K["packages"]
+L["design-tokens"]
+M["domain"]
+N["supabase-adapter"]
+O["ui"]
 end
 3-->4
+3-->6
 3-->C
-3-->L
+3-->M
 3-->A
+3-->O
 3-->D
-3-->K
-4-->L
+3-->L
 4-->M
-A-->L
-C-->L
-C-->N
-D-->L
-M-->L
-N-->K
+4-->N
+6-->4
+6-->O
+A-->M
+C-->M
+C-->O
+D-->M
+J-->4
+N-->M
+O-->L
 ```
 
 ## Mobile

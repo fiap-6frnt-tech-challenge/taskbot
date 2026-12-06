@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { container } from "@/infra/container";
+import { emModoDemonstracao } from "@/infra/container";
 
 export default function Home() {
   return (
     <main className="pagina">
       <h1>TaskBot</h1>
       <p>Cada tarefa feita com autonomia vira uma peça do robô.</p>
-      {container.demo && <p className="selo-demo">Modo demonstração (dados em memória)</p>}
+      {emModoDemonstracao() && <p className="selo-demo">Modo demonstração (dados em memória)</p>}
       <div className="grade">
         <Link className="cartao" href="/meu-dia">
           <h2>Área da criança</h2>

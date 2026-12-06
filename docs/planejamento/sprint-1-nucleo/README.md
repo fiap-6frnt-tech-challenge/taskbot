@@ -16,7 +16,7 @@
 | 04 | ⏳ | Domínio: tarefas, recorrência e ocorrências | Dev 2 | 2 dias | P0 | ✅ D6 | [04-dominio-tarefas-e-ocorrencias.md](./04-dominio-tarefas-e-ocorrencias.md) |
 | 05 | ⏳ | Domínio: execução guiada e "Eu escolho" | Dev 2 | 1.5 dia | P0 | ⬅ 04 | [05-dominio-execucao-e-escolhas.md](./05-dominio-execucao-e-escolhas.md) |
 | 06 | ⏳ | Domínio: gamificação, extrato e trocas | Dev 2 | 1.5 dia | P0 | ✅ D6 | [06-dominio-gamificacao.md](./06-dominio-gamificacao.md) |
-| 07 | ⏳ | Web: sessão e autenticação dos responsáveis | Dev 2 | 1 dia | P0 | ✅ | [07-web-sessao.md](./07-web-sessao.md) |
+| 07 | 🟢 | Web: sessão e autenticação dos responsáveis | Dev 2 | 1 dia | P0 | ✅ | [07-web-sessao.md](./07-web-sessao.md) |
 | 08 | ⏳ | Componentes web base (`@taskbot/ui`) | Dev 3 | 2.5 dias | P0 | adiantada: Sprint 0 (D1–D4) | [08-componentes-web-base.md](./08-componentes-web-base.md) |
 | 09 | ⏳ | Navegação, layouts e telas de entrada | Dev 3 | 1.5 dia | P0 | ⬅ 07, 08 | [09-navegacao-e-telas-de-entrada.md](./09-navegacao-e-telas-de-entrada.md) |
 | 10 | 🟢 | Componentes nativos base, formulários e feedback, fontes no app | Dev 3 | 2 dias | P0 | ✅ | [10-componentes-nativos-base.md](./10-componentes-nativos-base.md) |
