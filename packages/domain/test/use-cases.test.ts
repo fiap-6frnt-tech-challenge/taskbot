@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   approveCompletion,
   approveInBatch,
-  completeTask,
+  submitTask,
+  startTask,
+  advanceStep,
   decideRedemption,
   getMyDay,
   getWeekBoard,
@@ -23,11 +25,18 @@ function setup() {
     families: [familiaSouza],
     children: [lia, theo],
     guardians: responsaveis,
-    tasks: tarefasDemo,
+    tasks: tarefasDemo.filter((task) => task.id !== "tarefa-atividade-noite"),
     rewards: recompensasDemo,
     schoolEvents: agendaDemo,
     now: quinta,
   });
+}
+
+async function completeTask(deps: ReturnType<typeof setup>, input: { childId: string; taskId: string }) {
+  const task = await deps.tasksV2.findById(input.taskId);
+  await startTask(deps, input);
+  for (let expectedStep = 0; expectedStep < (task?.steps.length ?? 0); expectedStep++) await advanceStep(deps, { ...input, expectedStep });
+  return submitTask(deps, input);
 }
 
 describe("interface por idade", () => {
@@ -91,7 +100,7 @@ describe("pedir ajuda", () => {
     const deps = setup();
     const c = await requestHelp(deps, { childId: lia.id, taskId: "tarefa-mochila" });
     expect(c.helpRequested).toBe(true);
-    expect(c.status).toBe("aguardando");
+    expect(c.status).toBe("a_fazer");
     expect(deps.notifications).toContainEqual(expect.objectContaining({ type: "ajuda" }));
   });
 });
