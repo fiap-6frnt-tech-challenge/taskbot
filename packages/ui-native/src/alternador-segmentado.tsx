@@ -1,0 +1,94 @@
+import { Pressable, StyleSheet, View } from "react-native";
+import { focusRing, spacing } from "@taskbot/design-tokens";
+import { fundoPressionado, useAnelDeFoco } from "./estilos";
+import { useTokens } from "./preferencias";
+import { Texto } from "./texto";
+
+export interface AlternadorSegmentadoProps<T extends string> {
+  legenda: string;
+  /** 2 a 4 opções. */
+  opcoes: readonly { valor: T; rotulo: string }[];
+  valor: T;
+  onMudar: (valor: T) => void;
+  descricao?: string;
+  /** Esconde a legenda na tela quando o texto ao lado já explica; o leitor de tela continua lendo. */
+  ocultarLegenda?: boolean;
+}
+
+const rotuloDePreferencia = { family: "body", size: 16, weight: 600, lineHeight: 1.5 } as const;
+
+function Segmento({ rotulo, escolhido, primeiro, onPress }: { rotulo: string; escolhido: boolean; primeiro: boolean; onPress: () => void }) {
+  const cores = useTokens();
+  // O anel fica por dentro do segmento, para não ser cortado pela borda do grupo
+  const foco = useAnelDeFoco(cores, -focusRing.width);
+  const fundo = escolhido ? cores.marca : cores.superficie;
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: escolhido }}
+      onPress={onPress}
+      onFocus={foco.onFocus}
+      onBlur={foco.onBlur}
+      style={({ pressed }) => [
+        styles.segmento,
+        { backgroundColor: pressed && !escolhido ? fundoPressionado(fundo, cores) : fundo, borderColor: cores.borda },
+        !primeiro && styles.separado,
+        foco.estilo,
+      ]}
+    >
+      <Texto papel={rotuloDePreferencia} cor={escolhido ? "sobreMarca" : "texto"} style={styles.encolhe}>
+        {rotulo}
+      </Texto>
+    </Pressable>
+  );
+}
+
+/** Grupo de rádio com cara de segmentos (Figma: Preferências). O escolhido fica cheio da marca. */
+export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda }: AlternadorSegmentadoProps<T>) {
+  const cores = useTokens();
+  return (
+    <View style={styles.grupo}>
+      {!ocultarLegenda && (
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Texto papel={rotuloDePreferencia}>{legenda}</Texto>
+          {descricao && (
+            <Texto papel={{ family: "body", size: 13, weight: 400, lineHeight: 1.4 }} cor="textoSuave">
+              {descricao}
+            </Texto>
+          )}
+        </View>
+      )}
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={descricao ? `${legenda}. ${descricao}` : legenda}
+        style={[styles.segmentos, { borderColor: cores.borda }]}
+      >
+        {opcoes.map((opcao, i) => (
+          <Segmento key={opcao.valor} rotulo={opcao.rotulo} escolhido={opcao.valor === valor} primeiro={i === 0} onPress={() => onMudar(opcao.valor)} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  grupo: { gap: 6 },
+  segmentos: {
+    flexDirection: "row",
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+    overflow: "hidden",
+    borderWidth: 1,
+    // Raio de 10 px, sem token (DESIGN.md, seção 9)
+    borderRadius: 10,
+  },
+  segmento: {
+    flexShrink: 1,
+    justifyContent: "center",
+    minHeight: 46,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[3] + 2,
+  },
+  separado: { borderLeftWidth: 1 },
+  encolhe: { flexShrink: 1 },
+});

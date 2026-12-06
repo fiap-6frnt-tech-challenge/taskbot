@@ -4,8 +4,8 @@ Regras para criar e alterar interface no TaskBot sem precisar ler o código. Val
 
 - **Fonte da verdade:** [Figma — TaskBot · Design System](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System). Páginas de componentes: "Botões, selos e etiquetas", "Cartão de tarefa", "Conquistas", "Navegação e ajuda" e "Formulários e feedback". Ícones em "Ícones Duotone", mascote em "Marca e mascote". Telas em "Web · Desktop / Tablet / Mobile" e "App mobile".
 - **Tokens:** `@taskbot/design-tokens` (valores) e as variáveis CSS que `toCss()` gera.
-- **Componentes web:** `@taskbot/ui` (React + CSS Modules). Componentes nativos ficam em `@taskbot/ui-native` (S1-10), com as mesmas regras.
-- **Vitrine:** Storybook (`pnpm dev:storybook`), seção **Componentes**.
+- **Componentes web:** `@taskbot/ui` (React + CSS Modules). Componentes nativos ficam em `@taskbot/ui-native`, com as mesmas regras e o que muda no React Native na [seção 10](#10-componentes-nativos-taskbotui-native).
+- **Vitrine:** Storybook (`pnpm dev:storybook`), seções **Componentes** (web) e **Nativos** (react-native-web).
 
 ---
 
@@ -241,3 +241,23 @@ Cada item diz: anatomia e medidas do Figma, estados, API e regras de uso.
 | Símbolos ⏸ e ▶ do selo | Aparecem como emoji no Figma | Forçados como texto (`︎`), na cor do selo |
 | Ícone dos botões | Sempre o desenho do Ateliê | Slot livre: a tela escolhe |
 | Hover do botão | Não existe | 12% de `--cor-texto` sobre o fundo, com transição (seção 6). Validar com o design |
+
+---
+
+## 10. Componentes nativos (`@taskbot/ui-native`)
+
+Mesmos nomes, props e textos de `@taskbot/ui` (seção 5). Aqui fica só o que muda no React Native.
+
+- **Preferências:** `ProvedorDePreferencias valor={{ modo, tema, contraste, fonte, nivelFonte, baixoEstimulo }}` faz o papel dos atributos `data-*` do `<html>`. No app, `PreferenciasDaCrianca` (`apps/mobile/src/infra`) lê o perfil da criança; a área dos pais usa `PREFERENCIAS_PADRAO`. `useTokens()` devolve as cores resolvidas (`resolveColors`) e `usePreferencias()` o resto, inclusive `esquema` (claro ou escuro, já resolvido) e `animar`.
+- **Cores e medidas:** dos tokens em TypeScript (`useTokens()`, `spacing`, `radius`, `shadowToCss`), nunca literais. É a mesma regra das variáveis CSS.
+- **Texto:** sempre `<Texto papel="…">`, com os papéis de `typeScale`. Tamanho = token × nível (A a A+++) × escala do sistema (`allowFontScaling`, sem `maxFontSizeMultiplier`). Nenhum texto tem altura fixa e toda tela rola.
+- **Fontes:** no Android, `fontWeight` não escolhe o arquivo, então cada peso tem um nome (`Nunito_800ExtraBold`), registrado com `expo-font` em `apps/mobile/src/shared/fontes.ts`. `estiloDaFonte(familia, peso)` escolhe o nome. Na web (Storybook), `fontes.web.ts` devolve a família e o peso servidos pelo `@fontsource`. A OpenDyslexic vem dos OTF oficiais em `apps/mobile/assets/fonts` (licença SIL OFL).
+- **Acessibilidade:** `accessibilityRole` em todo componente interativo; `accessibilityState` com `disabled` e `busy` (botão, teclas) e `checked` (alternador, que é um `radiogroup`); `accessibilityLabel` quando o texto visível não basta (tecla ⌫ = "Apagar", etapas = "Passo X de Y"); `accessibilityLiveRegion` nas mensagens que mudam (PIN, aviso, carregando, erro da tela); `hitSlop` até 48 dp no Mini. O anel de foco usa `outline*` quando o componente recebe foco (teclado físico e web).
+- **O que muda em relação à web:**
+  - `Cartao` só existe no nativo: contêiner com a superfície, a borda, o raio e a sombra do modo.
+  - `Dialogo` é um `Modal` transparente. O foco do leitor de tela vai para o título, e o botão Voltar do Android fecha.
+  - `Aviso` não se fecha sozinho com o leitor de tela ligado, nem quando é erro.
+  - Movimento (`Animated`) para com baixo estímulo ou com "Remover animações" do sistema (`reduceMotionChanged`).
+  - Ícones e mascote usam os mesmos SVG de `@taskbot/ui/ilustracoes`; `svgComCores` troca as variáveis pelas cores do tema.
+- **Vitrine:** histórias em `apps/storybook/src/nativos/`, seção **Nativos**. O decorador `comPreferencias` liga os globals de modo, tema, contraste e fonte ao provedor.
+- **Validar no aparelho**, além da seção 8: TalkBack (nome, papel e estado), fonte do sistema no máximo com o nível A+++ e os acentos na OpenDyslexic.

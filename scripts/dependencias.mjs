@@ -21,9 +21,9 @@ const targets = [
 ];
 
 // No grafo, um nó por pacote, por módulo e por pasta de src (app, infra, shared...).
-// Bibliotecas npm, tipos globais (.d.ts), estilos e imagens ficam de fora.
+// Bibliotecas npm, tipos globais (.d.ts), estilos, imagens e fontes ficam de fora.
 const COLLAPSE = "^(packages/[^/]+|apps/[^/]+/src/modules/[^/]+|apps/[^/]+/src/[^/]+)";
-const GRAPH_EXCLUDE = "node_modules|\\.d\\.ts$|\\.(css|png|jpe?g|svg)$";
+const GRAPH_EXCLUDE = "node_modules|\\.d\\.ts$|\\.(css|png|jpe?g|svg|otf|ttf)$";
 const GRAPH_FILE = "docs/dependencias.md";
 
 function cruise(target, extraArgs, stdio) {

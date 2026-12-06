@@ -7,6 +7,7 @@ import "@fontsource/space-grotesk/500.css";
 import "@fontsource/space-grotesk/700.css";
 import "@fontsource/outfit/400.css";
 import "@fontsource/outfit/600.css";
+import "@fontsource/outfit/700.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
@@ -153,6 +154,8 @@ const preview: Preview = {
           ["Introdução", "Acessibilidade", "Cores", "Tipografia", "Espaço, raio e sombra", "Movimento e som"],
           "Componentes",
           ["Botão", "Selo de status", "Etiqueta de habilidade", "Carimbo", "Barra de etapas", "Alternador segmentado", "Controle deslizante", "Formulários", "Feedback"],
+          "Nativos",
+          ["Botão", "Selos, etiquetas e etapas", "Formulários", "Feedback", "Texto e ícones"],
           "Exemplos",
         ],
       },
