@@ -5,3 +5,6 @@ export * from "./approve-completion";
 export * from "./redemptions";
 export * from "./my-day";
 export * from "./week-board";
+export * from "./task-v2";
+export * from "./occurrence-views";
+export * from "./occurrence-date";

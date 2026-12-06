@@ -6,6 +6,7 @@ import type { Skill } from "./skill";
 export interface Family {
   id: FamilyId;
   name: string;
+  timezone: string;
 }
 
 /** Responsável. Todos os responsáveis da família têm as mesmas permissões. */

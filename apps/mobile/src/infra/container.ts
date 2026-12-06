@@ -1,4 +1,4 @@
-import { createInMemoryDeps, lia, theo, responsaveis, tarefasDemo, recompensasDemo, agendaDemo } from '@taskbot/domain/testing';
+import { createInMemoryDeps, familiaSouza, lia, theo, responsaveis, tarefasDemo, recompensasDemo, agendaDemo } from '@taskbot/domain/testing';
 import { createSupabaseDeps, createTaskbotClient } from '@taskbot/supabase-adapter';
 
 /**
@@ -12,6 +12,7 @@ function build() {
   return {
     demo: true,
     deps: createInMemoryDeps({
+      families: [familiaSouza],
       children: [lia, theo],
       guardians: responsaveis,
       tasks: tarefasDemo,

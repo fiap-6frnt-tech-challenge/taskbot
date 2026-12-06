@@ -17,6 +17,7 @@ export function PainelSemana({ semana }: { semana: ChildWeek[] }) {
                 <th scope="col">Feito</th>
                 <th scope="col">Aguardando</th>
                 <th scope="col">Pendente</th>
+                <th scope="col">Não realizada</th>
               </tr>
             </thead>
             <tbody>
@@ -26,6 +27,7 @@ export function PainelSemana({ semana }: { semana: ChildWeek[] }) {
                   <td>{d.feito}</td>
                   <td>{d.aguardando}</td>
                   <td>{d.pendente}</td>
+                  <td>{d.naoRealizada}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,17 +1,17 @@
-import { SKILL_XP_BY_AUTONOMY, type Autonomy, type Child, type CompletionId, type GuardianId, type Task, type TaskCompletion } from "../entities";
+import { SKILL_XP_BY_AUTONOMY, type Autonomy, type Child, type CompletionId, type GuardianId, type LegacyTask, type LegacyTaskCompletion } from "../entities";
 import { DomainError } from "../errors";
-import type { ChildRepository, Clock, CompletionRepository, GuardianRepository, TaskRepository } from "../ports";
+import type { ChildRepository, Clock, LegacyCompletionRepository, GuardianRepository, LegacyTaskRepository } from "../ports";
 
 export interface ApproveCompletionDeps {
-  completions: CompletionRepository;
-  tasks: TaskRepository;
+  completions: LegacyCompletionRepository;
+  tasks: LegacyTaskRepository;
   children: ChildRepository;
   guardians: GuardianRepository;
   clock: Clock;
 }
 
 /** Regra pura: peças vão para o saldo e a habilidade evolui conforme a autonomia. */
-export function applyApproval(child: Child, task: Task, autonomy: Autonomy): Child {
+export function applyApproval(child: Child, task: LegacyTask, autonomy: Autonomy): Child {
   return {
     ...child,
     pieces: child.pieces + task.pieces,
@@ -23,10 +23,11 @@ export function applyApproval(child: Child, task: Task, autonomy: Autonomy): Chi
 export async function approveCompletion(
   deps: ApproveCompletionDeps,
   input: { guardianId: GuardianId; completionId: CompletionId; autonomy: Autonomy },
-): Promise<TaskCompletion> {
+): Promise<LegacyTaskCompletion> {
   const completion = await deps.completions.findById(input.completionId);
   if (!completion) throw new DomainError("nao_encontrado", "Registro não encontrado");
-  if (completion.status === "aprovada") return completion;
+  if (completion.status === "feita") return completion;
+  if (completion.status !== "aguardando") throw new DomainError("status_invalido", "Ocorrência não está aguardando confirmação");
 
   const [task, child, guardian] = await Promise.all([
     deps.tasks.findById(completion.taskId),
@@ -36,9 +37,9 @@ export async function approveCompletion(
   if (!task || !child || !guardian) throw new DomainError("nao_encontrado", "Dados da tarefa não encontrados");
   if (guardian.familyId !== child.familyId) throw new DomainError("fora_da_familia", "Responsável de outra família");
 
-  const approved: TaskCompletion = {
+  const approved: LegacyTaskCompletion = {
     ...completion,
-    status: "aprovada",
+    status: "feita",
     autonomy: input.autonomy,
     approvedBy: guardian.id,
     approvedAt: deps.clock.now(),
@@ -52,8 +53,8 @@ export async function approveCompletion(
 export async function approveInBatch(
   deps: ApproveCompletionDeps,
   input: { guardianId: GuardianId; completionIds: CompletionId[]; autonomy: Autonomy },
-): Promise<TaskCompletion[]> {
-  const results: TaskCompletion[] = [];
+): Promise<LegacyTaskCompletion[]> {
+  const results: LegacyTaskCompletion[] = [];
   for (const completionId of input.completionIds) {
     const completion = await deps.completions.findById(completionId);
     const autonomy = completion?.helpRequested ? "com_ajuda" : input.autonomy;

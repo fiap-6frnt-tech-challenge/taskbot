@@ -50,7 +50,7 @@ export function MeuDiaScreen() {
                 <ThemedText key={task.id}>
                   {task.time ? `${task.time} · ` : ''}
                   {task.title}
-                  {completion?.status === 'aprovada' ? ' ✓' : ''}
+                  {completion?.status === 'feita' ? ' ✓' : ''}
                 </ThemedText>
               ))}
             </ThemedView>

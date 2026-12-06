@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, fromIsoDate, toIsoDate, type Child, type Redemption, type Reward, type SchoolEvent, type Task, type TaskCompletion } from "@taskbot/domain";
+import { DEFAULT_PREFERENCES, fromIsoDate, toIsoDate, type Child, type Redemption, type Reward, type SchoolEvent, type LegacyTask, type LegacyTaskCompletion } from "@taskbot/domain";
 
 /* Conversão entre linhas do Postgres (snake_case) e entidades do domínio. */
 
@@ -26,7 +26,7 @@ export const childToRow = (c: Child): Row => ({
   skill_xp: c.skillXp,
 });
 
-export const taskFromRow = (r: Row): Task => ({
+export const taskFromRow = (r: Row): LegacyTask => ({
   id: r.id,
   familyId: r.family_id,
   childId: r.child_id,
@@ -43,7 +43,7 @@ export const taskFromRow = (r: Row): Task => ({
   ...(r.choice_group ? { choiceGroup: r.choice_group } : {}),
 });
 
-export const taskToRow = (t: Task): Row => ({
+export const taskToRow = (t: LegacyTask): Row => ({
   id: t.id,
   family_id: t.familyId,
   child_id: t.childId,
@@ -60,19 +60,19 @@ export const taskToRow = (t: Task): Row => ({
   choice_group: t.choiceGroup ?? null,
 });
 
-export const completionFromRow = (r: Row): TaskCompletion => ({
+export const completionFromRow = (r: Row): LegacyTaskCompletion => ({
   id: r.id,
   taskId: r.task_id,
   childId: r.child_id,
   date: r.date,
-  status: r.status,
+  status: r.status === "aprovada" ? "feita" : r.status,
   helpRequested: r.help_requested,
   ...(r.autonomy ? { autonomy: r.autonomy } : {}),
   ...(r.approved_by ? { approvedBy: r.approved_by } : {}),
   ...(r.approved_at ? { approvedAt: new Date(r.approved_at) } : {}),
 });
 
-export const completionToRow = (c: TaskCompletion, familyId: string): Row => ({
+export const completionToRow = (c: LegacyTaskCompletion, familyId: string): Row => ({
   id: c.id,
   family_id: familyId,
   task_id: c.taskId,

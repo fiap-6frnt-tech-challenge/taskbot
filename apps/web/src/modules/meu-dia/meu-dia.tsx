@@ -23,7 +23,7 @@ export function MeuDia({ dia }: { dia: MyDay }) {
               <li key={task.id}>
                 {task.time && <span>{task.time} · </span>}
                 {task.title}
-                {completion?.status === "aprovada" && " ✓"}
+                {completion?.status === "feita" && " ✓"}
                 {completion?.status === "aguardando" && " (aguardando)"}
               </li>
             ))}

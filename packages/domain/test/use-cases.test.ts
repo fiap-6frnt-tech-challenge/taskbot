@@ -13,13 +13,14 @@ import {
   animationsEnabled,
   DEFAULT_PREFERENCES,
 } from "../src";
-import { agendaDemo, createInMemoryDeps, lia, recompensasDemo, responsaveis, tarefasDemo, theo } from "../src/testing";
+import { agendaDemo, createInMemoryDeps, familiaSouza, lia, recompensasDemo, responsaveis, tarefasDemo, theo } from "../src/testing";
 
 // Quinta-feira, 3 de dezembro de 2026, 18h
 const quinta = new Date(2026, 11, 3, 18, 0);
 
 function setup() {
   return createInMemoryDeps({
+    families: [familiaSouza],
     children: [lia, theo],
     guardians: responsaveis,
     tasks: tarefasDemo,
@@ -38,6 +39,13 @@ describe("interface por idade", () => {
 });
 
 describe("concluir tarefa e fila de confirmação", () => {
+  it("não permite ações em uma tarefa que não ocorre hoje", async () => {
+    const deps = setup();
+    deps.setNow(new Date("2026-12-05T15:00:00Z"));
+    await expect(completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" })).rejects.toMatchObject({ code: "acao_nao_permitida" });
+    await expect(requestHelp(deps, { childId: lia.id, taskId: "tarefa-mochila" })).rejects.toMatchObject({ code: "acao_nao_permitida" });
+  });
+
   it("tarefa com confirmação do responsável vai para a fila e avisa os pais", async () => {
     const deps = setup();
     const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
@@ -73,7 +81,7 @@ describe("concluir tarefa e fila de confirmação", () => {
   it("tarefa automática é aprovada na hora", async () => {
     const deps = setup();
     const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-dentes" });
-    expect(c.status).toBe("aprovada");
+    expect(c.status).toBe("feita");
     expect(c.autonomy).toBe("sozinho");
   });
 });
@@ -105,6 +113,16 @@ describe("loja de trocas", () => {
 });
 
 describe("meu dia e painel da semana", () => {
+  it("usa a data da família antes e depois da meia-noite", async () => {
+    const deps = setup();
+    deps.setNow(new Date("2026-12-04T02:59:00Z"));
+    expect((await getMyDay(deps, { childId: lia.id })).date).toBe("2026-12-03");
+    expect((await completeTask(deps, { childId: lia.id, taskId: "tarefa-dentes" })).date).toBe("2026-12-03");
+    deps.setNow(new Date("2026-12-04T03:00:00Z"));
+    expect((await getMyDay(deps, { childId: lia.id })).date).toBe("2026-12-04");
+    expect((await completeTask(deps, { childId: lia.id, taskId: "tarefa-dentes" })).date).toBe("2026-12-04");
+  });
+
   it("monta a linha do tempo com uma atividade em destaque", async () => {
     const deps = setup();
     const dia = await getMyDay(deps, { childId: lia.id });
@@ -120,8 +138,22 @@ describe("meu dia e painel da semana", () => {
     await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
     const semana = await getWeekBoard(deps, { familyId: lia.familyId });
     const quintaLia = semana.find((s) => s.childId === lia.id)?.days.find((d) => d.date === "2026-12-03");
-    expect(quintaLia).toEqual({ date: "2026-12-03", feito: 1, aguardando: 1, pendente: 0 });
+    expect(quintaLia).toEqual({ date: "2026-12-03", feito: 1, aguardando: 1, pendente: 0, naoRealizada: 0 });
     expect(semana.find((s) => s.childId === theo.id)?.schoolEvents).toHaveLength(1);
+  });
+
+  it("conta tarefas abertas dos dias anteriores como não realizadas", async () => {
+    const semana = await getWeekBoard(setup(), { familyId: lia.familyId });
+    expect(semana.find((s) => s.childId === lia.id)?.days.find((d) => d.date === "2026-12-02"))
+      .toMatchObject({ pendente: 0, naoRealizada: 2 });
+  });
+
+  it("ordena tarefas sem horário depois das tarefas com horário", async () => {
+    const { time: _time, ...semHorario } = tarefasDemo[1]!;
+    const deps = setup();
+    await deps.tasks.save({ ...semHorario, id: "sem-horario" });
+    const dia = await getMyDay(deps, { childId: lia.id });
+    expect(dia.periods.manha.map((item) => item.task.id)).toEqual(["tarefa-dentes", "sem-horario"]);
   });
 });
 

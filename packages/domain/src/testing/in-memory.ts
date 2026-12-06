@@ -1,24 +1,33 @@
 import type {
   Child,
+  Family,
   Guardian,
   Redemption,
   Reward,
   SchoolEvent,
+  LegacyTask,
+  LegacyTaskCompletion,
   Task,
-  TaskCompletion,
+  TaskOccurrence,
+  OccurrenceException,
 } from "../entities";
 import type {
   ChildRepository,
+  FamilyRepository,
   Clock,
-  CompletionRepository,
+  LegacyCompletionRepository,
   GuardianNotifier,
   GuardianRepository,
   IdGenerator,
   RedemptionRepository,
   RewardRepository,
   SchoolEventRepository,
+  LegacyTaskRepository,
   TaskRepository,
+  OccurrenceRepository,
+  OccurrenceExceptionRepository,
 } from "../ports";
+import { toIsoDate } from "../use-cases/dates";
 
 /**
  * Adaptadores em memória: usados nos testes e no modo demonstração
@@ -41,10 +50,14 @@ class MemoryStore<T extends { id: string }> {
 }
 
 export interface InMemorySeed {
+  families?: Family[];
   children?: Child[];
   guardians?: Guardian[];
   tasks?: Task[];
-  completions?: TaskCompletion[];
+  completions?: LegacyTaskCompletion[];
+  tasksV2?: Task[];
+  occurrences?: TaskOccurrence[];
+  exceptions?: OccurrenceException[];
   rewards?: Reward[];
   redemptions?: Redemption[];
   schoolEvents?: SchoolEvent[];
@@ -52,10 +65,12 @@ export interface InMemorySeed {
 }
 
 export function createInMemoryDeps(seed: InMemorySeed = {}) {
+  const families = new MemoryStore(seed.families);
   const children = new MemoryStore(seed.children);
   const guardians = new MemoryStore(seed.guardians);
-  const tasks = new MemoryStore(seed.tasks);
-  const completions = new MemoryStore(seed.completions);
+  const tasksV2 = new MemoryStore([...(seed.tasks ?? []), ...(seed.tasksV2 ?? [])]);
+  const occurrences = new MemoryStore(seed.occurrences);
+  const exceptions = new Map((seed.exceptions ?? []).map((e) => [`${e.taskId}:${e.date}`, e]));
   const rewards = new MemoryStore(seed.rewards);
   const redemptions = new MemoryStore(seed.redemptions);
   const schoolEvents = new MemoryStore(seed.schoolEvents);
@@ -63,28 +78,91 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   let counter = 0;
   let now = seed.now ?? new Date();
 
+  for (const completion of seed.completions ?? []) {
+    const task = tasksV2.items.get(completion.taskId);
+    if (!task) throw new Error("Tarefa da ocorrência não encontrada");
+    occurrences.items.set(completion.id, {
+      ...completion, stepIndex: 0, elapsedSeconds: 0, xp: 0, approvalSeq: 0,
+      title: task.title, skill: task.skill, pieces: task.pieces,
+    });
+  }
+
   const childRepo: ChildRepository = {
     findById: (id) => children.findById(id),
     listByFamily: async (familyId) => children.all().filter((c) => c.familyId === familyId),
     save: (c) => children.save(c),
   };
+  const familyRepo: FamilyRepository = { findById: (id) => families.findById(id) };
   const guardianRepo: GuardianRepository = { findById: (id) => guardians.findById(id) };
-  const taskRepo: TaskRepository = {
-    findById: (id) => tasks.findById(id),
-    listByChild: async (childId) => tasks.all().filter((t) => t.childId === childId),
-    save: (t) => tasks.save(t),
-    delete: async (id) => void tasks.items.delete(id),
+  const taskRepo: LegacyTaskRepository = {
+    findById: (id) => tasksV2.findById(id),
+    listByChild: async (childId) => tasksV2.all().filter((t) => t.childId === childId),
+    save: async (t) => {
+      const existing = tasksV2.items.get(t.id);
+      const family = families.items.get(t.familyId);
+      if (!existing && !family && !("startsOn" in t)) throw new Error("Família da tarefa não encontrada");
+      const task = {
+        ...existing, ...t,
+        seriesId: existing?.seriesId ?? ("seriesId" in t ? String(t.seriesId) : t.id),
+        startsOn: existing?.startsOn ?? ("startsOn" in t ? String(t.startsOn) : toIsoDate(now, family!.timezone)),
+        version: existing?.version ?? ("version" in t ? Number(t.version) : 1),
+      } as Task;
+      await tasksV2.save(task);
+    },
   };
-  const completionRepo: CompletionRepository = {
-    findById: (id) => completions.findById(id),
-    findByTaskAndDate: async (taskId, date) => completions.all().find((c) => c.taskId === taskId && c.date === date) ?? null,
+  const completionRepo: LegacyCompletionRepository = {
+    findById: (id) => occurrences.findById(id),
+    findByTaskAndDate: async (taskId, date) => occurrences.all().find((c) => c.taskId === taskId && c.date === date) ?? null,
     listByChildBetween: async (childId, from, to) =>
-      completions.all().filter((c) => c.childId === childId && c.date >= from && c.date <= to),
+      occurrences.all().filter((c) => c.childId === childId && c.date >= from && c.date <= to),
     listAwaitingByFamily: async (familyId) => {
       const ids = new Set(children.all().filter((c) => c.familyId === familyId).map((c) => c.id));
-      return completions.all().filter((c) => c.status === "aguardando" && ids.has(c.childId));
+      return occurrences.all().filter((c) => c.status === "aguardando" && ids.has(c.childId));
     },
-    save: (c) => completions.save(c),
+    save: async (c) => {
+      const task = tasksV2.items.get(c.taskId);
+      if (!task) throw new Error("Tarefa da ocorrência não encontrada");
+      const existing = occurrences.items.get(c.id);
+      await occurrences.save({
+        stepIndex: 0, elapsedSeconds: 0, xp: 0, approvalSeq: 0, title: task.title, skill: task.skill, pieces: task.pieces,
+        ...existing, ...c,
+      });
+    },
+  };
+  const taskV2Repo: TaskRepository = {
+    findById: (id) => tasksV2.findById(id),
+    listByChild: async (childId) => tasksV2.all().filter((t) => t.childId === childId),
+    listBySeries: async (seriesId) => tasksV2.all().filter((t) => t.seriesId === seriesId),
+    insert: async (task) => {
+      if (tasksV2.items.has(task.id)) throw new Error("Tarefa já existe");
+      await tasksV2.save(task);
+    },
+    replaceVersion: async (expectedVersion, previous, next) => {
+      const current = tasksV2.items.get(previous.id);
+      if (!current || current.version !== expectedVersion) return false;
+      if (next && tasksV2.items.has(next.id)) throw new Error("Tarefa já existe");
+      tasksV2.items.set(previous.id, previous);
+      if (next) tasksV2.items.set(next.id, next);
+      return true;
+    },
+  };
+  const occurrenceRepo: OccurrenceRepository = {
+    findByTaskAndDate: async (taskId, date) => occurrences.all().find((o) => o.taskId === taskId && o.date === date) ?? null,
+    listByChild: async (childId) => occurrences.all().filter((o) => o.childId === childId),
+  };
+  const exceptionRepo: OccurrenceExceptionRepository = {
+    findByTaskAndDate: async (taskId, date) => exceptions.get(`${taskId}:${date}`) ?? null,
+    listByTaskIds: async (taskIds) => [...exceptions.values()].filter((e) => taskIds.includes(e.taskId)),
+    saveIfAbsent: async (exception, seriesTaskIds) => {
+      const key = `${exception.taskId}:${exception.date}`;
+      if (exceptions.has(key)) return false;
+      if (exception.kind === "adiada" && [...exceptions.values()].some((e) =>
+        seriesTaskIds.includes(e.taskId) && e.kind === "adiada" && e.postponedTo === exception.postponedTo,
+      )) return false;
+      exceptions.set(key, exception);
+      return true;
+    },
+    remove: async (taskId, date) => { exceptions.delete(`${taskId}:${date}`); },
   };
   const rewardRepo: RewardRepository = {
     findById: (id) => rewards.findById(id),
@@ -104,14 +182,18 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     helpRequested: async (payload) => void notifications.push({ type: "ajuda", payload }),
     awaitingConfirmation: async (payload) => void notifications.push({ type: "fila", payload }),
   };
-  const clock: Clock = { now: () => now };
+  const clock: Clock = { now: () => now, today: (timezone) => toIsoDate(now, timezone) };
   const ids: IdGenerator = { next: () => `id-${++counter}` };
 
   return {
     children: childRepo,
+    families: familyRepo,
     guardians: guardianRepo,
     tasks: taskRepo,
     completions: completionRepo,
+    tasksV2: taskV2Repo,
+    occurrences: occurrenceRepo,
+    exceptions: exceptionRepo,
     rewards: rewardRepo,
     redemptions: redemptionRepo,
     schoolEvents: schoolEventRepo,
