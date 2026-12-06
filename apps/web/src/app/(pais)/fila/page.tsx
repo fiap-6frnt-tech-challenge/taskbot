@@ -1,10 +1,11 @@
-import { container, DEMO_FAMILY_ID } from "@/infra/container";
+import { exigirResponsavel } from "@/infra/container";
 import { FilaDeConfirmacao } from "@/modules/fila";
 
 export const dynamic = "force-dynamic";
 
 export default async function FilaPage() {
-  const fila = await container.deps.completions.listAwaitingByFamily(DEMO_FAMILY_ID);
-  // TODO: aprovar com 1 toque (approveCompletion) e em lote (approveInBatch) via Server Actions
+  const { deps, responsavel } = await exigirResponsavel("/fila");
+  const fila = await deps.completions.listAwaitingByFamily(responsavel.familyId);
+  // TODO: aprovar com 1 toque (approveCompletion) e em lote (approveInBatch) via Server Actions (S2-06)
   return <FilaDeConfirmacao fila={fila} />;
 }

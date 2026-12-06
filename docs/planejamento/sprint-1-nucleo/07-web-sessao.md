@@ -24,10 +24,28 @@
 
 ## Validação
 
-- [ ] Sem sessão, `/painel` redireciona para `/entrar`
-- [ ] Dois responsáveis de famílias diferentes não veem os dados um do outro (teste manual com 2 navegadores)
-- [ ] Modo demonstração continua funcionando sem `.env.local`
+- [x] Sem sessão, `/painel` redireciona para `/entrar`
+- [x] Dois responsáveis de famílias diferentes não veem os dados um do outro (teste manual com 2 navegadores)
+- [x] Modo demonstração continua funcionando sem `.env.local`
 
 ## Cuidados
 
 - Nunca usar a `service_role` na web.
+- **Rota nova da área dos pais:**
+  - entra na lista `ROTAS_DO_RESPONSAVEL` de `apps/web/src/proxy.ts`;
+  - a página chama `exigirResponsavel()`, porque o proxy não é a única defesa.
+- **Consentimento:**
+  - fica nos metadados da conta no Auth (`user_metadata.consentimento`, com `texto` e `aceito_em`), gravado pela Server Action no `signUp`;
+  - a conta pode editar os próprios metadados (`updateUser`). Se o S3-03 pedir um registro que a conta não altere, o caminho é uma coluna gravada por RPC (Dev 1).
+- **Cadastro em duas etapas** (Conta → Família, como no Figma):
+  - `/criar-conta` só cria a conta;
+  - `/criar-familia` chama o `create_family` com o nome do cadastro;
+  - uma conta sem família sempre volta para `/criar-familia`.
+- **Confirmação de e-mail ligada:** o fluxo continua funcionando, porque a família nasce no primeiro login. Só o link de confirmação não abre a sessão, porque ainda não existe a rota com `exchangeCodeForSession`: a pessoa confirma e depois entra com e-mail e senha.
+- **Sair** encerra a sessão só neste navegador (`scope: "local"`). O padrão do supabase-js encerraria também a do app.
+- **Build do modo demonstração** com um `.env.local` presente: `NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= pnpm --filter @taskbot/web build`. As variáveis vazias têm precedência sobre o arquivo.
+- **`/meu-dia` com Supabase** continua quebrando, como antes desta task: usa a Lia de demonstração (`DEMO_CHILD_ID`) até o acesso da criança na web (S3-08).
+- **Para o S1-09:**
+  - as telas `TelaEntrar`, `TelaCriarConta` e `TelaCriarFamilia` já usam `CampoTexto`, `CaixaDeSelecao` e `Botao`;
+  - o layout é provisório (`acesso.module.css`);
+  - as Server Actions devolvem uma mensagem por campo (`EstadoDoFormulario.erros`), no texto do Figma ("Use 8 caracteres ou mais. Falta 1.").

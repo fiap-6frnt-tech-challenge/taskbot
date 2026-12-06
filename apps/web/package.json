@@ -16,7 +16,10 @@
     "@taskbot/domain": "workspace:*",
     "@taskbot/design-tokens": "workspace:*",
     "@taskbot/ui": "workspace:*",
-    "@taskbot/supabase-adapter": "workspace:*"
+    "@taskbot/supabase-adapter": "workspace:*",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^20",
