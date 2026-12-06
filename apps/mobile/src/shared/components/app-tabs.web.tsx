@@ -1,94 +1,79 @@
-import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
-} from 'expo-router/ui';
+import { Tabs, TabList, TabTrigger, TabSlot, type TabTriggerSlotProps, type TabListProps } from 'expo-router/ui';
+import { Texto, useTokens } from '@taskbot/ui-native';
+import { pillRadius, radius, spacing } from '@taskbot/design-tokens';
 import { Pressable, View, StyleSheet, type PressableProps } from 'react-native';
 
-import { MaxContentWidth, Spacing } from '@/shared/constants/theme';
+import { LARGURA_MAXIMA } from '@/shared/layout';
 
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
-
+/** Na web (Expo), abas JS do Expo Router no topo, com os componentes do Design System. */
 export default function AppTabs() {
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
-        <CustomTabList>
+        <ListaDeAbas>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Meu dia</TabButton>
+            <Aba>Meu dia</Aba>
           </TabTrigger>
           <TabTrigger name="painel" href="/painel" asChild>
-            <TabButton>Painel</TabButton>
+            <Aba>Painel</Aba>
           </TabTrigger>
-        </CustomTabList>
+        </ListaDeAbas>
       </TabList>
     </Tabs>
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
-  // O tipo de ref do TabTrigger não bate com o do Pressable no template do Expo SDK 58
+function Aba({ children, isFocused, ...props }: TabTriggerSlotProps) {
+  const cores = useTokens();
+  // O tipo de ref do TabTrigger não bate com o do Pressable no Expo SDK 58
   return (
-    <Pressable {...(props as PressableProps)} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...(props as PressableProps)}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: !!isFocused }}
+      style={[styles.aba, { backgroundColor: isFocused ? cores.marcaSuave : 'transparent' }]}>
+      <Texto papel="legenda" cor={isFocused ? 'texto' : 'textoSuave'}>
+        {children}
+      </Texto>
     </Pressable>
   );
 }
 
-export function CustomTabList(props: TabListProps) {
+function ListaDeAbas(props: TabListProps) {
+  const cores = useTokens();
   return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
+    <View {...props} accessibilityRole="tablist" style={styles.lista}>
+      <View style={[styles.barra, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+        <Texto papel="corpoForte" style={styles.marca}>
           TaskBot
-        </ThemedText>
-
+        </Texto>
         {props.children}
-
-      </ThemedView>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tabListContainer: {
+  lista: {
     position: 'absolute',
     width: '100%',
-    padding: Spacing.three,
+    padding: spacing[4],
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
   },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
+  barra: {
     flexDirection: 'row',
     alignItems: 'center',
     flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
+    gap: spacing[2],
+    maxWidth: LARGURA_MAXIMA,
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[8],
+    borderWidth: 1,
+    borderRadius: radius.pais.card,
   },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
+  marca: { marginRight: 'auto' },
+  aba: { justifyContent: 'center', minHeight: 48, paddingHorizontal: spacing[4], borderRadius: pillRadius },
 });

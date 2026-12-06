@@ -29,3 +29,12 @@ O app usa os componentes do template do Expo (`ThemedText`, `ThemedView`) e as f
 - [ ] TalkBack lê nome, papel e estado de cada componente
 - [ ] Com a fonte do sistema no máximo e o nível A+++, nada é cortado
 - [ ] Histórias dos nativos no Storybook (caminho do Spike C) ou capturas no MDX (plano B)
+
+## Cuidados
+
+- Use sempre o `Texto` de `@taskbot/ui-native`, nunca o `Text` do React Native direto: é ele que aplica o nível de fonte da criança, a escala do sistema e o nome da fonte por peso.
+- Peso novo de fonte: acrescente em `PESOS_DAS_FONTES` (`packages/ui-native/src/fontes.shared.ts`) e em `apps/mobile/src/shared/fontes.ts` no mesmo PR. Sem o arquivo carregado, o Android cai na fonte do sistema sem avisar.
+- O export web do app (`expo export`) não carrega as famílias do `@fontsource` que o `fontes.web.ts` pede, então lá o texto sai na fonte do sistema. O alvo do app é Android e iOS; a web nativa com as fontes certas é o Storybook.
+- A criança ainda é a da demonstração (`DEMO_CHILD_ID`) e o perfil vem de `getMyDay`. O S2-03 troca pela criança da sessão, sem mexer no `PreferenciasDaCrianca`.
+- Os ícones das abas (`home.png` e `painel.png`) continuam até o S2-03 trazer as abas Meu dia, Oficina e Loja com os ícones Duotone.
+- O `react-native-svg` importa `@react-native/assets-registry` no código web, e o React Native 0.88 não instala esse pacote: ele é `devDependency` do Storybook. Se outro app web usar componentes nativos, precisa do mesmo.
