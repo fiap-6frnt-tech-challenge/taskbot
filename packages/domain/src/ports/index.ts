@@ -17,6 +17,9 @@ import type {
   Task,
   TaskOccurrence,
   OccurrenceException,
+  Alert,
+  AlertSettings,
+  DailySummary,
 } from "../entities";
 
 /**
@@ -31,6 +34,15 @@ export interface ChildRepository {
 
 export interface FamilyRepository {
   findById(id: FamilyId): Promise<Family | null>;
+}
+
+/** A autenticação e o isolamento entre famílias são garantidos pelo adaptador. */
+export interface AlertRepository {
+  list(familyId: FamilyId): Promise<Alert[]>;
+  markRead(familyId: FamilyId, alertId: string, at: Date): Promise<void>;
+  getSettings(familyId: FamilyId): Promise<Partial<AlertSettings> | null>;
+  saveSettings(familyId: FamilyId, settings: AlertSettings): Promise<void>;
+  summary(familyId: FamilyId, date: string, timezone: string): Promise<DailySummary>;
 }
 
 export interface GuardianRepository {
