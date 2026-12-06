@@ -1,6 +1,4 @@
 export * from "./dates";
-export * from "./complete-task";
-export * from "./request-help";
 export * from "./approve-completion";
 export * from "./redemptions";
 export * from "./my-day";
@@ -8,3 +6,5 @@ export * from "./week-board";
 export * from "./task-v2";
 export * from "./occurrence-views";
 export * from "./occurrence-date";
+export * from "./execution";
+export { completeTask } from "./complete-task";

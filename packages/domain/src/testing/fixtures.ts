@@ -67,6 +67,17 @@ export const tarefasDemo: Task[] = [
     pieces: 1,
     freeOrder: false,
   },
+  {
+    id: "tarefa-atividade-noite", seriesId: "tarefa-atividade-noite", startsOn: "2026-11-30", version: 1,
+    familyId: familiaSouza.id, childId: lia.id, title: "Atividade da noite", icon: "estrela", skill: "casa",
+    steps: [], recurrence: { kind: "diaria" }, period: "noite", time: "19:00", confirmation: "responsavel",
+    pieces: 3, freeOrder: false,
+    choices: [
+      { title: "Montar quebra-cabeça", icon: "quebra-cabeca" },
+      { title: "Desenhar uma invenção", icon: "lapis" },
+      { title: "Ajudar no jantar", icon: "jantar" },
+    ],
+  },
 ];
 
 export const recompensasDemo: Reward[] = [

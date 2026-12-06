@@ -1,10 +1,10 @@
 import { ageOn, interfaceModeForAge, type ChildId, type DayPeriod, type FamilyId, type SchoolEvent } from "../entities";
 import { DomainError } from "../errors";
-import type { SchoolEventRepository } from "../ports";
+import type { DayOrderRepository, SchoolEventRepository } from "../ports";
 import { addDays, fromIsoDate, weekdayOn } from "./dates";
 import { occurrencesOn, type DayOccurrence, type TaskV2Deps } from "./task-v2";
 
-export type ViewDeps = Pick<TaskV2Deps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock"> & { schoolEvents: SchoolEventRepository };
+export type ViewDeps = Pick<TaskV2Deps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock"> & { schoolEvents: SchoolEventRepository; dayOrders: DayOrderRepository };
 
 async function loadChild(deps: ViewDeps, childId: ChildId) {
   const assigned = await deps.tasksV2.listByChild(childId);
@@ -32,6 +32,27 @@ export async function getMyDayV2(deps: ViewDeps, input: { childId: ChildId }) {
     if (!b.task.time) return -1;
     return a.task.time.localeCompare(b.task.time);
   });
+  for (const period of ["manha", "tarde", "noite"] as const) {
+    const items = periods[period];
+    const order = await deps.dayOrders.find(child.id, date, period);
+    if (order) {
+      const free = items.filter(item => item.task.freeOrder);
+      free.sort((a, b) => {
+        const ai = order.indexOf(a.task.id), bi = order.indexOf(b.task.id);
+        return (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) - (bi < 0 ? Number.MAX_SAFE_INTEGER : bi);
+      });
+      let index = 0;
+      for (let i = 0; i < items.length; i++) if (items[i]!.task.freeOrder) items[i] = free[index++]!;
+    }
+    for (const item of items) {
+      if (item.task.choices) {
+        const choice = item.occurrence?.choice;
+        item.task = choice === undefined
+          ? { ...item.task, title: "Eu escolho!" }
+          : { ...item.task, title: item.task.choices[choice].title, icon: item.task.choices[choice].icon };
+      }
+    }
+  }
   const highlight = [...periods.manha, ...periods.tarde, ...periods.noite].find((item) => item.situation !== "feita" && item.situation !== "aguardando");
   return { child, mode: child.interfaceOverride ?? interfaceModeForAge(ageOn(child.birthDate, fromIsoDate(date))), date, periods, ...(highlight ? { highlight } : {}), schoolEvents };
 }

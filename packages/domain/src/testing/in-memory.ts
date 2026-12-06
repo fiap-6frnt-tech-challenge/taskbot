@@ -26,6 +26,7 @@ import type {
   TaskRepository,
   OccurrenceRepository,
   OccurrenceExceptionRepository,
+  DayOrderRepository,
 } from "../ports";
 import { toIsoDate } from "../use-cases/dates";
 
@@ -74,6 +75,8 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   const rewards = new MemoryStore(seed.rewards);
   const redemptions = new MemoryStore(seed.redemptions);
   const schoolEvents = new MemoryStore(seed.schoolEvents);
+  const dayOrderStore = new Map<string, string[]>();
+  const openHelpAlerts = new Set<string>();
   const notifications: Array<{ type: string; payload: unknown }> = [];
   let counter = 0;
   let now = seed.now ?? new Date();
@@ -147,6 +150,8 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     },
   };
   const occurrenceRepo: OccurrenceRepository = {
+    findById: (id) => occurrences.findById(id),
+    save: (occurrence) => occurrences.save(occurrence),
     findByTaskAndDate: async (taskId, date) => occurrences.all().find((o) => o.taskId === taskId && o.date === date) ?? null,
     listByChild: async (childId) => occurrences.all().filter((o) => o.childId === childId),
   };
@@ -164,6 +169,10 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     },
     remove: async (taskId, date) => { exceptions.delete(`${taskId}:${date}`); },
   };
+  const dayOrders: DayOrderRepository = {
+    find: async (childId, date, period) => dayOrderStore.get(`${childId}:${date}:${period}`) ?? null,
+    save: async (childId, date, period, taskIds) => { dayOrderStore.set(`${childId}:${date}:${period}`, [...taskIds]); },
+  };
   const rewardRepo: RewardRepository = {
     findById: (id) => rewards.findById(id),
     listByFamily: async (familyId) => rewards.all().filter((r) => r.familyId === familyId),
@@ -179,7 +188,11 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     save: (e) => schoolEvents.save(e),
   };
   const notifier: GuardianNotifier = {
-    helpRequested: async (payload) => void notifications.push({ type: "ajuda", payload }),
+    helpRequested: async (payload) => {
+      if (payload.occurrenceId && openHelpAlerts.has(payload.occurrenceId)) return;
+      if (payload.occurrenceId) openHelpAlerts.add(payload.occurrenceId);
+      notifications.push({ type: "ajuda", payload });
+    },
     awaitingConfirmation: async (payload) => void notifications.push({ type: "fila", payload }),
   };
   const clock: Clock = { now: () => now, today: (timezone) => toIsoDate(now, timezone) };
@@ -193,6 +206,7 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     completions: completionRepo,
     tasksV2: taskV2Repo,
     occurrences: occurrenceRepo,
+    dayOrders,
     exceptions: exceptionRepo,
     rewards: rewardRepo,
     redemptions: redemptionRepo,
@@ -202,6 +216,7 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     ids,
     /** Inspeção nos testes */
     notifications,
+    markHelpAlertRead: (occurrenceId: string) => { openHelpAlerts.delete(occurrenceId); },
     setNow: (date: Date) => {
       now = date;
     },

@@ -69,7 +69,8 @@ export interface SchoolEventRepository {
 
 /** Avisos em tempo real para os responsáveis (ex.: Supabase Realtime, push). */
 export interface GuardianNotifier {
-  helpRequested(input: { familyId: FamilyId; childId: ChildId; taskId: TaskId }): Promise<void>;
+  /** Implementações devem manter no máximo um alerta aberto por ocorrência. */
+  helpRequested(input: { familyId: FamilyId; childId: ChildId; taskId?: TaskId; occurrenceId?: string; stepIndex?: number; stepCount?: number }): Promise<void>;
   awaitingConfirmation(input: { familyId: FamilyId; completionId: CompletionId }): Promise<void>;
 }
 
@@ -94,6 +95,8 @@ export interface TaskRepository {
 }
 
 export interface OccurrenceRepository {
+  findById(id: string): Promise<TaskOccurrence | null>;
+  save(occurrence: TaskOccurrence): Promise<void>;
   findByTaskAndDate(taskId: TaskId, date: string): Promise<TaskOccurrence | null>;
   listByChild(childId: ChildId): Promise<TaskOccurrence[]>;
 }
@@ -104,4 +107,10 @@ export interface OccurrenceExceptionRepository {
   /** Insere atomicamente sem duplicar a data prevista ou a data de destino na série. */
   saveIfAbsent(exception: OccurrenceException, seriesTaskIds: TaskId[]): Promise<boolean>;
   remove(taskId: TaskId, date: string): Promise<void>;
+}
+
+/** Ordem das tarefas livres em um período do dia. */
+export interface DayOrderRepository {
+  find(childId: ChildId, date: string, period: import("../entities").DayPeriod): Promise<TaskId[] | null>;
+  save(childId: ChildId, date: string, period: import("../entities").DayPeriod, taskIds: TaskId[]): Promise<void>;
 }
