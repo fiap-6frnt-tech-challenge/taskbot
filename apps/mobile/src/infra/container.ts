@@ -1,4 +1,4 @@
-import { createInMemoryDeps, familiaSouza, lia, theo, responsaveis, tarefasDemo, recompensasDemo, agendaDemo } from '@taskbot/domain/testing';
+import { createInMemoryDeps, familiaSouza, lia, theo, responsaveis, tarefasDemo, recompensasDemo, agendaDemo, lancamentosDemo, ocorrenciasDemo } from '@taskbot/domain/testing';
 import { createSupabaseDeps, createTaskbotClient } from '@taskbot/supabase-adapter';
 
 /**
@@ -18,6 +18,9 @@ function build() {
       tasks: tarefasDemo,
       rewards: recompensasDemo,
       schoolEvents: agendaDemo,
+      // Saldo e pontos de partida do roteiro (12 e 30 peças; 90 e 40 pontos)
+      ledger: lancamentosDemo,
+      occurrences: ocorrenciasDemo,
     }),
   };
 }

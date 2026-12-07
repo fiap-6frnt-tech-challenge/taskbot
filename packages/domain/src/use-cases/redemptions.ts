@@ -1,58 +1,149 @@
-import type { ChildId, GuardianId, Redemption, RedemptionId, RewardId } from "../entities";
+import type { Achievement, Child, ChildId, GuardianId, Redemption, RedemptionId, RewardId } from "../entities";
 import { DomainError } from "../errors";
-import type { ChildRepository, Clock, GuardianRepository, IdGenerator, RedemptionRepository, RewardRepository } from "../ports";
+import type {
+  AchievementRepository,
+  ChildRepository,
+  Clock,
+  GuardianNotifier,
+  GuardianRepository,
+  IdGenerator,
+  LedgerRepository,
+  RedemptionRepository,
+  RewardRepository,
+} from "../ports";
+import { getBalance } from "./balance";
 
 export interface RedemptionDeps {
   rewards: RewardRepository;
   redemptions: RedemptionRepository;
   children: ChildRepository;
   guardians: GuardianRepository;
+  ledger: LedgerRepository;
+  achievements: AchievementRepository;
+  notifier: GuardianNotifier;
   clock: Clock;
   ids: IdGenerator;
 }
 
-/** Loja de trocas: a criança pede uma experiência. As peças só saem quando o responsável aprova. */
+/** Quem fez a ação que mudou o estado antes, e quando: "Já aprovada por Ana às 18h02". */
+function invalidStatus(redemption: Redemption): DomainError {
+  const by = redemption.completedBy ?? redemption.decidedBy ?? (redemption.cancelledAt ? redemption.childId : undefined);
+  const at = redemption.completedAt ?? redemption.decidedAt ?? redemption.cancelledAt;
+  return new DomainError("status_invalido", `Pedido já está ${redemption.status}`, { status: redemption.status, by, at });
+}
+
+async function loadForGuardian(deps: RedemptionDeps, redemptionId: RedemptionId, guardianId: GuardianId) {
+  const redemption = await deps.redemptions.findById(redemptionId);
+  if (!redemption) throw new DomainError("nao_encontrado", "Pedido não encontrado");
+  const [child, guardian] = await Promise.all([deps.children.findById(redemption.childId), deps.guardians.findById(guardianId)]);
+  if (!child || !guardian) throw new DomainError("nao_encontrado", "Dados do pedido não encontrados");
+  if (guardian.familyId !== child.familyId) throw new DomainError("fora_da_familia", "Responsável de outra família");
+  return { redemption, child, guardian };
+}
+
+/**
+ * R01 · A criança pede uma experiência: as peças ficam reservadas até um responsável decidir.
+ * Pedir de novo, com o pedido aguardando, devolve o mesmo pedido.
+ */
 export async function requestRedemption(deps: RedemptionDeps, input: { childId: ChildId; rewardId: RewardId }): Promise<Redemption> {
   const [reward, child] = await Promise.all([deps.rewards.findById(input.rewardId), deps.children.findById(input.childId)]);
-  if (!reward || !reward.active || !child || reward.familyId !== child.familyId) {
+  if (!reward || reward.archivedAt || !child || reward.familyId !== child.familyId) {
     throw new DomainError("nao_encontrado", "Experiência não encontrada");
   }
-  if (child.pieces < reward.cost) throw new DomainError("saldo_insuficiente", "Ainda faltam peças para essa troca");
+  const awaiting = await deps.redemptions.findAwaiting(child.id, reward.id);
+  if (awaiting) return awaiting;
+
+  const { available } = await getBalance(deps, { childId: child.id });
+  if (available < reward.cost) {
+    const missing = reward.cost - available;
+    throw new DomainError("saldo_insuficiente", `Faltam ${missing} ${missing === 1 ? "peça" : "peças"}`, { missing });
+  }
 
   const redemption: Redemption = {
     id: deps.ids.next(),
     rewardId: reward.id,
     childId: child.id,
     cost: reward.cost,
-    status: "pendente",
+    status: "aguardando",
     requestedAt: deps.clock.now(),
   };
   await deps.redemptions.save(redemption);
+  await deps.notifier.redemptionRequested({ familyId: child.familyId, childId: child.id, redemptionId: redemption.id });
   return redemption;
 }
 
+/** R04 · A criança cancela enquanto o pedido está aguardando, e a reserva sai. */
+export async function cancelRedemption(deps: RedemptionDeps, input: { childId: ChildId; redemptionId: RedemptionId }): Promise<Redemption> {
+  const redemption = await deps.redemptions.findById(input.redemptionId);
+  if (!redemption || redemption.childId !== input.childId) throw new DomainError("nao_encontrado", "Pedido não encontrado");
+  if (redemption.status === "cancelada") return redemption;
+  if (redemption.status !== "aguardando") throw invalidStatus(redemption);
+
+  const cancelled: Redemption = { ...redemption, status: "cancelada", cancelledAt: deps.clock.now() };
+  await deps.redemptions.save(cancelled);
+  return cancelled;
+}
+
+/**
+ * R02 · "Combinar data e aprovar": debita o custo (lançamento `troca`) e a reserva sai.
+ * R03 · "Agora não": recusa, e a reserva sai sem débito.
+ * Qualquer responsável da família decide, uma vez só. Repetir a mesma decisão devolve o pedido.
+ */
 export async function decideRedemption(
   deps: RedemptionDeps,
-  input: { guardianId: GuardianId; redemptionId: RedemptionId; approve: boolean },
+  input: { guardianId: GuardianId; redemptionId: RedemptionId; approve: boolean; scheduledFor?: string },
 ): Promise<Redemption> {
-  const redemption = await deps.redemptions.findById(input.redemptionId);
-  if (!redemption) throw new DomainError("nao_encontrado", "Pedido não encontrado");
-  if (redemption.status !== "pendente") throw new DomainError("status_invalido", "Pedido já decidido");
+  const { redemption, guardian } = await loadForGuardian(deps, input.redemptionId, input.guardianId);
+  const target = input.approve ? "combinada" : "recusada";
+  if (redemption.status !== "aguardando") {
+    if (redemption.status === target && redemption.decidedBy === guardian.id) return redemption;
+    throw invalidStatus(redemption);
+  }
 
-  const [child, guardian] = await Promise.all([deps.children.findById(redemption.childId), deps.guardians.findById(input.guardianId)]);
-  if (!child || !guardian) throw new DomainError("nao_encontrado", "Dados do pedido não encontrados");
-  if (guardian.familyId !== child.familyId) throw new DomainError("fora_da_familia", "Responsável de outra família");
-
+  const now = deps.clock.now();
   if (input.approve) {
-    if (child.pieces < redemption.cost) throw new DomainError("saldo_insuficiente", "Saldo de peças insuficiente");
-    await deps.children.save({ ...child, pieces: child.pieces - redemption.cost });
+    await deps.ledger.append({
+      id: deps.ids.next(),
+      childId: redemption.childId,
+      kind: "troca",
+      amount: -redemption.cost,
+      refId: redemption.id,
+      seq: 1,
+      createdBy: guardian.id,
+      createdAt: now,
+    });
   }
   const decided: Redemption = {
     ...redemption,
-    status: input.approve ? "aprovado" : "recusado",
+    status: target,
     decidedBy: guardian.id,
-    decidedAt: deps.clock.now(),
+    decidedAt: now,
+    ...(input.approve && input.scheduledFor ? { scheduledFor: input.scheduledFor } : {}),
   };
   await deps.redemptions.save(decided);
   return decided;
+}
+
+/** R05 · O responsável marca a troca combinada como realizada. Se a experiência vira selo, todas as crianças da família ganham o selo. */
+export async function completeRedemption(
+  deps: RedemptionDeps,
+  input: { guardianId: GuardianId; redemptionId: RedemptionId },
+): Promise<Redemption> {
+  const { redemption, child, guardian } = await loadForGuardian(deps, input.redemptionId, input.guardianId);
+  if (redemption.status === "realizada") return redemption;
+  if (redemption.status !== "combinada") throw invalidStatus(redemption);
+
+  const now = deps.clock.now();
+  const completed: Redemption = { ...redemption, status: "realizada", completedBy: guardian.id, completedAt: now };
+  await deps.redemptions.save(completed);
+
+  const reward = await deps.rewards.findById(redemption.rewardId);
+  if (reward?.familySeal) await grantFamilySeal(deps, child, reward.id, now);
+  return completed;
+}
+
+async function grantFamilySeal(deps: RedemptionDeps, child: Child, rewardId: RewardId, at: Date) {
+  const family = await deps.children.listByFamily(child.familyId);
+  const seals: Achievement[] = family.map((c) => ({ childId: c.id, key: `selo:${rewardId}`, earnedAt: at }));
+  await deps.achievements.addMany(seals);
 }

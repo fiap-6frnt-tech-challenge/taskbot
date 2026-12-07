@@ -11,11 +11,14 @@ import {
   interfaceModeForAge,
   requestHelp,
   requestRedemption,
-  robotStage,
+  pieceLevel,
+  getBalance,
+  getSkillXp,
+  SKILL_XP_BY_AUTONOMY,
   animationsEnabled,
   DEFAULT_PREFERENCES,
 } from "../src";
-import { agendaDemo, createInMemoryDeps, familiaSouza, lia, recompensasDemo, responsaveis, tarefasDemo, theo } from "../src/testing";
+import { agendaDemo, createInMemoryDeps, familiaSouza, lancamentosDemo, lia, ocorrenciasDemo, recompensasDemo, responsaveis, tarefasDemo, theo } from "../src/testing";
 
 // Quinta-feira, 3 de dezembro de 2026, 18h
 const quinta = new Date(2026, 11, 3, 18, 0);
@@ -27,6 +30,8 @@ function setup() {
     guardians: responsaveis,
     tasks: tarefasDemo.filter((task) => task.id !== "tarefa-atividade-noite"),
     rewards: recompensasDemo,
+    ledger: lancamentosDemo,
+    occurrences: ocorrenciasDemo,
     schoolEvents: agendaDemo,
     now: quinta,
   });
@@ -66,10 +71,10 @@ describe("concluir tarefa e fila de confirmação", () => {
     const deps = setup();
     const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
     await approveCompletion(deps, { guardianId: "resp-ana", completionId: c.id, autonomy: "sozinho" });
-    const depois = await deps.children.findById(lia.id);
-    expect(depois?.pieces).toBe(lia.pieces + 3);
-    expect(depois?.skillXp.organizacao).toBe(lia.skillXp.organizacao + 3);
-    expect(robotStage(depois!.skillXp)).toBe(2); // Hélice sobe de estágio
+    expect((await getBalance(deps, { childId: lia.id })).pieces).toBe(12 + 3);
+    const xp = await getSkillXp(deps, { childId: lia.id });
+    expect(xp.organizacao).toBe(90 + SKILL_XP_BY_AUTONOMY.sozinho);
+    expect(pieceLevel(xp.organizacao)).toBe(2); // Hélice sobe ao Nv 2 (90 + 25)
   });
 
   it("registra quem aprovou", async () => {
@@ -83,7 +88,7 @@ describe("concluir tarefa e fila de confirmação", () => {
     const deps = setup();
     await requestHelp(deps, { childId: lia.id, taskId: "tarefa-mochila" });
     const c = await completeTask(deps, { childId: lia.id, taskId: "tarefa-mochila" });
-    const [aprovada] = await approveInBatch(deps, { guardianId: "resp-ana", completionIds: [c.id], autonomy: "sozinho" });
+    const { approved: [aprovada] } = await approveInBatch(deps, { guardianId: "resp-ana", completionIds: [c.id], autonomy: "sozinho" });
     expect(aprovada?.autonomy).toBe("com_ajuda");
   });
 
@@ -106,18 +111,17 @@ describe("pedir ajuda", () => {
 });
 
 describe("loja de trocas", () => {
-  it("as peças só saem do saldo quando o responsável aprova", async () => {
+  it("o pedido reserva as peças, e elas só saem do saldo quando o responsável aprova", async () => {
     const deps = setup();
     const pedido = await requestRedemption(deps, { childId: lia.id, rewardId: "rec-filme" });
-    expect((await deps.children.findById(lia.id))?.pieces).toBe(12);
+    expect(await getBalance(deps, { childId: lia.id })).toEqual({ pieces: 12, reserved: 10, available: 2 });
     await decideRedemption(deps, { guardianId: "resp-ana", redemptionId: pedido.id, approve: true });
-    expect((await deps.children.findById(lia.id))?.pieces).toBe(2);
+    expect(await getBalance(deps, { childId: lia.id })).toEqual({ pieces: 2, reserved: 0, available: 2 });
   });
 
   it("não deixa pedir sem saldo", async () => {
     const deps = setup();
-    await deps.children.save({ ...lia, pieces: 1 });
-    await expect(requestRedemption(deps, { childId: lia.id, rewardId: "rec-filme" })).rejects.toThrow("faltam peças");
+    await expect(requestRedemption(deps, { childId: lia.id, rewardId: "rec-parque" })).rejects.toThrow("Faltam 38 peças");
   });
 });
 

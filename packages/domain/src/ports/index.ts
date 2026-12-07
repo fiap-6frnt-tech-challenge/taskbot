@@ -1,4 +1,7 @@
 import type {
+  Achievement,
+  AchievementKey,
+  Autonomy,
   Child,
   ChildId,
   CompletionId,
@@ -6,6 +9,7 @@ import type {
   Family,
   Guardian,
   GuardianId,
+  LedgerEntry,
   Redemption,
   RedemptionId,
   Reward,
@@ -71,7 +75,25 @@ export interface RewardRepository {
 
 export interface RedemptionRepository {
   findById(id: RedemptionId): Promise<Redemption | null>;
+  listByChild(childId: ChildId): Promise<Redemption[]>;
+  /** O pedido aguardando da criança para a experiência (há no máximo um). */
+  findAwaiting(childId: ChildId, rewardId: RewardId): Promise<Redemption | null>;
   save(redemption: Redemption): Promise<void>;
+}
+
+/** Extrato de peças. O saldo é a soma dos lançamentos. */
+export interface LedgerRepository {
+  listByChild(childId: ChildId): Promise<LedgerEntry[]>;
+  /** Grava se a chave `(kind, refId, seq)` ainda não existe. Devolve false se o efeito já estava lá. */
+  append(entry: LedgerEntry): Promise<boolean>;
+}
+
+/** Conquistas, com chave única por criança. */
+export interface AchievementRepository {
+  listByChild(childId: ChildId): Promise<Achievement[]>;
+  /** Grava as que ainda não existem e devolve só as gravadas. */
+  addMany(achievements: Achievement[]): Promise<Achievement[]>;
+  markSeen(childId: ChildId, keys: AchievementKey[], at: Date): Promise<void>;
 }
 
 export interface SchoolEventRepository {
@@ -80,10 +102,31 @@ export interface SchoolEventRepository {
 }
 
 /** Avisos em tempo real para os responsáveis (ex.: Supabase Realtime, push). */
+/** Lote de aprovações: as aprovadas agora e as que já tinham sido decididas, com quem e quando. */
+export interface BatchApproval {
+  approved: TaskOccurrence[];
+  alreadyDecided: { occurrenceId: string; details: Record<string, unknown> }[];
+}
+
+/**
+ * Aprovação atômica (ADR-004, regra 12): a ocorrência, o extrato, o bônus e as conquistas mudam juntos,
+ * com a guarda de status. No Supabase, cada método chama uma RPC; em memória, lê e grava sem `await` no meio.
+ */
+export interface ApprovalCommands {
+  approve(input: { guardianId: GuardianId; occurrenceId: string; autonomy: Autonomy }): Promise<TaskOccurrence>;
+  approveInBatch(input: { guardianId: GuardianId; occurrenceIds: string[]; autonomy: Autonomy }): Promise<BatchApproval>;
+  undo(input: { guardianId: GuardianId; occurrenceId: string }): Promise<TaskOccurrence>;
+  correctAutonomy(input: { guardianId: GuardianId; occurrenceId: string; autonomy: Autonomy }): Promise<TaskOccurrence>;
+  /** Terminei na confirmação automática: Feito na hora, com o crédito do TaskBot. No Supabase, já é parte de `submit_task`. */
+  completeAutomatic(input: { occurrence: TaskOccurrence }): Promise<TaskOccurrence>;
+}
+
 export interface GuardianNotifier {
   /** Implementações devem manter no máximo um alerta aberto por ocorrência. */
   helpRequested(input: { familyId: FamilyId; childId: ChildId; taskId?: TaskId; occurrenceId?: string; stepIndex?: number; stepCount?: number }): Promise<void>;
   awaitingConfirmation(input: { familyId: FamilyId; completionId: CompletionId }): Promise<void>;
+  /** "Lia quer trocar 50 peças por 'Passeio no parque'". */
+  redemptionRequested(input: { familyId: FamilyId; childId: ChildId; redemptionId: RedemptionId }): Promise<void>;
 }
 
 export interface Clock {

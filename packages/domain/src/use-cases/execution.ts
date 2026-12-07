@@ -1,6 +1,6 @@
-import { SKILL_XP_BY_AUTONOMY, type Autonomy, type ChildId, type DayPeriod, type GuardianId, type Task, type TaskId, type TaskOccurrence } from "../entities";
+import { type ChildId, type DayPeriod, type GuardianId, type Task, type TaskId, type TaskOccurrence } from "../entities";
 import { DomainError } from "../errors";
-import type { ChildRepository, Clock, DayOrderRepository, FamilyRepository, GuardianNotifier, GuardianRepository, IdGenerator, OccurrenceExceptionRepository, OccurrenceRepository, TaskRepository } from "../ports";
+import type { ApprovalCommands, ChildRepository, Clock, DayOrderRepository, FamilyRepository, GuardianNotifier, GuardianRepository, IdGenerator, OccurrenceExceptionRepository, OccurrenceRepository, TaskRepository } from "../ports";
 import { addDays } from "./dates";
 import { occurrencesOn } from "./task-v2";
 
@@ -12,6 +12,7 @@ export interface ExecutionDeps {
   families: FamilyRepository;
   guardians: GuardianRepository;
   notifier: GuardianNotifier;
+  approvals: ApprovalCommands;
   clock: Clock;
   ids: IdGenerator;
 }
@@ -94,12 +95,7 @@ export async function submitTask(deps: ExecutionDeps, input: ChildTaskInput): Pr
     await deps.notifier.awaitingConfirmation({ familyId: task.familyId, completionId: submitted.id });
     return submitted;
   }
-  const child = await deps.children.findById(current.childId);
-  if (!child) throw new DomainError("nao_encontrado", "Criança não encontrada");
-  const autonomy: Autonomy = current.helpRequested ? "com_ajuda" : "sozinho";
-  const xp = SKILL_XP_BY_AUTONOMY[autonomy];
-  await deps.children.save({ ...child, pieces: child.pieces + current.pieces, skillXp: { ...child.skillXp, [current.skill]: child.skillXp[current.skill] + xp } });
-  return save(deps, { ...current, status: "feita", autonomy, xp, submittedAt, approvedAt: submittedAt });
+  return deps.approvals.completeAutomatic({ occurrence: { ...current, submittedAt } });
 }
 export async function requestHelp(deps: ExecutionDeps, input: ChildTaskInput & { elapsedSeconds?: number }): Promise<TaskOccurrence>;
 export async function requestHelp(deps: ExecutionDeps, input: { childId: ChildId; taskId?: undefined }): Promise<void>;
