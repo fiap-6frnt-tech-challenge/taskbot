@@ -57,7 +57,7 @@ export const tarefasDemo: Task[] = [
     familyId: familiaSouza.id,
     childId: lia.id,
     title: "Escovar os dentes",
-    icon: "escova",
+    icon: "escovaDeDentes",
     skill: "autocuidado",
     steps: [{ title: "Pasta na escova" }, { title: "Escovar", durationSeconds: 120 }, { title: "Enxaguar" }],
     recurrence: { kind: "diaria" },
@@ -73,9 +73,9 @@ export const tarefasDemo: Task[] = [
     steps: [], recurrence: { kind: "diaria" }, period: "noite", time: "19:00", confirmation: "responsavel",
     pieces: 3, freeOrder: false,
     choices: [
-      { title: "Montar quebra-cabeça", icon: "quebra-cabeca" },
+      { title: "Montar quebra-cabeça", icon: "quebraCabeca" },
       { title: "Desenhar uma invenção", icon: "lapis" },
-      { title: "Ajudar no jantar", icon: "jantar" },
+      { title: "Ajudar no jantar", icon: "frigideira" },
     ],
   },
 ];

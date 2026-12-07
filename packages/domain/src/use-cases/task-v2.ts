@@ -15,7 +15,7 @@ export interface TaskV2Deps {
 }
 
 export interface TaskActor { guardianId: GuardianId }
-export type TaskFields = Omit<Task, "id" | "seriesId" | "startsOn" | "endsOn" | "version" | "archivedAt">;
+export type TaskFields = Omit<Task, "id" | "seriesId" | "startsOn" | "endsOn" | "version" | "archivedAt" | "updatedBy" | "updatedAt">;
 
 function invalid(field: string): never { throw new DomainError("dados_invalidos", field); }
 function validDate(value: string): boolean {
@@ -79,11 +79,17 @@ async function ownedTask(deps: TaskV2Deps, actor: TaskActor, taskId: TaskId): Pr
   return task;
 }
 
-async function cutDate(deps: TaskV2Deps, task: Task, today: string): Promise<string> {
+/** Por que a de hoje fica como está: a criança já mexeu nela, ou ela foi adiada, cancelada ou alterada. */
+async function keepsToday(deps: TaskV2Deps, task: Task, today: string): Promise<"comecou" | "excecao" | null> {
   const [occurrence, exceptions] = await Promise.all([
     deps.occurrences.findByTaskAndDate(task.id, today), deps.exceptions.listByTaskIds([task.id]),
   ]);
-  return occurrence || exceptions.some((e) => e.date === today || (e.kind === "adiada" && e.postponedTo === today)) ? addDays(today, 1) : today;
+  if (occurrence) return "comecou";
+  return exceptions.some((e) => e.date === today || (e.kind === "adiada" && e.postponedTo === today)) ? "excecao" : null;
+}
+
+async function cutDate(deps: TaskV2Deps, task: Task, today: string): Promise<string> {
+  return (await keepsToday(deps, task, today)) ? addDays(today, 1) : today;
 }
 
 export async function createTask(deps: TaskV2Deps, input: TaskActor & { task: TaskFields }): Promise<Task> {
@@ -92,7 +98,7 @@ export async function createTask(deps: TaskV2Deps, input: TaskActor & { task: Ta
   await validateChild(deps, input.task);
   validate(input.task, today);
   const id = deps.ids.next();
-  const task: Task = { ...normalize(input.task), id, seriesId: id, startsOn: today, version: 1 };
+  const task: Task = { ...normalize(input.task), id, seriesId: id, startsOn: today, version: 1, updatedBy: input.guardianId, updatedAt: deps.clock.now() };
   await deps.tasksV2.insert(task);
   return task;
 }
@@ -121,8 +127,9 @@ export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: 
   await validateChild(deps, input.task);
   const cut = await cutDate(deps, old, today);
   const split = old.startsOn < cut;
-  const result: Task = { ...normalize(input.task), id: split ? deps.ids.next() : old.id, seriesId: old.seriesId, startsOn: split ? cut : old.startsOn, version: split ? 1 : old.version + 1 };
-  const previous = split ? { ...old, endsOn: addDays(cut, -1), version: old.version + 1 } : result;
+  const edited = { updatedBy: input.guardianId, updatedAt: deps.clock.now() };
+  const result: Task = { ...normalize(input.task), id: split ? deps.ids.next() : old.id, seriesId: old.seriesId, startsOn: split ? cut : old.startsOn, version: split ? 1 : old.version + 1, ...edited };
+  const previous = split ? { ...old, endsOn: addDays(cut, -1), version: old.version + 1, ...edited } : result;
   if (!await deps.tasksV2.replaceVersion(input.version, previous, split ? result : undefined)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
   return result;
 }
@@ -132,8 +139,27 @@ export async function archiveTask(deps: TaskV2Deps, input: TaskActor & { taskId:
   if (old.version !== input.version) throw new DomainError("conflito_de_versao", "Tarefa alterada");
   if (old.archivedAt || old.endsOn) throw new DomainError("acao_nao_permitida", "Versão encerrada");
   const cut = await cutDate(deps, old, await familyToday(deps, old.familyId));
-  const archived = { ...old, endsOn: addDays(cut, -1), archivedAt: deps.clock.now(), version: old.version + 1 };
+  const now = deps.clock.now();
+  const archived = { ...old, endsOn: addDays(cut, -1), archivedAt: now, version: old.version + 1, updatedBy: input.guardianId, updatedAt: now };
   if (!await deps.tasksV2.replaceVersion(input.version, archived)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
+}
+
+/** A versão mais recente da série, mesmo arquivada: é a que o "Editar" abre e a que diz quem mexeu por último. */
+export async function latestTaskVersion(deps: TaskV2Deps, input: TaskActor & { seriesId: TaskId }): Promise<Task> {
+  const versions = await deps.tasksV2.listBySeries(input.seriesId);
+  const latest = versions.reduce<Task | undefined>((a, b) => (!a || b.startsOn > a.startsOn ? b : a), undefined);
+  if (!latest) throw new DomainError("nao_encontrado", "Tarefa não encontrada");
+  await authorize(deps, input.guardianId, latest.familyId);
+  return latest;
+}
+
+/**
+ * A partir de quando uma edição "Daqui para frente" ou o arquivamento valem (seção 10 das regras de tarefas):
+ * "hoje", ou amanhã porque a criança já começou a de hoje ("comecou") ou porque a de hoje tem exceção ("excecao").
+ */
+export async function taskEditCutoff(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId }): Promise<"hoje" | "comecou" | "excecao"> {
+  const task = await ownedTask(deps, input, input.taskId);
+  return (await keepsToday(deps, task, await familyToday(deps, task.familyId))) ?? "hoje";
 }
 
 export interface DayOccurrence { task: Task; date: string; effectiveDate: string; situation: DaySituation; occurrence?: TaskOccurrence }

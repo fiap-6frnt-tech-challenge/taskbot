@@ -1,0 +1,271 @@
+/* Figma: Web · Desktop › Pais · Tarefas (85:3827) e Web · Mobile (102:4148) */
+.pagina {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: var(--espaco-6);
+}
+
+.sobrelinha {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.status {
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-feito-suave);
+}
+
+/* Lista e editor lado a lado no desktop; abaixo de 1200 px o editor vai para baixo da lista */
+.duasColunas {
+  display: grid;
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .duasColunas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+  }
+}
+
+.lista {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  align-items: end;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela thead th {
+  padding: 0 var(--espaco-2) var(--espaco-3);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.tabela tbody th,
+.tabela tbody td {
+  padding: var(--espaco-3) var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+  font-weight: 400;
+  text-align: start;
+  vertical-align: middle;
+}
+
+/* A linha aberta no editor: fundo da marca e contorno, não só cor */
+.tabela tbody tr[aria-current="true"] {
+  background: var(--cor-marca-suave);
+  outline: 2px solid var(--cor-marca);
+  outline-offset: -2px;
+}
+
+.celulaTarefa {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: center;
+}
+
+.semDesenho {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-item);
+  background: var(--cor-marca-suave);
+}
+
+.nomeDaTarefa {
+  display: block;
+  font-weight: 600;
+}
+
+.detalhe {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+}
+
+.hora {
+  display: block;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.acaoDaLinha {
+  text-align: end;
+}
+
+/* No web mobile a lista mostra só a tarefa e o Editar, como no Figma; o resto fica no editor */
+@media (max-width: 767px) {
+  .larga {
+    display: none;
+  }
+}
+
+.editor {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.tituloDoEditor {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Recebe o foco por código ao abrir a tarefa (para o leitor de tela e o celular), não pelo Tab */
+.tituloDoEditor:focus {
+  outline: none;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espaco-4);
+  container-type: inline-size;
+}
+
+/* Como no Figma mobile: Ícone e Criança lado a lado e Categoria embaixo (sem cortar "Ajudar em casa") */
+.linha3,
+.linha4 {
+  display: grid;
+  gap: var(--espaco-3);
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.linha3 > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+/* Período, Horário, Minutos e Peças: 2 × 2 no estreito e numa linha quando cabe (desktop) */
+
+@container (min-width: 28rem) {
+  .linha4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.grupo {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legenda {
+  padding: 0;
+  margin-bottom: var(--espaco-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.opcoesEmLinha,
+.dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+/* Mesmo desenho da mensagem de erro dos campos (Formulários e feedback) */
+.erroDoGrupo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--cor-erro);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.iconeErro {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-erro);
+}
+
+/* "Essa tarefa se repete": caixa em aguardando-suave, como no Figma */
+.escopo {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-item);
+  background: var(--cor-aguardando-suave);
+}
+
+.escopo p {
+  margin: 0;
+}
+
+.escopoTitulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.escopoNota {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+}
+
+.falha {
+  margin: 0;
+  color: var(--cor-erro);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.arquivar {
+  margin-inline-start: auto;
+}
+
+.formDoDialogo {
+  display: contents;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

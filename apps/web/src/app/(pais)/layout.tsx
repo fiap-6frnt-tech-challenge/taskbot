@@ -11,6 +11,7 @@ export default async function PaisLayout({ children }: LayoutProps<"/">) {
       <nav aria-label="Área dos pais" className="pagina" style={{ display: "flex", gap: 16, alignItems: "center" }}>
         <Link href="/painel">Painel</Link>
         <Link href="/fila">Fila</Link>
+        <Link href="/tarefas">Tarefas</Link>
         {responsavel && <span style={{ marginInlineStart: "auto" }}>Olá, {responsavel.nome}</span>}
         <form action={sair}>
           <Botao type="submit" estilo="fantasma" tamanho="mini">

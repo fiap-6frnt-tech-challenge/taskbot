@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveTask, assertChildOccurrenceAction, cancelOccurrence, completeTask, createTask, getMyDay, getMyDayV2, getWeekBoard, getWeekBoardV2, listTasks, occurrencesOn, postponeOccurrence, restoreOccurrence, toIsoDate, updateTask, type TaskFields, type TaskOccurrence, type Task } from "../src";
+import { archiveTask, assertChildOccurrenceAction, cancelOccurrence, completeTask, createTask, getMyDay, getMyDayV2, getWeekBoard, getWeekBoardV2, latestTaskVersion, listTasks, occurrencesOn, postponeOccurrence, restoreOccurrence, taskEditCutoff, toIsoDate, updateTask, type TaskFields, type TaskOccurrence, type Task } from "../src";
 import { createInMemoryDeps, familiaSouza, lia, responsaveis } from "../src/testing";
 
 const actor = { guardianId: "resp-ana", timezone: "America/Sao_Paulo" };
@@ -117,6 +117,7 @@ describe("S1-04: tarefas e ocorrências", () => {
 
   it("preserva a ocorrência de hoje e corta amanhã quando já começou", async () => {
     const deps = setup({ occurrences: [occurrence] });
+    expect(await taskEditCutoff(deps, { ...actor, taskId: version.id })).toBe("comecou");
     const changed = await updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: { ...base, time: "20:00" } });
     expect(changed.startsOn).toBe("2026-12-04");
     expect((await deps.tasksV2.findById(version.id))?.endsOn).toBe("2026-12-03");
@@ -125,6 +126,7 @@ describe("S1-04: tarefas e ocorrências", () => {
   it("corta amanhã quando hoje recebeu uma ocorrência adiada", async () => {
     const mondayTask: Task = { ...version, recurrence: { kind: "semanal", weekdays: [1] } };
     const deps = setup({ tasksV2: [mondayTask], exceptions: [{ familyId: lia.familyId, childId: lia.id, createdBy: actor.guardianId, taskId: "t1", date: "2026-11-30", kind: "adiada", postponedTo: "2026-12-03" }] });
+    expect(await taskEditCutoff(deps, { ...actor, taskId: "t1" })).toBe("excecao");
     const changed = await updateTask(deps, { ...actor, taskId: "t1", version: 1, applyTo: "daqui_para_frente", task: { ...base, recurrence: mondayTask.recurrence } });
     expect(changed.startsOn).toBe("2026-12-04");
     expect((await listTasks(deps, { ...actor, childId: lia.id })).map((t) => t.id)).toEqual([changed.id]);
@@ -136,6 +138,14 @@ describe("S1-04: tarefas e ocorrências", () => {
     const results = await Promise.allSettled([call(), call()]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "conflito_de_versao" } });
+  });
+
+  it("a versão mais recente diz quem editou e quando, para a mensagem de conflito", async () => {
+    const deps = setup();
+    expect(await taskEditCutoff(deps, { ...actor, taskId: version.id })).toBe("hoje");
+    await updateTask(deps, { guardianId: "resp-caio", taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: { ...base, time: "20:00" } });
+    expect(await latestTaskVersion(deps, { ...actor, seriesId: version.seriesId })).toMatchObject({ time: "20:00", updatedBy: "resp-caio", updatedAt: new Date("2026-12-03T21:00:00Z") });
+    await expect(latestTaskVersion(deps, { guardianId: "resp-de-fora", seriesId: version.seriesId })).rejects.toMatchObject({ code: "nao_encontrado" });
   });
 
   it("adiar leva a ocorrência para a nova data com o progresso", async () => {
