@@ -6,3 +6,5 @@ export * from "./aviso";
 export * from "./estado-da-tela";
 export * from "./icone";
 export { Esqueleto, Indicador, type VarianteEsqueleto } from "./carregando";
+export * from "./logo";
+export * from "./navegacao";

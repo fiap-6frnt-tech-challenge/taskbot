@@ -1,0 +1,315 @@
+/* Navegação (Figma: Item de menu, Barra lateral, Barra lateral compacta, Barra de abas inferior e Cabeçalho mobile) */
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Item de menu: 48 px, ícone de 32 px, Inter 600 16 px. O contorno transparente vira o de 2 px no ativo */
+.lista {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: var(--alvo-minimo);
+  padding: 6px 10px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  color: var(--cor-texto);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--transicao);
+}
+
+.item:hover {
+  background: var(--cor-superficie-2);
+}
+
+.rotulo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Contador: pêssego (pendência), nunca vermelho */
+.contador {
+  flex: none;
+  min-width: 1.625rem;
+  padding: 0 7px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-aguardando-suave);
+  color: var(--cor-aguardando);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.sobreposto {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  min-width: 1.25rem;
+  padding: 0 5px;
+}
+
+/* Barra lateral: 16 rem, branca, perfil no rodapé */
+.lateral,
+.compacta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--cor-superficie);
+  border-inline-end: 1px solid var(--cor-borda);
+}
+
+.lateral {
+  gap: 20px;
+  width: 16rem;
+  padding: 20px 16px;
+}
+
+.marca {
+  display: grid;
+  gap: var(--espaco-1);
+  padding-inline: var(--espaco-1);
+}
+
+.legenda,
+.detalhe {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.rodape {
+  margin-top: auto;
+}
+
+.perfil {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--cor-superficie-2);
+}
+
+.identidade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quem {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.nome {
+  font-weight: 600;
+}
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
+  font-weight: 700;
+}
+
+/* Barra compacta: 88 px, itens de 64 px com ícone e rótulo curto (Inter 600 11 px) */
+.compacta {
+  align-items: center;
+  gap: var(--espaco-2);
+  width: max(88px, 5.5rem);
+  padding: 18px 12px;
+}
+
+.listaCompacta {
+  display: grid;
+  gap: var(--espaco-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itemCompacto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 64px;
+  padding: 5px 2px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: var(--cor-texto);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color var(--transicao);
+}
+
+.itemCompacto:hover {
+  background: var(--cor-superficie-2);
+}
+
+.itemCompacto .rotulo {
+  flex: none;
+}
+
+/* Depois de .item e .itemCompacto, para valer nos dois */
+.ativo,
+.ativo:hover {
+  border-color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+}
+
+.botaoRedondo {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--alvo-minimo);
+  min-height: var(--alvo-minimo);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cor-texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Popovers (perfil e "Mais"): na camada de cima, presos ao botão que os abre quando há anchor positioning */
+.flutuante {
+  min-width: 14rem;
+  padding: var(--espaco-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra-cartao);
+}
+
+@supports (position-area: center) {
+  .aDireita,
+  .abaixo {
+    inset: auto;
+    margin: 0;
+  }
+
+  .aDireita {
+    position-area: right span-top;
+    margin-inline-start: var(--espaco-2);
+  }
+
+  .abaixo {
+    position-area: bottom span-left;
+    margin-top: var(--espaco-1);
+  }
+}
+
+/* Barra de abas: 64 px, cápsula marca/suave e rótulo marca/principal na ativa (Inter 600 11 px) */
+.abas {
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--cor-superficie);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.listaDeAbas {
+  display: flex;
+  margin: 0;
+  padding: 6px 10px;
+  list-style: none;
+}
+
+.listaDeAbas > li {
+  flex: 1;
+}
+
+.aba {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--alvo-minimo);
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.capsula {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 32px;
+  border-radius: var(--raio-pilula);
+  transition: background-color var(--transicao);
+}
+
+.abaAtiva {
+  color: var(--cor-marca);
+}
+
+.abaAtiva .capsula {
+  background: var(--cor-marca-suave);
+}
+
+.aba .sobreposto {
+  inset-inline-end: auto;
+  inset-inline-start: calc(50% + 12px);
+}
+
+/* "Mais": folha acima das abas, no canto direito */
+.folhaMais {
+  inset: auto var(--espaco-2) calc(max(72px, 4.5rem) + env(safe-area-inset-bottom)) auto;
+  width: min(20rem, calc(100vw - 2 * var(--espaco-2)));
+  margin: 0;
+}
+
+/* Cabeçalho do celular: 57 px, logo à esquerda, alertas e perfil à direita */
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 57px;
+  padding: 4px 12px 4px 16px;
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.acoesDoCabecalho {
+  display: flex;
+  align-items: center;
+}

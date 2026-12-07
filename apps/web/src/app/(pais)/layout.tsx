@@ -1,24 +1,28 @@
-import Link from "next/link";
 import { Botao } from "@taskbot/ui";
 import { getSessao } from "@/infra/container";
 import { sair } from "@/modules/acesso";
+import { AreaDosPais, contarPendencias } from "@/modules/navegacao";
 
 export default async function PaisLayout({ children }: LayoutProps<"/">) {
-  // Só o nome no menu: quem decide o acesso é cada página (exigirResponsavel)
-  const { responsavel } = await getSessao();
+  // Só perfil e contadores: quem decide o acesso é cada página (exigirResponsavel)
+  const { deps, responsavel } = await getSessao();
+  const [familia, contadores] = responsavel
+    ? await Promise.all([deps.families.findById(responsavel.familyId).catch(() => null), contarPendencias(deps, responsavel.familyId)])
+    : [null, {}];
+  const perfil = responsavel && {
+    nome: responsavel.nome,
+    detalhe: familia?.name,
+    acoes: (
+      <form action={sair}>
+        <Botao type="submit" estilo="fantasma" tamanho="mini">
+          Sair
+        </Botao>
+      </form>
+    ),
+  };
   return (
-    <div data-modo="pais">
-      <nav aria-label="Área dos pais" className="pagina" style={{ display: "flex", gap: 16, alignItems: "center" }}>
-        <Link href="/painel">Painel</Link>
-        <Link href="/fila">Fila</Link>
-        {responsavel && <span style={{ marginInlineStart: "auto" }}>Olá, {responsavel.nome}</span>}
-        <form action={sair}>
-          <Botao type="submit" estilo="fantasma" tamanho="mini">
-            Sair
-          </Botao>
-        </form>
-      </nav>
+    <AreaDosPais perfil={perfil ?? undefined} contadores={contadores}>
       {children}
-    </div>
+    </AreaDosPais>
   );
 }

@@ -15,6 +15,11 @@ export interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   carregando?: boolean;
 }
 
+/** O visual do botão para um link que navega (ex.: `<Link className={classesDoBotao("neutro")}>Editar</Link>`). */
+export function classesDoBotao(estilo: EstiloBotao = "primario", tamanho: TamanhoBotao = "padrao") {
+  return cx(s.botao, s[estilo], s[tamanho]);
+}
+
 /** Fonte, raio e degrau seguem o `data-modo` mais próximo. Desabilitado: deixe o motivo por perto. */
 export function Botao({
   estilo = "primario",
@@ -31,7 +36,7 @@ export function Botao({
     <button
       {...props}
       type={type}
-      className={cx(s.botao, s[estilo], s[tamanho], className)}
+      className={cx(classesDoBotao(estilo, tamanho), className)}
       aria-disabled={carregando || undefined}
       aria-busy={carregando || undefined}
       onClick={carregando ? undefined : onClick}
