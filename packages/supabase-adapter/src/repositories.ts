@@ -13,6 +13,7 @@ import type {
   LegacyTaskRepository,
 } from "@taskbot/domain";
 import { toIsoDate } from "@taskbot/domain";
+import { createAlertRepository } from "./alerts";
 import {
   childFromRow,
   childToRow,
@@ -163,18 +164,14 @@ export function createSupabaseDeps(db: SupabaseClient) {
     },
   };
 
-  /** Pedidos de ajuda e fila chegam aos pais por Supabase Realtime (broadcast no canal da família). */
+  /** As RPCs persistem os alertas na mesma transação; não publicar em canal público. */
   const notifier: GuardianNotifier = {
-    async helpRequested(payload) {
-      await db.channel(`familia:${payload.familyId}`).send({ type: "broadcast", event: "ajuda", payload });
-    },
-    async awaitingConfirmation(payload) {
-      await db.channel(`familia:${payload.familyId}`).send({ type: "broadcast", event: "fila", payload });
-    },
+    async helpRequested() {},
+    async awaitingConfirmation() {},
   };
 
   const clock: Clock = { now: () => new Date(), today: (timezone) => toIsoDate(new Date(), timezone) };
   const ids: IdGenerator = { next: () => crypto.randomUUID() };
 
-  return { families, children, guardians, tasks, completions, rewards, redemptions, schoolEvents, notifier, clock, ids };
+  return { families, children, guardians, tasks, completions, rewards, redemptions, schoolEvents, alerts: createAlertRepository(db), notifier, clock, ids };
 }

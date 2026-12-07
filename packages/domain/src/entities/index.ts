@@ -8,3 +8,4 @@ export * from "./task";
 export * from "./reward";
 export * from "./school-event";
 export * from "./robot";
+export * from "./alert";

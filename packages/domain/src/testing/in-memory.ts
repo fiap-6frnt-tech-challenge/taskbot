@@ -10,6 +10,8 @@ import type {
   Task,
   TaskOccurrence,
   OccurrenceException,
+  Alert,
+  AlertSettings,
 } from "../entities";
 import type {
   ChildRepository,
@@ -27,6 +29,7 @@ import type {
   OccurrenceRepository,
   OccurrenceExceptionRepository,
   DayOrderRepository,
+  AlertRepository,
 } from "../ports";
 import { toIsoDate } from "../use-cases/dates";
 
@@ -62,6 +65,8 @@ export interface InMemorySeed {
   rewards?: Reward[];
   redemptions?: Redemption[];
   schoolEvents?: SchoolEvent[];
+  alerts?: Alert[];
+  alertSettings?: Record<string, AlertSettings>;
   now?: Date;
 }
 
@@ -75,8 +80,9 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   const rewards = new MemoryStore(seed.rewards);
   const redemptions = new MemoryStore(seed.redemptions);
   const schoolEvents = new MemoryStore(seed.schoolEvents);
+  const alertStore = new MemoryStore(seed.alerts);
+  const settingsStore = new Map(Object.entries(seed.alertSettings ?? {}));
   const dayOrderStore = new Map<string, string[]>();
-  const openHelpAlerts = new Set<string>();
   const notifications: Array<{ type: string; payload: unknown }> = [];
   let counter = 0;
   let now = seed.now ?? new Date();
@@ -187,13 +193,47 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       schoolEvents.all().filter((e) => e.childId === childId && e.date >= from && e.date <= to),
     save: (e) => schoolEvents.save(e),
   };
+  const alertRepo: AlertRepository = {
+    list: async (familyId) => alertStore.all().filter(a => a.familyId === familyId).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+    markRead: async (familyId, id, at) => {
+      const alert = alertStore.items.get(id);
+      if (alert?.familyId === familyId && !alert.readAt) {
+        await alertStore.save({ ...alert, readAt: at });
+      }
+    },
+    getSettings: async (familyId) => families.items.has(familyId) ? settingsStore.get(familyId) ?? {} : null,
+    saveSettings: async (familyId, settings) => {
+      if (!families.items.has(familyId)) throw new Error("Família não encontrada");
+      settingsStore.set(familyId, settings);
+    },
+    summary: async (familyId, date, timezone) => {
+      const ids = new Set(children.all().filter(c => c.familyId === familyId).map(c => c.id));
+      const day = occurrences.all().filter(o => ids.has(o.childId));
+      const tomorrow = new Date(`${date}T00:00:00Z`);
+      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+      return {
+        date,
+        completed: day.filter(o => o.status === "feita" && o.approvedAt && toIsoDate(o.approvedAt, timezone) === date).length,
+        awaiting: day.filter(o => o.status === "aguardando").length,
+        help: alertStore.all().filter(a => a.familyId === familyId && a.kind === "ajuda" && toIsoDate(a.createdAt, timezone) === date).length,
+        redemptions: redemptions.all().filter(r => ids.has(r.childId) && r.status === "pendente").length,
+        tomorrowEvents: schoolEvents.all().filter(e => e.familyId === familyId && e.date === tomorrow.toISOString().slice(0, 10)),
+      };
+    },
+  };
   const notifier: GuardianNotifier = {
     helpRequested: async (payload) => {
-      if (payload.occurrenceId && openHelpAlerts.has(payload.occurrenceId)) return;
-      if (payload.occurrenceId) openHelpAlerts.add(payload.occurrenceId);
+      const refId = payload.occurrenceId ?? payload.childId;
+      if (alertStore.all().some(a => a.kind === "ajuda" && a.refId === refId && !a.readAt)) return;
       notifications.push({ type: "ajuda", payload });
+      await alertStore.save({ id: `alerta-${++counter}`, familyId: payload.familyId, childId: payload.childId, kind: "ajuda", refId, data: { ...payload }, createdAt: now });
     },
-    awaitingConfirmation: async (payload) => void notifications.push({ type: "fila", payload }),
+    awaitingConfirmation: async (payload) => {
+      notifications.push({ type: "fila", payload });
+      if (!alertStore.all().some(a => a.kind === "aguardando" && a.refId === payload.completionId && !a.readAt)) {
+        await alertStore.save({ id: `alerta-${++counter}`, familyId: payload.familyId, kind: "aguardando", refId: payload.completionId, data: {}, createdAt: now });
+      }
+    },
   };
   const clock: Clock = { now: () => now, today: (timezone) => toIsoDate(now, timezone) };
   const ids: IdGenerator = { next: () => `id-${++counter}` };
@@ -211,12 +251,19 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     rewards: rewardRepo,
     redemptions: redemptionRepo,
     schoolEvents: schoolEventRepo,
+    alerts: alertRepo,
     notifier,
     clock,
     ids,
     /** Inspeção nos testes */
     notifications,
-    markHelpAlertRead: (occurrenceId: string) => { openHelpAlerts.delete(occurrenceId); },
+    markHelpAlertRead: (occurrenceId: string) => {
+      for (const alert of alertStore.all()) {
+        if (alert.kind === "ajuda" && alert.refId === occurrenceId && !alert.readAt) {
+          alertStore.items.set(alert.id, { ...alert, readAt: now });
+        }
+      }
+    },
     setNow: (date: Date) => {
       now = date;
     },
