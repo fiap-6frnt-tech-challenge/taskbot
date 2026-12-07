@@ -20,7 +20,7 @@ export interface RotinaCombinadaProps {
   filtros: FiltrosDasTarefas;
   /** Série aberta no editor. */
   selecionada?: string;
-  aviso?: "salva" | "arquivada";
+  aviso?: "salva" | "hoje" | "arquivada";
   editor?: ReactNode;
 }
 
@@ -52,7 +52,13 @@ export function RotinaCombinada({ tarefas, total, criancas, filtros, selecionada
       </header>
       {aviso && (
         <p role="status" className={s.status}>
-          {aviso === "salva" ? "Tarefa salva." : "Tarefa arquivada. Ela não aparece mais na rotina."}
+          {
+            {
+              salva: "Tarefa salva.",
+              hoje: "Mudança salva só para hoje. Amanhã a tarefa segue como estava.",
+              arquivada: "Tarefa arquivada. Ela não aparece mais na rotina.",
+            }[aviso]
+          }
         </p>
       )}
 

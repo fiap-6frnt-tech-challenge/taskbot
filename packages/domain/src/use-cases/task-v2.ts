@@ -1,4 +1,4 @@
-import type { ChildId, DaySituation, GuardianId, OccurrenceException, TaskId, TaskOccurrence, Task } from "../entities";
+import type { ChildId, DaySituation, EditScope, GuardianId, OccurrenceException, Recurrence, TaskId, TaskOccurrence, Task } from "../entities";
 import { DomainError } from "../errors";
 import type { ChildRepository, Clock, FamilyRepository, GuardianRepository, IdGenerator, OccurrenceExceptionRepository, OccurrenceRepository, TaskRepository } from "../ports";
 import { addDays, occursOn } from "./dates";
@@ -117,13 +117,56 @@ export async function listTasks(deps: TaskV2Deps, input: TaskActor & { childId: 
   return [...latest.values()];
 }
 
-export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; version: number; applyTo: "daqui_para_frente"; task: TaskFields }): Promise<Task> {
+export type TodayChanges = NonNullable<OccurrenceException["changes"]>;
+
+/**
+ * O que um "Só hoje" grava (seção 10): título, ícone, período, horário, minutos, etapas e peças.
+ * `null` quando a mudança mexe em outro campo (criança, categoria, recorrência, confirmação, ordem, opções),
+ * que só muda "Daqui para frente".
+ */
+export function onlyTodayChanges(task: Task, next: TaskFields): TodayChanges | null {
+  const n = normalize(next);
+  const recurrence = (r: Recurrence) => (r.kind === "semanal" ? `semanal:${[...r.weekdays].sort().join()}` : r.kind === "uma_vez" ? `uma_vez:${r.date}` : r.kind);
+  const choices = (t: TaskFields) => JSON.stringify(t.choices?.map((c) => [c.title, c.icon, c.hint ?? ""]) ?? null);
+  const steps = (t: TaskFields) => JSON.stringify(t.steps.map((s) => [s.title, s.durationSeconds ?? null]));
+  if (n.familyId !== task.familyId || n.childId !== task.childId || n.skill !== task.skill || n.confirmation !== task.confirmation
+    || Boolean(n.freeOrder) !== Boolean(task.freeOrder) || recurrence(n.recurrence) !== recurrence(task.recurrence) || choices(n) !== choices(task)) return null;
+  const changes: TodayChanges = {};
+  for (const field of ["title", "icon", "period", "time", "durationMinutes", "pieces"] as const) {
+    // shortcut: tirar o horário ou os minutos "só hoje" grava `undefined`, que o jsonb descarta; o adaptador Supabase (S1-03) precisa gravar null
+    if (n[field] !== task[field]) Object.assign(changes, { [field]: n[field] });
+  }
+  if (steps(n) !== steps(task)) changes.steps = n.steps;
+  return changes;
+}
+
+/** "Só hoje" vale numa tarefa que se repete, com ocorrência hoje nesta versão, antes de a criança mexer nela. */
+async function onlyTodayOpen(deps: TaskV2Deps, task: Task, today: string): Promise<boolean> {
+  return task.recurrence.kind !== "uma_vez" && !task.endsOn && task.startsOn <= today && occursOn(task, today) && !(await keepsToday(deps, task, today));
+}
+
+export async function canEditOnlyToday(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId }): Promise<boolean> {
+  const task = await ownedTask(deps, input, input.taskId);
+  return onlyTodayOpen(deps, task, await familyToday(deps, task.familyId));
+}
+
+/** "Só hoje" grava uma exceção `alterada` na ocorrência de hoje e devolve a tarefa como estava: amanhã a ocorrência segue a tarefa. */
+export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; version: number; applyTo: EditScope; task: TaskFields }): Promise<Task> {
   const old = await ownedTask(deps, input, input.taskId);
   if (old.version !== input.version) throw new DomainError("conflito_de_versao", "Tarefa alterada");
-  if (old.archivedAt || old.endsOn || input.applyTo !== "daqui_para_frente") throw new DomainError("acao_nao_permitida", "Versão encerrada ou escopo inválido");
+  if (old.archivedAt || old.endsOn) throw new DomainError("acao_nao_permitida", "Versão encerrada");
   if (input.task.familyId !== old.familyId) throw new DomainError("fora_da_familia", "Família não pode mudar");
   const today = await familyToday(deps, old.familyId);
   validate(input.task, today);
+  if (input.applyTo === "so_hoje") {
+    const changes = onlyTodayChanges(old, input.task);
+    if (!changes || !await onlyTodayOpen(deps, old, today)) throw new DomainError("acao_nao_permitida", "Só hoje indisponível");
+    if (!Object.keys(changes).length) return old;
+    const exception: OccurrenceException = { familyId: old.familyId, childId: old.childId, createdBy: input.guardianId, taskId: old.id, date: today, kind: "alterada", changes };
+    if (!await deps.exceptions.saveIfAbsent(exception, [old.id])) throw new DomainError("acao_nao_permitida", "Só hoje indisponível");
+    return old;
+  }
+  if (input.applyTo !== "daqui_para_frente") throw new DomainError("acao_nao_permitida", "Escopo inválido");
   await validateChild(deps, input.task);
   const cut = await cutDate(deps, old, today);
   const split = old.startsOn < cut;

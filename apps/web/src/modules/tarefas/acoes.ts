@@ -6,14 +6,15 @@ import { exigirResponsavel, type Deps } from "@/infra/container";
 import { ERROS_DOS_CAMPOS, HORARIO_DO_PERIODO, horaCurta, lerTarefa, SEM_TAREFAS_V2, type EstadoDoEditor } from "./formulario";
 
 const INDISPONIVEL = "Não conseguimos salvar agora. Tente de novo daqui a pouco.";
+const SO_HOJE_FECHOU = "“Só hoje” não vale mais para esta tarefa: a de hoje já começou ou mudou. Recarregue a página e escolha de novo.";
 
 type DepsV2 = Extract<Deps, { tasksV2: unknown }>;
 
 /** Volta para a lista com os filtros que estavam abertos; só aceita /tarefas, para não virar redirecionamento aberto. */
-function destino(form: FormData, aviso: "salva" | "arquivada") {
+function destino(form: FormData, aviso: "salva=1" | "salva=hoje" | "arquivada=1") {
   const voltar = form.get("voltar");
   const base = typeof voltar === "string" && /^\/tarefas(\?|$)/.test(voltar) ? voltar : "/tarefas";
-  return `${base}${base.includes("?") ? "&" : "?"}${aviso}=1`;
+  return `${base}${base.includes("?") ? "&" : "?"}${aviso}`;
 }
 
 function lerVersao(form: FormData) {
@@ -64,18 +65,21 @@ export async function salvarTarefa(_: EstadoDoEditor, form: FormData): Promise<E
   if (!("tasksV2" in deps)) return { erro: SEM_TAREFAS_V2 };
   const guardianId = responsavel.id;
   const versao = lerVersao(form);
+  const soHoje = versao !== null && form.get("escopo") === "so_hoje";
   let rascunho: TaskFields | undefined;
   try {
     const anterior = versao ? await latestTaskVersion(deps, { guardianId, seriesId: versao.seriesId }) : undefined;
     rascunho = lerTarefa(form, responsavel.familyId, anterior);
-    if (versao) await updateTask(deps, { guardianId, taskId: versao.taskId, version: versao.version, applyTo: "daqui_para_frente", task: rascunho });
+    if (versao) await updateTask(deps, { guardianId, taskId: versao.taskId, version: versao.version, applyTo: soHoje ? "so_hoje" : "daqui_para_frente", task: rascunho });
     else await createTask(deps, { guardianId, task: rascunho });
   } catch (e) {
+    // A criança começou a de hoje enquanto o formulário estava aberto (o resto o formulário já impede)
+    if (soHoje && e instanceof DomainError && e.code === "acao_nao_permitida") return { erro: SO_HOJE_FECHOU };
     const estado = await falha(e, deps, guardianId, responsavel.familyId, versao?.seriesId);
     if (estado.erros?.horario && rascunho) estado.erros.horario = HORARIO_DO_PERIODO[rascunho.period] ?? estado.erros.horario;
     return estado;
   }
-  redirect(destino(form, "salva"));
+  redirect(destino(form, soHoje ? "salva=hoje" : "salva=1"));
 }
 
 export async function arquivarTarefa(_: EstadoDoEditor, form: FormData): Promise<EstadoDoEditor> {
@@ -88,5 +92,5 @@ export async function arquivarTarefa(_: EstadoDoEditor, form: FormData): Promise
   } catch (e) {
     return falha(e, deps, responsavel.id, responsavel.familyId, versao.seriesId);
   }
-  redirect(destino(form, "arquivada"));
+  redirect(destino(form, "arquivada=1"));
 }

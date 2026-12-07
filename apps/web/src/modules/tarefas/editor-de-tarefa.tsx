@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
-import type { Task, TaskFields } from "@taskbot/domain";
+import { onlyTodayChanges, type EditScope, type Task, type TaskFields } from "@taskbot/domain";
 import { AreaDeTexto, Botao, CaixaDeSelecao, CampoTexto, classesDoBotao, Dialogo, Opcao, Selecao } from "@taskbot/ui";
 import { arquivarTarefa, salvarTarefa } from "./acoes";
-import { DIAS, HABILIDADES, ICONES_DE_TAREFA, PERIODOS, type EstadoDoEditor } from "./formulario";
+import { DIAS, HABILIDADES, ICONES_DE_TAREFA, lerTarefa, PERIODOS, type EstadoDoEditor } from "./formulario";
 import s from "./tarefas.module.css";
 
 export interface EditorDeTarefaProps {
@@ -16,6 +16,8 @@ export interface EditorDeTarefaProps {
   criancaInicial?: string;
   /** A partir de quando a mudança vale (`taskEditCutoff`). */
   corte: "hoje" | "comecou" | "excecao";
+  /** A de hoje ainda pode mudar sozinha (`canEditOnlyToday`). */
+  soHoje: boolean;
   /** Para onde "Cancelar" volta, com os filtros. */
   voltar: string;
 }
@@ -31,13 +33,17 @@ function MensagemDoGrupo({ id, erro }: { id: string; erro?: string }) {
 }
 
 /** Painel "Editar tarefa" do Figma. Quem valida é o domínio; o erro volta para perto do campo. */
-export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, voltar }: EditorDeTarefaProps) {
+export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, soHoje, voltar }: EditorDeTarefaProps) {
   const [estado, acao, enviando] = useActionState<EstadoDoEditor, FormData>(salvarTarefa, {});
   const [estadoArquivo, acaoArquivar, arquivando] = useActionState<EstadoDoEditor, FormData>(arquivarTarefa, {});
   const v: Partial<TaskFields> = tarefa ?? {};
   const [repeticao, setRepeticao] = useState(v.recurrence?.kind === "uma_vez" ? "uma_vez" : "semanal");
   const [euEscolho, setEuEscolho] = useState(Boolean(v.choices));
   const [confirmarArquivo, setConfirmarArquivo] = useState(false);
+  const [escopo, setEscopo] = useState<EditScope>("daqui_para_frente");
+  // A mudança mexe em criança, categoria, recorrência, confirmação, ordem ou opções: o "Só hoje" não grava esses campos
+  const [mudaFixos, setMudaFixos] = useState(false);
+  const aplicaSoHoje = soHoje && !mudaFixos && escopo === "so_hoje";
   const titulo = useRef<HTMLHeadingElement>(null);
   const formulario = useRef<HTMLFormElement>(null);
   const id = useId();
@@ -83,6 +89,11 @@ export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, voltar
           const dados = new FormData(e.currentTarget);
           startTransition(() => acao(dados));
         }}
+        onChange={
+          tarefa && soHoje
+            ? (e) => setMudaFixos(onlyTodayChanges(tarefa, lerTarefa(new FormData(e.currentTarget), tarefa.familyId, tarefa)) === null)
+            : undefined
+        }
         className={s.formulario}
         aria-busy={enviando || undefined}
         noValidate
@@ -221,7 +232,28 @@ export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, voltar
         )}
         <CaixaDeSelecao name="ordemLivre" value="sim" rotulo="A criança escolhe a ordem" defaultChecked={v.freeOrder} />
 
-        {tarefa && tarefa.recurrence.kind !== "uma_vez" && (
+        {tarefa && tarefa.recurrence.kind !== "uma_vez" && soHoje && (
+          <div className={s.escopo}>
+            <fieldset className={s.grupo} aria-describedby={`${id}-escopo`}>
+              <legend className={s.legenda}>Essa tarefa se repete. Aplicar a mudança em:</legend>
+              <div className={s.opcoesEmLinha}>
+                <Opcao name="escopo" value="so_hoje" rotulo="Só hoje" checked={aplicaSoHoje} disabled={mudaFixos} onChange={() => setEscopo("so_hoje")} />
+                <Opcao
+                  name="escopo"
+                  value="daqui_para_frente"
+                  rotulo="Daqui para frente"
+                  checked={!aplicaSoHoje}
+                  onChange={() => setEscopo("daqui_para_frente")}
+                />
+              </div>
+            </fieldset>
+            <p id={`${id}-escopo`} className={s.escopoNota} aria-live="polite">
+              {mudaFixos && "Criança, categoria, recorrência, confirmação, ordem e opções só mudam daqui para frente. "}
+              Os dias anteriores ficam como estão.
+            </p>
+          </div>
+        )}
+        {tarefa && tarefa.recurrence.kind !== "uma_vez" && !soHoje && (
           <div className={s.escopo}>
             <p className={s.escopoTitulo}>Essa tarefa se repete. A mudança vale daqui para frente.</p>
             {corte === "comecou" && <p>{nomeDaCrianca} já começou a de hoje, então a mudança vale a partir de amanhã.</p>}

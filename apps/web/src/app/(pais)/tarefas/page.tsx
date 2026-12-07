@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DomainError, latestTaskVersion, listTasks, taskEditCutoff, type DayPeriod, type Task } from "@taskbot/domain";
+import { canEditOnlyToday, DomainError, latestTaskVersion, listTasks, taskEditCutoff, type DayPeriod, type Task } from "@taskbot/domain";
 import { EstadoDaTela } from "@taskbot/ui";
 import { exigirResponsavel } from "@/infra/container";
 import { EditorDeTarefa, enderecoDasTarefas, RotinaCombinada, SEM_TAREFAS_V2 } from "@/modules/tarefas";
@@ -48,6 +48,7 @@ export default async function TarefasPage({ searchParams }: PageProps<"/tarefas"
     emEdicao = versao && !versao.archivedAt ? versao : undefined;
   }
   const corte = emEdicao ? await taskEditCutoff(deps, { guardianId, taskId: emEdicao.id }) : "hoje";
+  const soHoje = emEdicao && corte === "hoje" ? await canEditOnlyToday(deps, { guardianId, taskId: emEdicao.id }) : false;
   const aberto = emEdicao || busca.nova === "1";
 
   return (
@@ -57,7 +58,7 @@ export default async function TarefasPage({ searchParams }: PageProps<"/tarefas"
       criancas={criancas}
       filtros={filtros}
       selecionada={emEdicao?.seriesId}
-      aviso={busca.salva === "1" ? "salva" : busca.arquivada === "1" ? "arquivada" : undefined}
+      aviso={busca.salva === "hoje" ? "hoje" : busca.salva === "1" ? "salva" : busca.arquivada === "1" ? "arquivada" : undefined}
       editor={
         aberto && (
           <EditorDeTarefa
@@ -66,6 +67,7 @@ export default async function TarefasPage({ searchParams }: PageProps<"/tarefas"
             criancas={criancas}
             criancaInicial={filtros.crianca}
             corte={corte}
+            soHoje={soHoje}
             voltar={enderecoDasTarefas(filtros)}
           />
         )
