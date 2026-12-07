@@ -33,7 +33,7 @@ export function enderecoDasTarefas(params: Record<string, string | undefined>) {
 
 /** Ícone gravado que ainda não tem desenho no Design System: o espaço fica, sem trocar por outro desenho. */
 function DesenhoDaTarefa({ nome }: { nome: string }) {
-  return nome in ICONES ? <Icone nome={nome as NomeIcone} tamanho={40} /> : <span aria-hidden="true" className={s.semDesenho} />;
+  return nome in ICONES ? <Icone nome={nome as NomeIcone} tamanho={36} /> : <span aria-hidden="true" className={s.semDesenho} />;
 }
 
 /** Tela "Pais · Tarefas" do Figma: a lista "Rotina combinada" e, ao lado, o painel "Editar tarefa". */
@@ -134,7 +134,7 @@ export function RotinaCombinada({ tarefas, total, criancas, filtros, selecionada
                     <td className={s.acaoDaLinha}>
                       <Link
                         href={enderecoDasTarefas({ ...filtros, editar: t.seriesId })}
-                        className={classesDoBotao("neutro", "mini")}
+                        className={classesDoBotao("fantasma", "mini")}
                         aria-label={`Editar ${t.title}`}
                       >
                         Editar

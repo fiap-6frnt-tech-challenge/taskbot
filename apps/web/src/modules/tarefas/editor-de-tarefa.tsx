@@ -236,7 +236,7 @@ export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, soHoje
           <div className={s.escopo}>
             <fieldset className={s.grupo} aria-describedby={`${id}-escopo`}>
               <legend className={s.legenda}>Essa tarefa se repete. Aplicar a mudança em:</legend>
-              <div className={s.opcoesEmLinha}>
+              <div className={s.opcoesEmColuna}>
                 <Opcao name="escopo" value="so_hoje" rotulo="Só hoje" checked={aplicaSoHoje} disabled={mudaFixos} onChange={() => setEscopo("so_hoje")} />
                 <Opcao
                   name="escopo"
@@ -276,7 +276,7 @@ export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, soHoje
           <Botao type="submit" carregando={enviando}>
             {enviando ? "Salvando…" : "Salvar"}
           </Botao>
-          <Link href={voltar} className={classesDoBotao("neutro")}>
+          <Link href={voltar} className={classesDoBotao("fantasma")}>
             Cancelar
           </Link>
           {tarefa && (
