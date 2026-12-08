@@ -15,3 +15,5 @@ export * from "./dialogo";
 export * from "./aviso";
 export * from "./estado-da-tela";
 export { Esqueleto, Indicador, Giro, type VarianteEsqueleto } from "./carregando";
+export * from "./campo-texto";
+export { sombra, fundoPressionado, useAnelDeFoco } from "./estilos";

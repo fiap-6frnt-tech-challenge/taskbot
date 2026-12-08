@@ -4,20 +4,20 @@ import { pillRadius, radius, spacing } from '@taskbot/design-tokens';
 import { Pressable, View, StyleSheet, type PressableProps } from 'react-native';
 
 import { LARGURA_MAXIMA } from '@/shared/layout';
+import type { Aba as DadosDaAba } from './app-tabs';
 
 /** Na web (Expo), abas JS do Expo Router no topo, com os componentes do Design System. */
-export default function AppTabs() {
+export default function AppTabs({ abas }: { abas: DadosDaAba[] }) {
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <ListaDeAbas>
-          <TabTrigger name="home" href="/" asChild>
-            <Aba>Meu dia</Aba>
-          </TabTrigger>
-          <TabTrigger name="painel" href="/painel" asChild>
-            <Aba>Painel</Aba>
-          </TabTrigger>
+          {abas.map((aba) => (
+            <TabTrigger key={aba.name} name={aba.name} href={aba.href} asChild>
+              <Aba>{aba.rotulo}</Aba>
+            </TabTrigger>
+          ))}
         </ListaDeAbas>
       </TabList>
     </Tabs>
