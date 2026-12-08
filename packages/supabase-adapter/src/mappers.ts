@@ -11,8 +11,6 @@ export const childFromRow = (r: Row): Child => ({
   birthDate: fromIsoDate(r.birth_date),
   ...(r.interface_override ? { interfaceOverride: r.interface_override } : {}),
   preferences: { ...DEFAULT_PREFERENCES, ...r.preferences },
-  pieces: r.pieces,
-  skillXp: r.skill_xp,
 });
 
 export const childToRow = (c: Child): Row => ({
@@ -22,8 +20,6 @@ export const childToRow = (c: Child): Row => ({
   birth_date: toIsoDate(c.birthDate),
   interface_override: c.interfaceOverride ?? null,
   preferences: c.preferences,
-  pieces: c.pieces,
-  skill_xp: c.skillXp,
 });
 
 export const taskFromRow = (r: Row): LegacyTask => ({
@@ -91,7 +87,9 @@ export const rewardFromRow = (r: Row): Reward => ({
   title: r.title,
   icon: r.icon,
   cost: r.cost,
-  active: r.active,
+  // shortcut: o banco v1 só tem `active`; `family_seal` e `archived_at` chegam com a migração v2 (S1-01) e o adaptador v2 (S1-03)
+  familySeal: r.family_seal ?? false,
+  ...(r.archived_at ? { archivedAt: new Date(r.archived_at) } : r.active === false ? { archivedAt: new Date(0) } : {}),
 });
 
 export const redemptionFromRow = (r: Row): Redemption => ({
@@ -103,6 +101,10 @@ export const redemptionFromRow = (r: Row): Redemption => ({
   requestedAt: new Date(r.requested_at),
   ...(r.decided_by ? { decidedBy: r.decided_by } : {}),
   ...(r.decided_at ? { decidedAt: new Date(r.decided_at) } : {}),
+  ...(r.scheduled_for ? { scheduledFor: r.scheduled_for } : {}),
+  ...(r.completed_by ? { completedBy: r.completed_by } : {}),
+  ...(r.completed_at ? { completedAt: new Date(r.completed_at) } : {}),
+  ...(r.cancelled_at ? { cancelledAt: new Date(r.cancelled_at) } : {}),
 });
 
 export const schoolEventFromRow = (r: Row): SchoolEvent => ({

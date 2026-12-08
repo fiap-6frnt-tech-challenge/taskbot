@@ -1,7 +1,6 @@
 import type { ChildId, FamilyId, GuardianId } from "./ids";
 import type { InterfaceMode } from "./interface-mode";
 import type { AccessibilityPreferences } from "./preferences";
-import type { Skill } from "./skill";
 
 export interface Family {
   id: FamilyId;
@@ -26,8 +25,5 @@ export interface Child {
   /** Quando definido, o responsável fixou a interface e ela não segue a idade. */
   interfaceOverride?: InterfaceMode;
   preferences: AccessibilityPreferences;
-  /** Saldo de peças para a loja de trocas. */
-  pieces: number;
-  /** Evolução por habilidade. Só cresce, nunca regride. */
-  skillXp: Record<Skill, number>;
+  // O saldo vem do extrato (getBalance) e os pontos, das ocorrências (getSkillXp)
 }

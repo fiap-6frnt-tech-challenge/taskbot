@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { exigirResponsavel } from "@/infra/container";
 import { FilaDeConfirmacao } from "@/modules/fila";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Fila de confirmação · TaskBot" };
 
 export default async function FilaPage() {
   const { deps, responsavel } = await exigirResponsavel("/fila");

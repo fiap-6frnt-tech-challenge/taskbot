@@ -1,7 +1,20 @@
+import { ledgerKey } from "../entities";
+import { DomainError } from "../errors";
+import {
+  planApproval,
+  planAutomatic,
+  planCorrection,
+  planUndo,
+  occurrenceConflict,
+  type ApprovalEffects,
+  type ChildRecords,
+} from "../use-cases/approve-completion";
 import type {
+  Achievement,
   Child,
   Family,
   Guardian,
+  LedgerEntry,
   Redemption,
   Reward,
   SchoolEvent,
@@ -14,6 +27,9 @@ import type {
   AlertSettings,
 } from "../entities";
 import type {
+  AchievementRepository,
+  ApprovalCommands,
+  BatchApproval,
   ChildRepository,
   FamilyRepository,
   Clock,
@@ -21,6 +37,7 @@ import type {
   GuardianNotifier,
   GuardianRepository,
   IdGenerator,
+  LedgerRepository,
   RedemptionRepository,
   RewardRepository,
   SchoolEventRepository,
@@ -64,6 +81,8 @@ export interface InMemorySeed {
   exceptions?: OccurrenceException[];
   rewards?: Reward[];
   redemptions?: Redemption[];
+  ledger?: LedgerEntry[];
+  achievements?: Achievement[];
   schoolEvents?: SchoolEvent[];
   alerts?: Alert[];
   alertSettings?: Record<string, AlertSettings>;
@@ -83,6 +102,9 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   const alertStore = new MemoryStore(seed.alerts);
   const settingsStore = new Map(Object.entries(seed.alertSettings ?? {}));
   const dayOrderStore = new Map<string, string[]>();
+  // Chave única do efeito, como no banco: repetir não repete o lançamento nem a conquista
+  const ledger = new Map((seed.ledger ?? []).map((e) => [ledgerKey(e), e]));
+  const achievements = new Map((seed.achievements ?? []).map((a) => [`${a.childId}:${a.key}`, a]));
   const notifications: Array<{ type: string; payload: unknown }> = [];
   let counter = 0;
   let now = seed.now ?? new Date();
@@ -186,7 +208,97 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   };
   const redemptionRepo: RedemptionRepository = {
     findById: (id) => redemptions.findById(id),
+    listByChild: async (childId) => redemptions.all().filter((r) => r.childId === childId),
+    findAwaiting: async (childId, rewardId) =>
+      redemptions.all().find((r) => r.childId === childId && r.rewardId === rewardId && r.status === "aguardando") ?? null,
     save: (r) => redemptions.save(r),
+  };
+  const ledgerRepo: LedgerRepository = {
+    listByChild: async (childId) => [...ledger.values()].filter((e) => e.childId === childId),
+    append: async (entry) => {
+      if (ledger.has(ledgerKey(entry))) return false;
+      ledger.set(ledgerKey(entry), entry);
+      return true;
+    },
+  };
+  const achievementRepo: AchievementRepository = {
+    listByChild: async (childId) => [...achievements.values()].filter((a) => a.childId === childId),
+    addMany: async (items) => {
+      const added = items.filter((a) => !achievements.has(`${a.childId}:${a.key}`));
+      for (const a of added) achievements.set(`${a.childId}:${a.key}`, a);
+      return added;
+    },
+    markSeen: async (childId, keys, at) => {
+      for (const key of keys) {
+        const a = achievements.get(`${childId}:${key}`);
+        if (a && !a.seenAt) achievements.set(`${childId}:${key}`, { ...a, seenAt: at });
+      }
+    },
+  };
+  // Aprovação atômica: cada comando lê e grava sem await no meio, como uma transação (ADR-004, regra 12)
+  const records = (childId: string): ChildRecords => ({
+    occurrences: occurrences.all().filter((o) => o.childId === childId),
+    exceptions: [...exceptions.values()],
+    ledger: [...ledger.values()].filter((e) => e.childId === childId),
+    achievements: [...achievements.values()].filter((a) => a.childId === childId).map((a) => a.key),
+    reserved: redemptions.all().filter((r) => r.childId === childId && r.status === "aguardando").reduce((sum, r) => sum + r.cost, 0),
+  });
+  const commit = ({ occurrence, ledger: entries, achievements: keys }: ApprovalEffects) => {
+    occurrences.items.set(occurrence.id, occurrence);
+    for (const entry of entries) if (!ledger.has(ledgerKey(entry))) ledger.set(ledgerKey(entry), { ...entry, id: ids.next() });
+    for (const key of keys) {
+      const id = `${occurrence.childId}:${key}`;
+      if (!achievements.has(id)) achievements.set(id, { childId: occurrence.childId, key, earnedAt: now });
+    }
+    return occurrence;
+  };
+  const guardianOccurrence = (guardianId: string, occurrenceId: string) => {
+    const occurrence = occurrences.items.get(occurrenceId);
+    const child = occurrence && children.items.get(occurrence.childId);
+    const guardian = guardians.items.get(guardianId);
+    if (!occurrence || !child || !guardian) throw new DomainError("nao_encontrado", "Ocorrência não encontrada");
+    if (guardian.familyId !== child.familyId) throw new DomainError("fora_da_familia", "Responsável de outra família");
+    return occurrence;
+  };
+  const approvals: ApprovalCommands = {
+    approve: async ({ guardianId, occurrenceId, autonomy }) => {
+      const occurrence = guardianOccurrence(guardianId, occurrenceId);
+      const effects = planApproval(records(occurrence.childId), occurrence, guardianId, autonomy, now);
+      return effects ? commit(effects) : occurrence;
+    },
+    approveInBatch: async ({ guardianId, occurrenceIds, autonomy }) => {
+      // Confere todos antes: um item de outra família desfaz o lote inteiro
+      const unique = [...new Set(occurrenceIds)];
+      unique.forEach((id) => guardianOccurrence(guardianId, id));
+      const result: BatchApproval = { approved: [], alreadyDecided: [] };
+      for (const id of unique) {
+        const occurrence = occurrences.items.get(id)!;
+        try {
+          const effects = planApproval(records(occurrence.childId), occurrence, guardianId, occurrence.helpRequested ? "com_ajuda" : autonomy, now);
+          result.approved.push(effects ? commit(effects) : occurrence);
+        } catch (error) {
+          if (!(error instanceof DomainError) || error.code !== "status_invalido") throw error;
+          result.alreadyDecided.push({ occurrenceId: id, details: error.details ?? {} });
+        }
+      }
+      return result;
+    },
+    undo: async ({ guardianId, occurrenceId }) => {
+      const occurrence = guardianOccurrence(guardianId, occurrenceId);
+      const effects = planUndo(records(occurrence.childId), occurrence, guardianId, now);
+      return effects ? commit(effects) : occurrence;
+    },
+    correctAutonomy: async ({ guardianId, occurrenceId, autonomy }) => {
+      const occurrence = guardianOccurrence(guardianId, occurrenceId);
+      const effects = planCorrection(records(occurrence.childId), occurrence, autonomy);
+      return effects ? commit(effects) : occurrence;
+    },
+    completeAutomatic: async ({ occurrence }) => {
+      const stored = occurrences.items.get(occurrence.id);
+      if (stored?.status === "feita") return stored;
+      if (stored && stored.status !== "a_fazer" && stored.status !== "em_andamento") throw occurrenceConflict(stored);
+      return commit(planAutomatic(records(occurrence.childId), occurrence, now));
+    },
   };
   const schoolEventRepo: SchoolEventRepository = {
     listByChildBetween: async (childId, from, to) =>
@@ -216,7 +328,7 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
         completed: day.filter(o => o.status === "feita" && o.approvedAt && toIsoDate(o.approvedAt, timezone) === date).length,
         awaiting: day.filter(o => o.status === "aguardando").length,
         help: alertStore.all().filter(a => a.familyId === familyId && a.kind === "ajuda" && toIsoDate(a.createdAt, timezone) === date).length,
-        redemptions: redemptions.all().filter(r => ids.has(r.childId) && r.status === "pendente").length,
+        redemptions: redemptions.all().filter(r => ids.has(r.childId) && r.status === "aguardando").length,
         tomorrowEvents: schoolEvents.all().filter(e => e.familyId === familyId && e.date === tomorrow.toISOString().slice(0, 10)),
       };
     },
@@ -234,6 +346,10 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
         await alertStore.save({ id: `alerta-${++counter}`, familyId: payload.familyId, kind: "aguardando", refId: payload.completionId, data: {}, createdAt: now });
       }
     },
+    redemptionRequested: async (payload) => {
+      notifications.push({ type: "troca", payload });
+      await alertStore.save({ id: `alerta-${++counter}`, familyId: payload.familyId, childId: payload.childId, kind: "troca", refId: payload.redemptionId, data: {}, createdAt: now });
+    },
   };
   const clock: Clock = { now: () => now, today: (timezone) => toIsoDate(now, timezone) };
   const ids: IdGenerator = { next: () => `id-${++counter}` };
@@ -250,9 +366,12 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     exceptions: exceptionRepo,
     rewards: rewardRepo,
     redemptions: redemptionRepo,
+    ledger: ledgerRepo,
+    achievements: achievementRepo,
     schoolEvents: schoolEventRepo,
     alerts: alertRepo,
     notifier,
+    approvals,
     clock,
     ids,
     /** Inspeção nos testes */

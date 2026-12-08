@@ -1,0 +1,92 @@
+/* Pontos de quebra do Mapa de navegação: < 768 px cabeçalho e abas, 768–1199 px barra compacta, ≥ 1200 px barra lateral */
+.area {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  /* Protoboard: ponto de 2,6 px na cor da marca a 16 %, a cada 18 px */
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--cor-marca) 16%, transparent) 1.3px, transparent 1.8px) 0 0 / 18px 18px,
+    var(--cor-fundo);
+}
+
+:global([data-contraste="alto"]) .area,
+:global([data-baixo-estimulo="true"]) .area {
+  background: var(--cor-fundo);
+}
+
+.pular {
+  position: absolute;
+  z-index: 10;
+  top: var(--espaco-2);
+  left: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: 8px;
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.pular:focus {
+  transform: none;
+}
+
+.conteudo {
+  min-width: 0;
+}
+
+.conteudo:focus {
+  outline: none;
+}
+
+.lateral,
+.compacta {
+  display: none;
+}
+
+.cabecalho,
+.abas {
+  position: sticky;
+  z-index: 2;
+}
+
+.cabecalho {
+  top: 0;
+}
+
+.abas {
+  bottom: 0;
+}
+
+@media (min-width: 768px) {
+  .area {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: none;
+  }
+
+  .cabecalho,
+  .abas {
+    display: none;
+  }
+
+  .compacta,
+  .lateral {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+
+  .compacta {
+    display: block;
+  }
+}
+
+@media (min-width: 1200px) {
+  .compacta {
+    display: none;
+  }
+
+  .lateral {
+    display: block;
+  }
+}
