@@ -30,7 +30,7 @@ export const Padrao: Story = { globals: { modo: "atelie" } };
 export const LinhaDoTempo: Story = {
   globals: { modo: "atelie" },
   render: (args) => (
-    <div className="historia-coluna historia-media">
+    <div className="historia-coluna historia-media historia-painel">
       <ItemDaLinhaDoTempo {...args} status="a_fazer" />
       <ItemDaLinhaDoTempo {...args} status="feita" />
       <ItemDaLinhaDoTempo {...args} status="aguardando" />
@@ -79,7 +79,7 @@ export const Missoes: Story = {
 export const LinhasDosPais: Story = {
   globals: { modo: "pais" },
   render: () => (
-    <div className="historia-media">
+    <div className="historia-media historia-painel">
       <LinhaDeTarefa
         titulo="Arrumar a mochila"
         icone="calendario"
