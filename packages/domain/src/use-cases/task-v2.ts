@@ -93,7 +93,7 @@ export async function createTask(deps: TaskV2Deps, input: TaskActor & { task: Ta
   validate(input.task, today);
   const id = deps.ids.next();
   const task: Task = { ...normalize(input.task), id, seriesId: id, startsOn: today, version: 1 };
-  await deps.tasksV2.insert(task);
+  await deps.tasksV2.insert(task, input.guardianId);
   return task;
 }
 
@@ -123,8 +123,9 @@ export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: 
   const split = old.startsOn < cut;
   const result: Task = { ...normalize(input.task), id: split ? deps.ids.next() : old.id, seriesId: old.seriesId, startsOn: split ? cut : old.startsOn, version: split ? 1 : old.version + 1 };
   const previous = split ? { ...old, endsOn: addDays(cut, -1), version: old.version + 1 } : result;
-  if (!await deps.tasksV2.replaceVersion(input.version, previous, split ? result : undefined)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
-  return result;
+  const saved = await deps.tasksV2.replaceVersion(input.version, previous, split ? result : undefined, input.guardianId);
+  if (!saved) throw new DomainError("conflito_de_versao", "Tarefa alterada");
+  return saved;
 }
 
 export async function archiveTask(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; version: number }): Promise<void> {
@@ -133,7 +134,7 @@ export async function archiveTask(deps: TaskV2Deps, input: TaskActor & { taskId:
   if (old.archivedAt || old.endsOn) throw new DomainError("acao_nao_permitida", "Versão encerrada");
   const cut = await cutDate(deps, old, await familyToday(deps, old.familyId));
   const archived = { ...old, endsOn: addDays(cut, -1), archivedAt: deps.clock.now(), version: old.version + 1 };
-  if (!await deps.tasksV2.replaceVersion(input.version, archived)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
+  if (!await deps.tasksV2.replaceVersion(input.version, archived, undefined, input.guardianId)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
 }
 
 export interface DayOccurrence { task: Task; date: string; effectiveDate: string; situation: DaySituation; occurrence?: TaskOccurrence }
@@ -199,5 +200,5 @@ export async function restoreOccurrence(deps: TaskV2Deps, input: TaskActor & { t
   const [exception, occurrence] = await Promise.all([deps.exceptions.findByTaskAndDate(task.id, input.date), deps.occurrences.findByTaskAndDate(task.id, input.date)]);
   if (!exception) return;
   if (exception.kind === "alterada" || occurrence?.status === "aguardando" || occurrence?.status === "feita") throw new DomainError("status_invalido", "Não é possível desfazer");
-  await deps.exceptions.remove(task.id, input.date);
+  await deps.exceptions.remove(task.id, input.date, input.guardianId);
 }

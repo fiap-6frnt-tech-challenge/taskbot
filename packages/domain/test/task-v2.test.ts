@@ -125,17 +125,24 @@ describe("S1-04: tarefas e ocorrências", () => {
   it("corta amanhã quando hoje recebeu uma ocorrência adiada", async () => {
     const mondayTask: Task = { ...version, recurrence: { kind: "semanal", weekdays: [1] } };
     const deps = setup({ tasksV2: [mondayTask], exceptions: [{ familyId: lia.familyId, childId: lia.id, createdBy: actor.guardianId, taskId: "t1", date: "2026-11-30", kind: "adiada", postponedTo: "2026-12-03" }] });
-    const changed = await updateTask(deps, { ...actor, taskId: "t1", version: 1, applyTo: "daqui_para_frente", task: { ...base, recurrence: mondayTask.recurrence } });
+    const changed = await updateTask(deps, { ...actor, taskId: "t1", version: 1, applyTo: "daqui_para_frente", task: { ...base, recurrence: mondayTask.recurrence, title: "Mochila nova" } });
     expect(changed.startsOn).toBe("2026-12-04");
     expect((await listTasks(deps, { ...actor, childId: lia.id })).map((t) => t.id)).toEqual([changed.id]);
   });
 
   it("rejeita a segunda edição simultânea", async () => {
     const deps = setup();
-    const call = () => updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: base });
+    const call = () => updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: { ...base, title: "Mochila nova" } });
     const results = await Promise.allSettled([call(), call()]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "conflito_de_versao" } });
+  });
+
+  it("edição sem alterações preserva a versão existente", async () => {
+    const deps = setup();
+    const unchanged = await updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: base });
+    expect(unchanged).toEqual(version);
+    expect(await deps.tasksV2.listBySeries(version.seriesId)).toEqual([version]);
   });
 
   it("adiar leva a ocorrência para a nova data com o progresso", async () => {

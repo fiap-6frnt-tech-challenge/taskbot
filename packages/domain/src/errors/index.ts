@@ -5,7 +5,10 @@ export type DomainErrorCode =
   | "fora_da_familia"
   | "conflito_de_versao"
   | "acao_nao_permitida"
-  | "dados_invalidos";
+  | "dados_invalidos"
+  | "sem_permissao"
+  | "convite_invalido"
+  | "pin_bloqueado";
 
 export class DomainError extends Error {
   constructor(

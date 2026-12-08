@@ -1,6 +1,6 @@
 # RPCs do Supabase
 
-Referência das funções que o adaptador v2 (S1-03) chama com `supabase.rpc(nome, argumentos)`. As regras estão no [ADR-003](./adr/0003-acesso-da-crianca.md) (papéis e PIN) e no [ADR-004](./adr/0004-consistencia.md) (guardas, travas e chaves únicas). O código fica em `supabase/migrations/20261206000000_rls_e_rpcs.sql`, e os testes em `supabase/tests/rls-e-rpcs.test.sql`.
+Referência das funções que o adaptador v2 (S1-03) chama com `supabase.rpc(nome, argumentos)`. As regras estão no [ADR-003](./adr/0003-acesso-da-crianca.md) (papéis e PIN) e no [ADR-004](./adr/0004-consistencia.md) (guardas, travas e chaves únicas). As RPCs estão nas migrações `20261206000000_rls_e_rpcs.sql` e `20261207000001_adapter_v2.sql`, e os testes em `supabase/tests/rls-e-rpcs.test.sql`.
 
 ## Como responder a uma RPC
 
@@ -55,6 +55,7 @@ A sessão é anônima e vinculada ao perfil por `sign_in_child`. A ocorrência �
 | `pause_task(occurrence, elapsed)` | `task_completions` | `elapsed` em segundos |
 | `resume_task(occurrence)` | `task_completions` | Pausada ou Em revisão → Em andamento |
 | `request_help(task?, day?, step?)` | `task_completions`, ou `null` no pedido geral | Sem `task`, o pedido é geral. Um alerta aberto por ocorrência |
+| `request_help_with_elapsed(task?, day?, step?, elapsed?)` | `task_completions`, ou `null` no pedido geral | Pedido de ajuda e tempo decorrido são gravados juntos. O adaptador usa esta função. |
 | `submit_task(task, day)` | `task_completions` | "Responsável confirma": Aguardando. "Automática": Feito, com o crédito |
 | `reorder_day(day, day_part, task_order)` | `day_orders` | Só hoje e só tarefas com ordem livre do período |
 | `request_redemption(reward)` | `redemptions` | Reserva o custo. Pedir de novo devolve o mesmo pedido |
@@ -74,6 +75,8 @@ A etapa começa em 0, e a última é `etapas − 1`. Terminei vale em Em andamen
 | `correct_autonomy(occurrence, level)` | `task_completions` | Os pontos ficam no maior valor já creditado |
 | `postpone_occurrence(task, day, new_day)` | `occurrence_exceptions` | Adiar de novo vale a última data |
 | `cancel_occurrence(task, day)` | `occurrence_exceptions` | "Hoje não" |
+| `save_exception_if_absent(task, day, new_day?)` | boolean | Insere o cancelamento ou adiamento somente se não houver exceção para a data. |
+| `restore_occurrence(task, day)` | — | Restaura uma ocorrência cancelada ou adiada, com validação e histórico. |
 | `update_task(task, expected_version, changes, apply_to)` | `tasks` (a versão vigente) | `changes` leva as colunas que mudam, com os nomes do banco: `title`, `icon`, `skill`, `steps`, `recurrence`, `period`, `time`, `duration_minutes`, `confirmation`, `pieces`, `free_order`, `child_id` e `choices`. `apply_to`: `daqui_para_frente` (padrão) ou `so_hoje`, que aceita só `title`, `icon`, `period`, `time`, `duration_minutes`, `steps` e `pieces` |
 | `archive_task(task, expected_version)` | `tasks` | O mesmo corte da edição |
 | `decide_redemption(redemption, approve, scheduled?)` | `redemptions` | Aprovar debita o custo. `scheduled` é o dia combinado (opcional) |

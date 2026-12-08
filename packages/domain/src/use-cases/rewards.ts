@@ -40,7 +40,7 @@ export async function createReward(deps: RewardDeps, input: { guardianId: Guardi
   const guardian = await guardianOf(deps, input.guardianId);
   const fields = validate(input);
   const reward: Reward = { id: deps.ids.next(), familyId: guardian.familyId, ...fields };
-  await deps.rewards.save(reward);
+  await deps.rewards.save(reward, input.guardianId);
   return reward;
 }
 
@@ -57,7 +57,7 @@ export async function updateReward(
     familySeal: input.familySeal ?? reward.familySeal,
   });
   const updated: Reward = { ...reward, ...fields };
-  await deps.rewards.save(updated);
+  await deps.rewards.save(updated, input.guardianId);
   return updated;
 }
 
@@ -66,6 +66,6 @@ export async function archiveReward(deps: RewardDeps, input: { guardianId: Guard
   const reward = await rewardOfFamily(deps, input.guardianId, input.rewardId);
   if (reward.archivedAt) return reward;
   const archived: Reward = { ...reward, archivedAt: deps.clock.now() };
-  await deps.rewards.save(archived);
+  await deps.rewards.save(archived, input.guardianId);
   return archived;
 }

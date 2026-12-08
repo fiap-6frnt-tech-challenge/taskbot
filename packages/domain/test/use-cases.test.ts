@@ -40,7 +40,7 @@ function setup() {
 async function completeTask(deps: ReturnType<typeof setup>, input: { childId: string; taskId: string }) {
   const task = await deps.tasksV2.findById(input.taskId);
   await startTask(deps, input);
-  for (let expectedStep = 0; expectedStep < (task?.steps.length ?? 0); expectedStep++) await advanceStep(deps, { ...input, expectedStep });
+  for (let expectedStep = 0; expectedStep < (task?.steps.length ?? 0) - 1; expectedStep++) await advanceStep(deps, { ...input, expectedStep });
   return submitTask(deps, input);
 }
 

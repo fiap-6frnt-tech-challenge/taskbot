@@ -1,4 +1,4 @@
-import { DEFAULT_ALERT_SETTINGS, type AlertMode, type AlertPreferenceKind, type AlertSettings, type FamilyId } from "../entities";
+import { DEFAULT_ALERT_SETTINGS, type AlertMode, type AlertPreferenceKind, type AlertSettings, type FamilyId, type GuardianId } from "../entities";
 import { DomainError } from "../errors";
 import type { AlertRepository, Clock, FamilyRepository } from "../ports";
 
@@ -25,11 +25,11 @@ export async function getAlertSettings(deps: AlertDeps, familyId: FamilyId): Pro
   return normalizeAlertSettings(settings);
 }
 
-export async function saveAlertSettings(deps: AlertDeps, familyId: FamilyId, settings: AlertSettings): Promise<void> {
+export async function saveAlertSettings(deps: AlertDeps, familyId: FamilyId, settings: AlertSettings, guardianId?: GuardianId): Promise<void> {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.summaryTime) || kinds.some(kind => !modes.includes(settings.modes[kind])) || settings.modes.ajuda === "so_resumo") {
     throw new DomainError("dados_invalidos", "Preferências de alerta inválidas");
   }
-  await deps.alerts.saveSettings(familyId, settings);
+  await deps.alerts.saveSettings(familyId, settings, guardianId);
 }
 
 export async function listAlerts(deps: AlertDeps, familyId: FamilyId) {

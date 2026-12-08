@@ -10,10 +10,12 @@ import type {
   LedgerRepository,
   RedemptionRepository,
   RewardRepository,
+  RedemptionCommands,
 } from "../ports";
 import { getBalance } from "./balance";
 
 export interface RedemptionDeps {
+  redemptionCommands?: RedemptionCommands;
   rewards: RewardRepository;
   redemptions: RedemptionRepository;
   children: ChildRepository;
@@ -46,6 +48,7 @@ async function loadForGuardian(deps: RedemptionDeps, redemptionId: RedemptionId,
  * Pedir de novo, com o pedido aguardando, devolve o mesmo pedido.
  */
 export async function requestRedemption(deps: RedemptionDeps, input: { childId: ChildId; rewardId: RewardId }): Promise<Redemption> {
+  if (deps.redemptionCommands) return deps.redemptionCommands.request(input);
   const [reward, child] = await Promise.all([deps.rewards.findById(input.rewardId), deps.children.findById(input.childId)]);
   if (!reward || reward.archivedAt || !child || reward.familyId !== child.familyId) {
     throw new DomainError("nao_encontrado", "Experiência não encontrada");
@@ -74,6 +77,7 @@ export async function requestRedemption(deps: RedemptionDeps, input: { childId: 
 
 /** R04 · A criança cancela enquanto o pedido está aguardando, e a reserva sai. */
 export async function cancelRedemption(deps: RedemptionDeps, input: { childId: ChildId; redemptionId: RedemptionId }): Promise<Redemption> {
+  if (deps.redemptionCommands) return deps.redemptionCommands.cancel(input);
   const redemption = await deps.redemptions.findById(input.redemptionId);
   if (!redemption || redemption.childId !== input.childId) throw new DomainError("nao_encontrado", "Pedido não encontrado");
   if (redemption.status === "cancelada") return redemption;
@@ -93,6 +97,7 @@ export async function decideRedemption(
   deps: RedemptionDeps,
   input: { guardianId: GuardianId; redemptionId: RedemptionId; approve: boolean; scheduledFor?: string },
 ): Promise<Redemption> {
+  if (deps.redemptionCommands) return deps.redemptionCommands.decide(input);
   const { redemption, guardian } = await loadForGuardian(deps, input.redemptionId, input.guardianId);
   const target = input.approve ? "combinada" : "recusada";
   if (redemption.status !== "aguardando") {
@@ -129,6 +134,7 @@ export async function completeRedemption(
   deps: RedemptionDeps,
   input: { guardianId: GuardianId; redemptionId: RedemptionId },
 ): Promise<Redemption> {
+  if (deps.redemptionCommands) return deps.redemptionCommands.complete(input);
   const { redemption, child, guardian } = await loadForGuardian(deps, input.redemptionId, input.guardianId);
   if (redemption.status === "realizada") return redemption;
   if (redemption.status !== "combinada") throw invalidStatus(redemption);
