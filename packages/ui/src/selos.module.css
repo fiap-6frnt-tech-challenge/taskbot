@@ -163,12 +163,13 @@
   height: var(--espaco-4);
 }
 
+/* --habilidade vem do componente (cor forte da habilidade da tarefa) */
 .feita {
-  background: var(--habilidade-estudos-forte);
+  background: var(--habilidade);
 }
 
 /* A atual é um pouco mais larga e tem contorno */
 .atual {
   flex-grow: 1.075;
-  box-shadow: inset 0 0 0 2.5px var(--habilidade-estudos-forte);
+  box-shadow: inset 0 0 0 2.5px var(--habilidade);
 }

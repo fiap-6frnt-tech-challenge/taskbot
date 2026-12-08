@@ -6,6 +6,7 @@ import { estiloDaFonte, familiaDoPapel, nomeDoPeso, PESOS_DAS_FONTES } from "../
 import { estiloDaFonte as estiloDaFonteNaWeb } from "../src/fontes.web";
 import { descricaoDoPin, mensagemDoPin } from "../src/pin-mensagem";
 import { svgComCores } from "../src/svg";
+import { CARTAO_DE_TAREFA, textoDePecas, tituloDoPasso } from "@taskbot/ui/rotina";
 
 const modos: UiMode[] = ["atelie", "laboratorio", "pais"];
 const fontesDeLeitura: ("padrao" | ReadingFont)[] = ["padrao", "leitura_facilitada", "dislexia"];
@@ -105,5 +106,25 @@ describe("campo de PIN", () => {
   it("o leitor de tela ouve a quantidade, nunca os números", () => {
     expect(descricaoDoPin(1, 4)).toBe("1 de 4 números digitado");
     expect(descricaoDoPin(3, 4)).toBe("3 de 4 números digitados");
+  });
+});
+
+describe("textos dos componentes de rotina", () => {
+  it("conta o passo atual e fecha em todos feitos", () => {
+    expect(tituloDoPasso(0, 5)).toBe("Passo 1 de 5");
+    expect(tituloDoPasso(2, 5)).toBe("Passo 3 de 5");
+    expect(tituloDoPasso(5, 5)).toBe("Todos os passos feitos");
+  });
+
+  it("usa o singular só para uma peça", () => {
+    expect(textoDePecas(1)).toBe("1 peça");
+    expect(textoDePecas(12)).toBe("12 peças");
+  });
+
+  // O carimbo do Ateliê fica em posição absoluta, contando que o cartão não tenha botão nem aviso
+  it("nenhum estado com carimbo tem botão ou aviso", () => {
+    for (const textos of Object.values(CARTAO_DE_TAREFA)) {
+      if (textos.carimbo) expect(textos.acao ?? textos.aviso).toBeUndefined();
+    }
   });
 });

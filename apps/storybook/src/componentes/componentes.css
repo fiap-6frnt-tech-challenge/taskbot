@@ -16,6 +16,36 @@
   max-width: none;
 }
 
+.historia-media {
+  max-width: 36rem;
+}
+
+/* Painel lilás, como no Figma: o vidro do Laboratório some sobre o branco */
+.historia-painel {
+  padding: var(--espaco-6);
+  border-radius: 20px;
+  background: var(--cor-superficie-2);
+}
+
+/* Cartões de tarefa: espaço em cima e à direita para o mascote do Ateliê, que flutua para fora */
+.historia-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 35rem), 1fr));
+  align-items: start;
+  gap: 72px 80px;
+  padding: 56px 64px 0 0;
+}
+
+/* "Tela" para o botão de ajuda: o transform faz o position: fixed valer dentro do quadro */
+.historia-tela {
+  position: relative;
+  width: 16rem;
+  height: 8rem;
+  border: 2px dashed var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  transform: translateZ(0);
+}
+
 .historia-rotulo {
   margin: var(--espaco-1) 0 0;
   color: var(--cor-texto-suave);

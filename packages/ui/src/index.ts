@@ -5,4 +5,8 @@ export * from "./dialogo";
 export * from "./aviso";
 export * from "./estado-da-tela";
 export * from "./icone";
+export * from "./rotina";
+export * from "./cartao-de-tarefa";
+export * from "./linhas";
+export * from "./indicadores";
 export { Esqueleto, Indicador, type VarianteEsqueleto } from "./carregando";
