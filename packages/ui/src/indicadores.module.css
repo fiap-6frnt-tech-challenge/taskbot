@@ -99,8 +99,9 @@
   font-weight: 600;
 }
 
-/* Botão de ajuda: fixo no canto inferior direito, acima da área segura do aparelho */
-.ajuda {
+/* Botão de ajuda: fixo no canto inferior direito, acima da área segura do aparelho.
+   Não pode se chamar .ajuda: essa é a cor do tom "ajuda" da estatística (s[tom]) */
+.botaoDeAjuda {
   position: fixed;
   right: max(var(--espaco-4), env(safe-area-inset-right));
   bottom: calc(var(--espaco-4) + env(safe-area-inset-bottom));
@@ -123,7 +124,7 @@
   cursor: pointer;
 }
 
-:global([data-modo="atelie"]) .ajuda {
+:global([data-modo="atelie"]) .botaoDeAjuda {
   border-radius: var(--raio-pilula);
   font-family: var(--fonte-titulo);
   font-size: 1.375rem;
@@ -131,7 +132,7 @@
   line-height: 1.2;
 }
 
-.ajuda:focus-visible {
+.botaoDeAjuda:focus-visible {
   outline: var(--foco-largura) solid var(--cor-foco);
   outline-offset: var(--foco-afastamento);
 }

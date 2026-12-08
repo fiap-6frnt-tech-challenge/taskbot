@@ -31,7 +31,7 @@ export function ContadorDePecas({ quantidade }: { quantidade: number }) {
  */
 export function BotaoDeAjuda({ onPedirAjuda }: { onPedirAjuda: () => void }) {
   return (
-    <button type="button" className={s.ajuda} onClick={onPedirAjuda}>
+    <button type="button" className={s.botaoDeAjuda} onClick={onPedirAjuda}>
       <Icone nome="ajuda" tamanho={38} />
       Pedir ajuda
     </button>

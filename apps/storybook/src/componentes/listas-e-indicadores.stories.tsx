@@ -148,6 +148,7 @@ export const Estatisticas: Story = {
       </div>
       <CartaoDeEstatistica valor="1" rotulo="Feitas hoje" />
       <CartaoDeEstatistica valor="3" rotulo="Para confirmar" tom="aguardando" />
+      <CartaoDeEstatistica valor="1" rotulo="Pediu ajuda" tom="ajuda" />
     </div>
   ),
 };
