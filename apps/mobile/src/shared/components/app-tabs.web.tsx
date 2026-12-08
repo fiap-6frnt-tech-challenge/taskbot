@@ -10,7 +10,6 @@ import type { Aba as DadosDaAba } from './app-tabs';
 export default function AppTabs({ abas }: { abas: DadosDaAba[] }) {
   return (
     <Tabs>
-      <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <ListaDeAbas>
           {abas.map((aba) => (
@@ -20,6 +19,8 @@ export default function AppTabs({ abas }: { abas: DadosDaAba[] }) {
           ))}
         </ListaDeAbas>
       </TabList>
+      {/* A barra fica no fluxo, acima da tela: por cima, ela cobria o topo (avatar, "Entregar para a criança") */}
+      <TabSlot style={{ flex: 1 }} />
     </Tabs>
   );
 }
@@ -56,7 +57,6 @@ function ListaDeAbas(props: TabListProps) {
 
 const styles = StyleSheet.create({
   lista: {
-    position: 'absolute',
     width: '100%',
     padding: spacing[4],
     justifyContent: 'center',

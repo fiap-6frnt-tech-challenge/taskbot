@@ -1,4 +1,4 @@
-import { DomainError, resolveInterfaceMode, type ChildId, type FamilyId, type GuardianId, type InterfaceMode } from '@taskbot/domain';
+import { DomainError, ageOn, resolveInterfaceMode, type ChildId, type FamilyId, type GuardianId, type InterfaceMode } from '@taskbot/domain';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 
@@ -10,6 +10,8 @@ export interface Perfil {
   id: ChildId;
   nome: string;
   modo: InterfaceMode;
+  /** Na hora em que o responsável entrou; a lista é refeita a cada entrada. */
+  idade?: number;
 }
 
 export type Papel =
@@ -154,7 +156,7 @@ export function ProvedorDeSessao({ children }: { children: ReactNode }) {
     const hoje = new Date();
     const filhos = await container.deps.children.listByFamily(novo.familyId).catch(() => null);
     if (filhos) {
-      const lista = filhos.map((c) => ({ id: c.id, nome: c.name, modo: resolveInterfaceMode(c, hoje) }));
+      const lista = filhos.map((c) => ({ id: c.id, nome: c.name, modo: resolveInterfaceMode(c, hoje), idade: ageOn(c.birthDate, hoje) }));
       gravar(CHAVE_PERFIS, lista);
       setPerfis(lista);
     }

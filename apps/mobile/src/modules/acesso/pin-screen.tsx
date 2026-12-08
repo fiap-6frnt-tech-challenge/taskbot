@@ -1,11 +1,11 @@
 import { spacing } from '@taskbot/design-tokens';
-import { Botao, CampoDePin, Logo, Mascote, TecladoNumerico, Texto, estiloDaFonte, useTokens, type EstadoPin } from '@taskbot/ui-native';
+import { Botao, CampoDePin, Logo, Mascote, PREFERENCIAS_PADRAO, ProvedorDePreferencias, TecladoNumerico, Texto, estiloDaFonte, useTokens, type EstadoPin } from '@taskbot/ui-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useSessao, type ResultadoDoPin } from '@/infra/sessao';
+import { useSessao, type Perfil, type ResultadoDoPin } from '@/infra/sessao';
 import { LARGURA_MAXIMA } from '@/shared/layout';
 
 const DIGITOS = 4;
@@ -17,25 +17,33 @@ const MENSAGENS: Record<Exclude<ResultadoDoPin, { ok: true }>['motivo'], string 
   indisponivel: 'Não conseguimos falar com o servidor agora. Tente de novo daqui a pouco.',
 };
 
-/** Figma: Acesso · PIN da criança (App), com o Campo de PIN e o teclado do S1-10. */
+/** Figma: Acesso · PIN da criança (App), com o Campo de PIN e o teclado do S1-10, já na área da criança. */
 export function PinScreen() {
+  const { crianca } = useLocalSearchParams<{ crianca: string }>();
+  const { perfis } = useSessao();
+  const perfil = perfis.find((p) => p.id === crianca);
+  if (!perfil) return <Redirect href="/quem-vai-usar" />;
+  return (
+    <ProvedorDePreferencias valor={{ ...PREFERENCIAS_PADRAO, modo: perfil.modo }}>
+      <Pin perfil={perfil} />
+    </ProvedorDePreferencias>
+  );
+}
+
+function Pin({ perfil }: { perfil: Perfil }) {
   const cores = useTokens();
   const router = useRouter();
-  const { crianca } = useLocalSearchParams<{ crianca: string }>();
-  const { perfis, entrarComoCrianca } = useSessao();
-  const perfil = perfis.find((p) => p.id === crianca);
+  const { entrarComoCrianca } = useSessao();
   const [valor, setValor] = useState('');
   const [estado, setEstado] = useState<EstadoPin>('digitando');
   const [mensagem, setMensagem] = useState<string>();
   const [conferindo, setConferindo] = useState(false);
-
-  if (!perfil) return <Redirect href="/quem-vai-usar" />;
   const nome = perfil.nome;
   const area = perfil.modo === 'atelie' ? 'o seu Ateliê' : 'o seu Laboratório';
 
   async function conferir(pin: string) {
     setConferindo(true);
-    const r = await entrarComoCrianca(perfil!.id, pin);
+    const r = await entrarComoCrianca(perfil.id, pin);
     if (r.ok) {
       // A guarda de rota abre a área da criança logo depois
       setEstado('confirmado');
@@ -69,14 +77,14 @@ export function PinScreen() {
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
       <ScrollView contentContainerStyle={styles.conteudo}>
         <View style={styles.topo}>
-          <Logo />
-          <Botao estilo="neutro" tamanho="mini" onPress={() => (router.canGoBack() ? router.back() : router.replace('/quem-vai-usar'))}>
+          <Logo altura={34} />
+          <Botao estilo="fantasma" onPress={() => (router.canGoBack() ? router.back() : router.replace('/quem-vai-usar'))}>
             ← Trocar perfil
           </Botao>
         </View>
         <View style={styles.centro}>
-          <Mascote expressao={estado === 'confirmado' ? 'comemora' : 'feliz'} tamanho={120} />
-          <Texto papel={{ family: 'title', size: 24, weight: 800, lineHeight: 1.2 }} style={estiloDaFonte('Baloo 2', 800)} accessibilityRole="header">
+          <Mascote expressao={estado === 'confirmado' ? 'comemora' : 'feliz'} tamanho={170} />
+          <Texto papel={{ family: 'title', size: 27, weight: 800, lineHeight: 1.1 }} style={[estiloDaFonte('Baloo 2', 800), styles.largo]} accessibilityRole="header">
             Oi, {nome}! Digite seu PIN
           </Texto>
           <CampoDePin valor={valor} estado={estado} mensagem={mensagem} digitos={DIGITOS} />
@@ -92,7 +100,8 @@ export function PinScreen() {
 
 const styles = StyleSheet.create({
   tela: { flex: 1 },
-  conteudo: { gap: spacing[6], padding: spacing[4], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
+  conteudo: { gap: 18, paddingTop: spacing[5], paddingHorizontal: spacing[4], paddingBottom: spacing[8], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] },
-  centro: { alignItems: 'center', gap: spacing[4] },
+  centro: { alignItems: 'center', gap: 18 },
+  largo: { alignSelf: 'stretch' },
 });

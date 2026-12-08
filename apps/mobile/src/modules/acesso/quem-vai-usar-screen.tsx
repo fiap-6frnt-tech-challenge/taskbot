@@ -25,9 +25,9 @@ export function QuemVaiUsarScreen() {
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
       <ScrollView contentContainerStyle={styles.conteudo}>
         <View style={styles.logo}>
-          <Logo />
+          <Logo altura={34} />
         </View>
-        <Texto papel={{ family: 'title', size: 28, weight: 800, lineHeight: 1.15 }} style={BALOO} accessibilityRole="header">
+        <Texto papel={{ family: 'title', size: 32, weight: 800, lineHeight: 1.1 }} style={BALOO} accessibilityRole="header">
           Quem vai usar o TaskBot agora?
         </Texto>
 
@@ -37,18 +37,18 @@ export function QuemVaiUsarScreen() {
             rotulo={`${perfil.nome}, ${AREA[perfil.modo]}`}
             onPress={() => router.push({ pathname: '/pin', params: { crianca: perfil.id } })}
             titulo={perfil.nome}
-            legenda={AREA[perfil.modo]}>
-            <Mascote expressao="feliz" tamanho={96} />
+            legenda={perfil.idade === undefined ? AREA[perfil.modo] : `${AREA[perfil.modo]} · ${perfil.idade} anos`}>
+            <Mascote expressao="feliz" tamanho={150} />
           </CartaoDePerfil>
         ))}
 
-        <CartaoDePerfil rotulo="Responsáveis, com senha" onPress={() => router.push('/entrar')} titulo="Responsáveis" legenda="com senha">
+        <CartaoDePerfil rotulo="Responsáveis, com senha" onPress={() => router.push('/entrar')} titulo="Responsáveis" legenda="com senha" pais>
           <View style={[styles.iniciais, { backgroundColor: cores.marcaSuave }]}>
-            <Icone nome="familia" tamanho={48} />
+            <Icone nome="familia" tamanho={56} />
           </View>
         </CartaoDePerfil>
 
-        <Botao estilo="neutro" onPress={() => setConfirmarSaida(true)} style={styles.largo}>
+        <Botao estilo="fantasma" onPress={() => setConfirmarSaida(true)} style={styles.largo}>
           Sair deste aparelho
         </Botao>
       </ScrollView>
@@ -71,7 +71,7 @@ export function QuemVaiUsarScreen() {
   );
 }
 
-function CartaoDePerfil({ rotulo, titulo, legenda, onPress, children }: { rotulo: string; titulo: string; legenda: string; onPress: () => void; children: ReactNode }) {
+function CartaoDePerfil({ rotulo, titulo, legenda, onPress, pais, children }: { rotulo: string; titulo: string; legenda: string; onPress: () => void; pais?: boolean; children: ReactNode }) {
   const cores = useTokens();
   const foco = useAnelDeFoco(cores);
   return (
@@ -87,7 +87,8 @@ function CartaoDePerfil({ rotulo, titulo, legenda, onPress, children }: { rotulo
         foco.estilo,
       ]}>
       {children}
-      <Texto papel={{ family: 'title', size: 22, weight: 800, lineHeight: 1.2 }} style={BALOO}>{titulo}</Texto>
+      {/* Figma: o nome da criança no título do Ateliê; "Responsáveis" no título dos pais */}
+      {pais ? <Texto papel="titulo2">{titulo}</Texto> : <Texto papel={{ family: 'title', size: 28, weight: 800, lineHeight: 1.15 }} style={BALOO}>{titulo}</Texto>}
       <Texto papel="legenda" cor="textoSuave">
         {legenda}
       </Texto>
@@ -97,9 +98,9 @@ function CartaoDePerfil({ rotulo, titulo, legenda, onPress, children }: { rotulo
 
 const styles = StyleSheet.create({
   tela: { flex: 1 },
-  conteudo: { gap: spacing[4], padding: spacing[4], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
+  conteudo: { gap: 18, paddingTop: spacing[5], paddingHorizontal: spacing[4], paddingBottom: spacing[8], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
   logo: { alignItems: 'center' },
-  perfil: { alignItems: 'center', gap: spacing[1], padding: spacing[6], borderRadius: 20 },
-  iniciais: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center', borderRadius: pillRadius },
+  perfil: { alignItems: 'center', gap: 10, padding: 28, borderRadius: 28 },
+  iniciais: { width: 90, height: 90, alignItems: 'center', justifyContent: 'center', borderRadius: pillRadius },
   largo: { alignSelf: 'stretch' },
 });

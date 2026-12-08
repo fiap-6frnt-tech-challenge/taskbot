@@ -56,14 +56,14 @@ export function EntrarScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.tela}>
         <ScrollView contentContainerStyle={styles.conteudo} keyboardShouldPersistTaps="handled">
           <View style={[styles.apresentacao, { backgroundColor: cores.marcaSuave }]}>
-            <Logo />
+            <Logo altura={34} />
             {/* A chamada usa a fonte do logo (Baloo 2 ExtraBold), mesmo na área dos pais, como na web */}
-            <Texto papel={{ family: 'title', size: 28, weight: 800, lineHeight: 1.15 }} style={estiloDaFonte('Baloo 2', 800)}>
+            <Texto papel={{ family: 'title', size: 33, weight: 800, lineHeight: 1.1 }} style={estiloDaFonte('Baloo 2', 800)}>
               Cada tarefa feita com autonomia vira uma peça do seu robô.
             </Texto>
           </View>
           <Cartao style={styles.cartao}>
-            <Texto papel="titulo1" accessibilityRole="header">
+            <Texto papel={{ family: 'title', size: 26, weight: 700, lineHeight: 1.15 }} accessibilityRole="header">
               Entrar como responsável
             </Texto>
             {container.demo && (
@@ -76,6 +76,7 @@ export function EntrarScreen() {
               value={email}
               onChangeText={setEmail}
               erro={erros.email}
+              placeholder="ana@exemplo.com"
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
@@ -87,6 +88,7 @@ export function EntrarScreen() {
               value={senha}
               onChangeText={setSenha}
               erro={erros.senha}
+              dica="Mínimo de 8 caracteres."
               secureTextEntry
               autoComplete="current-password"
               textContentType="password"
@@ -110,7 +112,7 @@ export function EntrarScreen() {
               </Botao>
             )}
             {podeVoltar && (
-              <Botao estilo="neutro" onPress={() => router.back()} style={styles.largo}>
+              <Botao estilo="fantasma" onPress={() => router.back()} style={styles.largo}>
                 Voltar
               </Botao>
             )}
@@ -124,7 +126,7 @@ export function EntrarScreen() {
 const styles = StyleSheet.create({
   tela: { flex: 1 },
   conteudo: { gap: spacing[4], paddingBottom: spacing[6], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
-  apresentacao: { gap: spacing[4], padding: spacing[4] },
-  cartao: { gap: spacing[4], marginHorizontal: spacing[4] },
+  apresentacao: { gap: spacing[5], paddingTop: 28, paddingHorizontal: spacing[5], paddingBottom: spacing[2] },
+  cartao: { gap: spacing[4], marginHorizontal: spacing[5], padding: 28 },
   largo: { alignSelf: 'stretch' },
 });
