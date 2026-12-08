@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveTask, assertChildOccurrenceAction, cancelOccurrence, completeTask, createTask, getMyDay, getMyDayV2, getWeekBoard, getWeekBoardV2, listTasks, occurrencesOn, postponeOccurrence, restoreOccurrence, toIsoDate, updateTask, type TaskFields, type TaskOccurrence, type Task } from "../src";
+import { archiveTask, assertChildOccurrenceAction, canEditOnlyToday, cancelOccurrence, completeTask, createTask, getMyDay, getMyDayV2, getWeekBoard, getWeekBoardV2, latestTaskVersion, listTasks, occurrencesOn, onlyTodayChanges, postponeOccurrence, restoreOccurrence, taskEditCutoff, toIsoDate, updateTask, type TaskFields, type TaskOccurrence, type Task } from "../src";
 import { createInMemoryDeps, familiaSouza, lia, responsaveis } from "../src/testing";
 
 const actor = { guardianId: "resp-ana", timezone: "America/Sao_Paulo" };
@@ -117,6 +117,7 @@ describe("S1-04: tarefas e ocorrências", () => {
 
   it("preserva a ocorrência de hoje e corta amanhã quando já começou", async () => {
     const deps = setup({ occurrences: [occurrence] });
+    expect(await taskEditCutoff(deps, { ...actor, taskId: version.id })).toBe("comecou");
     const changed = await updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: { ...base, time: "20:00" } });
     expect(changed.startsOn).toBe("2026-12-04");
     expect((await deps.tasksV2.findById(version.id))?.endsOn).toBe("2026-12-03");
@@ -125,6 +126,7 @@ describe("S1-04: tarefas e ocorrências", () => {
   it("corta amanhã quando hoje recebeu uma ocorrência adiada", async () => {
     const mondayTask: Task = { ...version, recurrence: { kind: "semanal", weekdays: [1] } };
     const deps = setup({ tasksV2: [mondayTask], exceptions: [{ familyId: lia.familyId, childId: lia.id, createdBy: actor.guardianId, taskId: "t1", date: "2026-11-30", kind: "adiada", postponedTo: "2026-12-03" }] });
+    expect(await taskEditCutoff(deps, { ...actor, taskId: "t1" })).toBe("excecao");
     const changed = await updateTask(deps, { ...actor, taskId: "t1", version: 1, applyTo: "daqui_para_frente", task: { ...base, recurrence: mondayTask.recurrence } });
     expect(changed.startsOn).toBe("2026-12-04");
     expect((await listTasks(deps, { ...actor, childId: lia.id })).map((t) => t.id)).toEqual([changed.id]);
@@ -136,6 +138,48 @@ describe("S1-04: tarefas e ocorrências", () => {
     const results = await Promise.allSettled([call(), call()]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "conflito_de_versao" } });
+  });
+
+  it("a versão mais recente diz quem editou e quando, para a mensagem de conflito", async () => {
+    const deps = setup();
+    expect(await taskEditCutoff(deps, { ...actor, taskId: version.id })).toBe("hoje");
+    await updateTask(deps, { guardianId: "resp-caio", taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: { ...base, time: "20:00" } });
+    expect(await latestTaskVersion(deps, { ...actor, seriesId: version.seriesId })).toMatchObject({ time: "20:00", updatedBy: "resp-caio", updatedAt: new Date("2026-12-03T21:00:00Z") });
+    await expect(latestTaskVersion(deps, { guardianId: "resp-de-fora", seriesId: version.seriesId })).rejects.toMatchObject({ code: "nao_encontrado" });
+  });
+
+  it("(P1) Só hoje muda só a ocorrência do dia; a de amanhã segue a tarefa", async () => {
+    const deps = setup();
+    expect(await canEditOnlyToday(deps, { ...actor, taskId: version.id })).toBe(true);
+    const result = await updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "so_hoje", task: { ...base, title: "Mochila e estojo", time: "20:30" } });
+    expect(result).toEqual(version);
+    const tasks = await deps.tasksV2.listByChild(lia.id);
+    expect(tasks).toEqual([version]);
+    const exceptions = await deps.exceptions.listByTaskIds([version.id]);
+    expect(exceptions).toEqual([expect.objectContaining({ date: "2026-12-03", kind: "alterada", changes: { title: "Mochila e estojo", time: "20:30" } })]);
+    expect(occurrencesOn(lia.id, "2026-12-03", "2026-12-03", tasks, [], exceptions)[0]?.task).toMatchObject({ title: "Mochila e estojo", time: "20:30" });
+    expect(occurrencesOn(lia.id, "2026-12-04", "2026-12-03", tasks, [], exceptions)[0]?.task).toMatchObject({ title: "Mochila", time: "19:00" });
+    // A de hoje agora tem exceção: o "Só hoje" fecha e o "Daqui para frente" passa a valer amanhã
+    expect(await canEditOnlyToday(deps, { ...actor, taskId: version.id })).toBe(false);
+    expect(await taskEditCutoff(deps, { ...actor, taskId: version.id })).toBe("excecao");
+  });
+
+  it("(P1) Só hoje não vale depois que a criança mexeu, sem ocorrência hoje, nem para criança, recorrência ou confirmação", async () => {
+    const started = setup({ occurrences: [occurrence] });
+    expect(await canEditOnlyToday(started, { ...actor, taskId: version.id })).toBe(false);
+    await expect(updateTask(started, { ...actor, taskId: version.id, version: 1, applyTo: "so_hoje", task: { ...base, time: "20:00" } })).rejects.toMatchObject({ code: "acao_nao_permitida" });
+    expect(await canEditOnlyToday(setup({ tasksV2: [{ ...version, recurrence: { kind: "semanal", weekdays: [0, 6] } }] }), { ...actor, taskId: version.id })).toBe(false);
+    const deps = setup();
+    for (const task of [{ ...base, childId: "outra" }, { ...base, recurrence: { kind: "diaria" } }, { ...base, confirmation: "automatica" }] as TaskFields[]) {
+      await expect(updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "so_hoje", task })).rejects.toMatchObject({ code: "acao_nao_permitida" });
+    }
+    expect(await deps.exceptions.listByTaskIds([version.id])).toEqual([]);
+  });
+
+  it("Só hoje compara a recorrência normalizada e guarda só o que mudou", () => {
+    expect(onlyTodayChanges({ ...version, recurrence: { kind: "diaria" } }, { ...base, recurrence: { kind: "semanal", weekdays: [1, 2, 3, 4, 5, 6, 0] } })).toEqual({});
+    expect(onlyTodayChanges(version, { ...base, recurrence: { kind: "semanal", weekdays: [5, 4, 3, 2, 1] }, steps: [{ title: "Estojo" }] })).toEqual({ steps: [{ title: "Estojo" }] });
+    expect(onlyTodayChanges(version, { ...base, skill: "casa" })).toBeNull();
   });
 
   it("adiar leva a ocorrência para a nova data com o progresso", async () => {

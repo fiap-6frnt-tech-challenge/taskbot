@@ -273,6 +273,9 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@20.19.43)(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(terser@5.51.4))
 
   packages/design-tokens:
     devDependencies:
@@ -281,7 +284,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.0(esbuild@0.28.2)(terser@5.51.4))
+        version: 5.1.2(@types/node@20.19.43)(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(terser@5.51.4))
 
   packages/domain:
     devDependencies:
@@ -290,7 +293,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.0(esbuild@0.28.2)(terser@5.51.4))
+        version: 5.1.2(@types/node@20.19.43)(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(terser@5.51.4))
 
   packages/supabase-adapter:
     dependencies:
@@ -306,7 +309,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.0(esbuild@0.28.2)(terser@5.51.4))
+        version: 5.1.2(@types/node@20.19.43)(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(terser@5.51.4))
 
   packages/ui:
     dependencies:
@@ -350,7 +353,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.0(esbuild@0.28.2)(terser@5.51.4))
+        version: 5.1.2(@types/node@20.19.43)(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(terser@5.51.4))
 
 packages:
 
@@ -12286,7 +12289,7 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       terser: 5.51.4
 
-  vitest@5.1.2(vite@8.4.0(esbuild@0.28.2)(terser@5.51.4)):
+  vitest@5.1.2(@types/node@20.19.43)(vite@8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(terser@5.51.4)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.0(esbuild@0.28.2)(terser@5.51.4))
@@ -12302,6 +12305,8 @@ snapshots:
       tinyglobby: 0.2.17
       vite: 8.4.0(@types/node@20.19.43)(esbuild@0.28.2)(terser@5.51.4)
       why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 20.19.43
     transitivePeerDependencies:
       - msw
 
