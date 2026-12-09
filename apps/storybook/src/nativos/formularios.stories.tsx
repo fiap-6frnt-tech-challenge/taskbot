@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { AlternadorSegmentado, CampoDePin, Cartao, TecladoNumerico, Texto, type EstadoPin } from "@taskbot/ui-native";
+import { AlternadorSegmentado, CampoDePin, CampoTexto, Cartao, TecladoNumerico, Texto, type EstadoPin } from "@taskbot/ui-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { Coluna, comPreferencias, Linha } from "./nativo";
@@ -105,3 +105,15 @@ export const CartaoAtelie: Story = { globals: { modo: "atelie" }, render: cartao
 
 /** Laboratório e pais: borda, sombra de vidro e 24 px de respiro. */
 export const CartaoLaboratorio: Story = { globals: { modo: "laboratorio" }, render: cartao };
+
+/** Campo de texto dos pais: vazio, com dica e com erro (a mensagem diz o erro, não só a borda). Rótulo e dica vão para o leitor de tela. */
+export const CamposDeTexto: Story = {
+  globals: { modo: "pais" },
+  render: () => (
+    <Coluna>
+      <CampoTexto rotulo="E-mail" placeholder="ana@exemplo.com" />
+      <CampoTexto rotulo="Senha" dica="Mínimo de 8 caracteres." secureTextEntry defaultValue="senha123" />
+      <CampoTexto rotulo="E-mail" erro="Confira o e-mail: falta o @." defaultValue="ana.exemplo.com" />
+    </Coluna>
+  ),
+};
