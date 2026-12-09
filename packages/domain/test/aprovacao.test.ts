@@ -38,7 +38,7 @@ function ocorrencia(taskId: string, date: string, extra: Partial<TaskOccurrence>
   const task = tarefas.find((t) => t.id === taskId)!;
   return {
     id: `${taskId}:${date}`, taskId, childId: task.childId, date, status: "aguardando", helpRequested: false,
-    stepIndex: task.steps.length, elapsedSeconds: 0, xp: 0, approvalSeq: 0,
+    stepIndex: Math.max(0, task.steps.length - 1), elapsedSeconds: 0, xp: 0, approvalSeq: 0,
     title: task.title, skill: task.skill, pieces: task.pieces, ...extra,
   };
 }
@@ -93,7 +93,6 @@ async function escovar(d: Deps, date: string, ajuda = false) {
     await resumeTask(d, input);
   }
   await advanceStep(d, { ...input, expectedStep: 1 });
-  await advanceStep(d, { ...input, expectedStep: 2 });
   return submitTask(d, input);
 }
 

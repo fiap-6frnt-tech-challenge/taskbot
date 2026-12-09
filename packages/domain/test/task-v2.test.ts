@@ -127,17 +127,24 @@ describe("S1-04: tarefas e ocorrências", () => {
     const mondayTask: Task = { ...version, recurrence: { kind: "semanal", weekdays: [1] } };
     const deps = setup({ tasksV2: [mondayTask], exceptions: [{ familyId: lia.familyId, childId: lia.id, createdBy: actor.guardianId, taskId: "t1", date: "2026-11-30", kind: "adiada", postponedTo: "2026-12-03" }] });
     expect(await taskEditCutoff(deps, { ...actor, taskId: "t1" })).toBe("excecao");
-    const changed = await updateTask(deps, { ...actor, taskId: "t1", version: 1, applyTo: "daqui_para_frente", task: { ...base, recurrence: mondayTask.recurrence } });
+    const changed = await updateTask(deps, { ...actor, taskId: "t1", version: 1, applyTo: "daqui_para_frente", task: { ...base, recurrence: mondayTask.recurrence, title: "Mochila nova" } });
     expect(changed.startsOn).toBe("2026-12-04");
     expect((await listTasks(deps, { ...actor, childId: lia.id })).map((t) => t.id)).toEqual([changed.id]);
   });
 
   it("rejeita a segunda edição simultânea", async () => {
     const deps = setup();
-    const call = () => updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: base });
+    const call = () => updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: { ...base, title: "Mochila nova" } });
     const results = await Promise.allSettled([call(), call()]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "conflito_de_versao" } });
+  });
+
+  it("edição sem alterações preserva a versão existente", async () => {
+    const deps = setup();
+    const unchanged = await updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: base });
+    expect(unchanged).toEqual(version);
+    expect(await deps.tasksV2.listBySeries(version.seriesId)).toEqual([version]);
   });
 
   it("a versão mais recente diz quem editou e quando, para a mensagem de conflito", async () => {
@@ -180,6 +187,33 @@ describe("S1-04: tarefas e ocorrências", () => {
     expect(onlyTodayChanges({ ...version, recurrence: { kind: "diaria" } }, { ...base, recurrence: { kind: "semanal", weekdays: [1, 2, 3, 4, 5, 6, 0] } })).toEqual({});
     expect(onlyTodayChanges(version, { ...base, recurrence: { kind: "semanal", weekdays: [5, 4, 3, 2, 1] }, steps: [{ title: "Estojo" }] })).toEqual({ steps: [{ title: "Estojo" }] });
     expect(onlyTodayChanges(version, { ...base, skill: "casa" })).toBeNull();
+  });
+
+  it("Só hoje protege a versão e grava os campos removidos no histórico", async () => {
+    const deps = setup();
+    const { time: _time, ...semHorario } = base;
+    await updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "so_hoje", task: semHorario });
+    const [exception] = await deps.exceptions.listByTaskIds([version.id]);
+    expect(exception?.changes).toEqual({ time: undefined });
+    expect(occurrencesOn(lia.id, "2026-12-03", "2026-12-03", [version], [], [exception!])[0]?.task.time).toBeUndefined();
+    expect((await deps.history.list(lia.familyId))[0]).toMatchObject({ action: "editar_so_hoje", guardianId: actor.guardianId, data: { depois: { time: null } } });
+
+    const stale = setup();
+    const changed = await updateTask(stale, { ...actor, taskId: version.id, version: 1, applyTo: "daqui_para_frente", task: { ...base, title: "Nova" } });
+    await expect(stale.exceptions.saveIfAbsent({ familyId: lia.familyId, childId: lia.id, createdBy: actor.guardianId,
+      taskId: version.id, date: "2026-12-03", kind: "alterada", changes: { title: "Hoje" } }, [version.id], 1))
+      .rejects.toMatchObject({ code: "conflito_de_versao" });
+    expect(changed.id).not.toBe(version.id);
+  });
+
+  it("edições simultâneas de Só hoje preservam apenas a primeira", async () => {
+    const deps = setup();
+    const edit = (title: string) => updateTask(deps, { ...actor, taskId: version.id, version: 1, applyTo: "so_hoje", task: { ...base, title } });
+    const results = await Promise.allSettled([edit("Primeira"), edit("Segunda")]);
+    expect(results.filter(r => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.find(r => r.status === "rejected")).toMatchObject({ reason: { code: "acao_nao_permitida" } });
+    expect(await deps.exceptions.listByTaskIds([version.id])).toHaveLength(1);
+    expect((await deps.history.list(lia.familyId)).filter(e => e.action === "editar_so_hoje")).toHaveLength(1);
   });
 
   it("adiar leva a ocorrência para a nova data com o progresso", async () => {
