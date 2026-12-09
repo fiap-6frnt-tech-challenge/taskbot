@@ -15,7 +15,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(154);
+select plan(157);
 
 -- ---------------------------------------------------------------------------
 -- Apoio dos testes (some no rollback)
@@ -64,6 +64,7 @@ create function teste.rpcs_do_responsavel() returns text[] language sql immutabl
     'review_completion(null::uuid)', 'undo_approval(null::uuid)', 'correct_autonomy(null::uuid, null::autonomy)',
     'postpone_occurrence(null::uuid, null::date, null::date)', 'cancel_occurrence(null::uuid, null::date)',
     'save_exception_if_absent(null::uuid, null::date, null::date)', 'restore_occurrence(null::uuid, null::date)',
+    'save_today_exception_if_absent(null::uuid, null::date, null::integer, null::jsonb)',
     'update_task(null::uuid, null::integer, null::jsonb)', 'archive_task(null::uuid, null::integer)',
     'decide_redemption(null::uuid, null::boolean)', 'complete_redemption(null::uuid)',
     'set_child_pin(null::uuid, null::text)', 'create_invite(null::text)', 'revoke_invite(null::uuid)']
@@ -501,8 +502,16 @@ select is(teste.erro($$ select update_task(teste.u('d1'), 1, '{"title": "Mochila
 select results_eq(
   $$ select starts_on, version from update_task(teste.u('d9'), 1, '{"title": "Arrumar a cama sozinha"}') $$,
   $$ values (teste.hoje(), 1) $$, 'a de hoje sem registro: o corte é hoje (E1)');
-select is((update_task((select id from tasks where series_id = teste.u('d9') and ends_on is null), 1,
-                       '{"title": "Arrumar a cama hoje", "pieces": 2}', 'so_hoje')).title,
+select is(save_today_exception_if_absent((select id from tasks where series_id = teste.u('d9') and ends_on is null),
+                       teste.hoje(), 1, '{"title": "Arrumar a cama hoje", "pieces": 2}'), true,
+  'a alteração de hoje é inserida uma vez');
+select is(save_today_exception_if_absent((select id from tasks where series_id = teste.u('d9') and ends_on is null),
+                       teste.hoje(), 1, '{"title": "Outra mudança"}'), false,
+  'uma segunda alteração não sobrescreve a primeira');
+select throws_ok($$ select save_today_exception_if_absent((select id from tasks where series_id = teste.u('d9') and ends_on is null),
+                       teste.hoje(), 99, '{"title": "Outra mudança"}') $$, 'P0001', 'conflito_de_versao',
+  'uma versão desatualizada não altera a ocorrência');
+select is((select title from tasks where series_id = teste.u('d9') and ends_on is null),
   'Arrumar a cama sozinha', '"Só hoje" não muda a tarefa (A09)');
 select is(teste.erro($$ select update_task(teste.u('d2'), 1, '{"title": "Escovar bem"}', 'so_hoje') $$),
   '{"erro": "acao_nao_permitida", "motivo": "crianca_ja_mexeu"}'::jsonb, '"Só hoje" depois que a criança mexeu');

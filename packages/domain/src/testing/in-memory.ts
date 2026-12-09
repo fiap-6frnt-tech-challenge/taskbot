@@ -264,8 +264,14 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   const exceptionRepo: OccurrenceExceptionRepository = {
     findByTaskAndDate: async (taskId, date) => exceptions.get(`${taskId}:${date}`) ?? null,
     listByTaskIds: async (taskIds) => [...exceptions.values()].filter((e) => taskIds.includes(e.taskId)),
-    saveIfAbsent: async (exception, seriesTaskIds) => {
+    saveIfAbsent: async (exception, seriesTaskIds, expectedVersion) => {
       const key = `${exception.taskId}:${exception.date}`;
+      const task = tasksV2.items.get(exception.taskId);
+      if (exception.kind === "alterada") {
+        if (!task) throw new DomainError("nao_encontrado", "Tarefa não encontrada");
+        if (task.version !== expectedVersion) throw new DomainError("conflito_de_versao", "Tarefa alterada");
+        if (occurrences.all().some(o => o.taskId === task.id && o.date === exception.date)) return false;
+      }
       if (exceptions.has(key)) return false;
       if (exception.kind === "adiada" && [...exceptions.values()].some((e) =>
         seriesTaskIds.includes(e.taskId) && e.kind === "adiada" && e.postponedTo === exception.postponedTo,
@@ -273,8 +279,11 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       exceptions.set(key, exception);
       const exceptionId = ids.next();
       exceptionIds.set(key, exceptionId);
-      const task = tasksV2.items.get(exception.taskId);
-      if (task && exception.kind !== "alterada") {
+      if (task && exception.kind === "alterada") {
+        const changes = Object.fromEntries(Object.entries(exception.changes ?? {}).map(([key, value]) => [key === "durationMinutes" ? "duration_minutes" : key, value ?? null]));
+        logActivity({ familyId: exception.familyId, childId: exception.childId, guardianId: exception.createdBy,
+          action: "editar_so_hoje", entity: "occurrence_exceptions", entityId: exceptionId, data: { tarefa: task.title, depois: changes } });
+      } else if (task) {
         logActivity({ familyId: exception.familyId, childId: exception.childId, guardianId: exception.createdBy,
           action: exception.kind === "adiada" ? "adiar" : "hoje_nao", entity: "occurrence_exceptions", entityId: exceptionId,
           data: exception.kind === "adiada" ? { tarefa: task.title, data: exception.date, nova_data: exception.postponedTo } : { tarefa: task.title, data: exception.date } });

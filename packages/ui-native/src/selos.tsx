@@ -4,19 +4,7 @@ import { animations, pillRadius, radius, spacing, type SemanticColors, type Skil
 import { Icone, type NomeIcone } from "./icone";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
-
-/** Estados gravados e situações calculadas da ocorrência (docs/regras-de-tarefas.md, seção 2). */
-export type StatusTarefa =
-  | "a_fazer"
-  | "em_andamento"
-  | "pausada"
-  | "pausada_ajuda"
-  | "aguardando"
-  | "em_revisao"
-  | "feita"
-  | "adiada"
-  | "cancelada"
-  | "nao_realizada";
+import type { StatusTarefa } from "@taskbot/ui/rotina";
 
 type Tom = "neutro" | "marca" | "feito" | "aguardando" | "ajuda" | "peca";
 
@@ -167,10 +155,10 @@ export function Carimbo({ tipo }: { tipo: TipoCarimbo }) {
  * Uma pílula por etapa: feitas cheias, a atual com contorno e as próximas no trilho.
  * O texto "Passo 3 de 5" fica na tela que usa a barra; aqui ele só vai para o leitor de tela.
  */
-export function BarraDeEtapas({ feitas, total }: { feitas: number; total: number }) {
+export function BarraDeEtapas({ feitas, total, habilidade = "estudos" }: { feitas: number; total: number; habilidade?: SkillColorKey }) {
   const cores = useTokens();
   const { modo } = usePreferencias();
-  const forte = useCoresDeHabilidade().estudos.forte;
+  const forte = useCoresDeHabilidade()[habilidade].forte;
   const atual = Math.min(feitas + 1, total);
   const rotulo = feitas >= total ? `Todas as ${total} etapas feitas` : `Passo ${atual} de ${total}`;
   return (

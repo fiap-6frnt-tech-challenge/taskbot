@@ -1,6 +1,6 @@
 # RPCs do Supabase
 
-Referência das funções que o adaptador v2 (S1-03) chama com `supabase.rpc(nome, argumentos)`. As regras estão no [ADR-003](./adr/0003-acesso-da-crianca.md) (papéis e PIN) e no [ADR-004](./adr/0004-consistencia.md) (guardas, travas e chaves únicas). As RPCs estão nas migrações `20261206000000_rls_e_rpcs.sql` e `20261207000001_adapter_v2.sql`, e os testes em `supabase/tests/rls-e-rpcs.test.sql`.
+Referência das funções que o adaptador v2 (S1-03) chama com `supabase.rpc(nome, argumentos)`. As regras estão no [ADR-003](./adr/0003-acesso-da-crianca.md) (papéis e PIN) e no [ADR-004](./adr/0004-consistencia.md) (guardas, travas e chaves únicas). As RPCs estão nas migrações `20261206000000_rls_e_rpcs.sql`, `20261207000001_adapter_v2.sql` e `20261209000000_edicao_so_hoje.sql`, e os testes em `supabase/tests/rls-e-rpcs.test.sql`.
 
 ## Como responder a uma RPC
 
@@ -76,6 +76,7 @@ A etapa começa em 0, e a última é `etapas − 1`. Terminei vale em Em andamen
 | `postpone_occurrence(task, day, new_day)` | `occurrence_exceptions` | Adiar de novo vale a última data |
 | `cancel_occurrence(task, day)` | `occurrence_exceptions` | "Hoje não" |
 | `save_exception_if_absent(task, day, new_day?)` | boolean | Insere o cancelamento ou adiamento somente se não houver exceção para a data. |
+| `save_today_exception_if_absent(task, day, expected_version, changes)` | boolean | Insere a edição "Só hoje" se a versão estiver atual e ainda não houver ocorrência ou exceção. |
 | `restore_occurrence(task, day)` | — | Restaura uma ocorrência cancelada ou adiada, com validação e histórico. |
 | `update_task(task, expected_version, changes, apply_to)` | `tasks` (a versão vigente) | `changes` leva as colunas que mudam, com os nomes do banco: `title`, `icon`, `skill`, `steps`, `recurrence`, `period`, `time`, `duration_minutes`, `confirmation`, `pieces`, `free_order`, `child_id` e `choices`. `apply_to`: `daqui_para_frente` (padrão) ou `so_hoje`, que aceita só `title`, `icon`, `period`, `time`, `duration_minutes`, `steps` e `pieces` |
 | `archive_task(task, expected_version)` | `tasks` | O mesmo corte da edição |

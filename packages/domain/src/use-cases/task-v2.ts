@@ -1,4 +1,4 @@
-import type { ChildId, DaySituation, GuardianId, OccurrenceException, TaskId, TaskOccurrence, Task } from "../entities";
+import type { ChildId, DaySituation, EditScope, GuardianId, OccurrenceException, Recurrence, TaskId, TaskOccurrence, Task } from "../entities";
 import { DomainError } from "../errors";
 import type { ChildRepository, Clock, FamilyRepository, GuardianRepository, IdGenerator, OccurrenceExceptionRepository, OccurrenceRepository, TaskRepository } from "../ports";
 import { addDays, occursOn } from "./dates";
@@ -15,7 +15,7 @@ export interface TaskV2Deps {
 }
 
 export interface TaskActor { guardianId: GuardianId }
-export type TaskFields = Omit<Task, "id" | "seriesId" | "startsOn" | "endsOn" | "version" | "archivedAt">;
+export type TaskFields = Omit<Task, "id" | "seriesId" | "startsOn" | "endsOn" | "version" | "archivedAt" | "updatedBy" | "updatedAt">;
 
 function invalid(field: string): never { throw new DomainError("dados_invalidos", field); }
 function validDate(value: string): boolean {
@@ -79,11 +79,17 @@ async function ownedTask(deps: TaskV2Deps, actor: TaskActor, taskId: TaskId): Pr
   return task;
 }
 
-async function cutDate(deps: TaskV2Deps, task: Task, today: string): Promise<string> {
+/** Por que a de hoje fica como está: a criança já mexeu nela, ou ela foi adiada, cancelada ou alterada. */
+async function keepsToday(deps: TaskV2Deps, task: Task, today: string): Promise<"comecou" | "excecao" | null> {
   const [occurrence, exceptions] = await Promise.all([
     deps.occurrences.findByTaskAndDate(task.id, today), deps.exceptions.listByTaskIds([task.id]),
   ]);
-  return occurrence || exceptions.some((e) => e.date === today || (e.kind === "adiada" && e.postponedTo === today)) ? addDays(today, 1) : today;
+  if (occurrence) return "comecou";
+  return exceptions.some((e) => e.date === today || (e.kind === "adiada" && e.postponedTo === today)) ? "excecao" : null;
+}
+
+async function cutDate(deps: TaskV2Deps, task: Task, today: string): Promise<string> {
+  return (await keepsToday(deps, task, today)) ? addDays(today, 1) : today;
 }
 
 export async function createTask(deps: TaskV2Deps, input: TaskActor & { task: TaskFields }): Promise<Task> {
@@ -92,7 +98,7 @@ export async function createTask(deps: TaskV2Deps, input: TaskActor & { task: Ta
   await validateChild(deps, input.task);
   validate(input.task, today);
   const id = deps.ids.next();
-  const task: Task = { ...normalize(input.task), id, seriesId: id, startsOn: today, version: 1 };
+  const task: Task = { ...normalize(input.task), id, seriesId: id, startsOn: today, version: 1, updatedBy: input.guardianId, updatedAt: deps.clock.now() };
   await deps.tasksV2.insert(task, input.guardianId);
   return task;
 }
@@ -111,18 +117,61 @@ export async function listTasks(deps: TaskV2Deps, input: TaskActor & { childId: 
   return [...latest.values()];
 }
 
-export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; version: number; applyTo: "daqui_para_frente"; task: TaskFields }): Promise<Task> {
+export type TodayChanges = NonNullable<OccurrenceException["changes"]>;
+
+/**
+ * O que um "Só hoje" grava (seção 10): título, ícone, período, horário, minutos, etapas e peças.
+ * `null` quando a mudança mexe em outro campo (criança, categoria, recorrência, confirmação, ordem, opções),
+ * que só muda "Daqui para frente".
+ */
+export function onlyTodayChanges(task: Task, next: TaskFields): TodayChanges | null {
+  const n = normalize(next);
+  const recurrence = (r: Recurrence) => (r.kind === "semanal" ? `semanal:${[...r.weekdays].sort().join()}` : r.kind === "uma_vez" ? `uma_vez:${r.date}` : r.kind);
+  const choices = (t: TaskFields) => JSON.stringify(t.choices?.map((c) => [c.title, c.icon, c.hint ?? ""]) ?? null);
+  const steps = (t: TaskFields) => JSON.stringify(t.steps.map((s) => [s.title, s.durationSeconds ?? null]));
+  if (n.familyId !== task.familyId || n.childId !== task.childId || n.skill !== task.skill || n.confirmation !== task.confirmation
+    || Boolean(n.freeOrder) !== Boolean(task.freeOrder) || recurrence(n.recurrence) !== recurrence(task.recurrence) || choices(n) !== choices(task)) return null;
+  const changes: TodayChanges = {};
+  for (const field of ["title", "icon", "period", "time", "durationMinutes", "pieces"] as const) {
+    if (n[field] !== task[field]) Object.assign(changes, { [field]: n[field] });
+  }
+  if (steps(n) !== steps(task)) changes.steps = n.steps;
+  return changes;
+}
+
+/** "Só hoje" vale numa tarefa que se repete, com ocorrência hoje nesta versão, antes de a criança mexer nela. */
+async function onlyTodayOpen(deps: TaskV2Deps, task: Task, today: string): Promise<boolean> {
+  return task.recurrence.kind !== "uma_vez" && !task.endsOn && task.startsOn <= today && occursOn(task, today) && !(await keepsToday(deps, task, today));
+}
+
+export async function canEditOnlyToday(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId }): Promise<boolean> {
+  const task = await ownedTask(deps, input, input.taskId);
+  return onlyTodayOpen(deps, task, await familyToday(deps, task.familyId));
+}
+
+/** "Só hoje" grava uma exceção `alterada` na ocorrência de hoje e devolve a tarefa como estava: amanhã a ocorrência segue a tarefa. */
+export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; version: number; applyTo: EditScope; task: TaskFields }): Promise<Task> {
   const old = await ownedTask(deps, input, input.taskId);
   if (old.version !== input.version) throw new DomainError("conflito_de_versao", "Tarefa alterada");
-  if (old.archivedAt || old.endsOn || input.applyTo !== "daqui_para_frente") throw new DomainError("acao_nao_permitida", "Versão encerrada ou escopo inválido");
+  if (old.archivedAt || old.endsOn) throw new DomainError("acao_nao_permitida", "Versão encerrada");
   if (input.task.familyId !== old.familyId) throw new DomainError("fora_da_familia", "Família não pode mudar");
   const today = await familyToday(deps, old.familyId);
   validate(input.task, today);
+  if (input.applyTo === "so_hoje") {
+    const changes = onlyTodayChanges(old, input.task);
+    if (!changes || !await onlyTodayOpen(deps, old, today)) throw new DomainError("acao_nao_permitida", "Só hoje indisponível");
+    if (!Object.keys(changes).length) return old;
+    const exception: OccurrenceException = { familyId: old.familyId, childId: old.childId, createdBy: input.guardianId, taskId: old.id, date: today, kind: "alterada", changes };
+    if (!await deps.exceptions.saveIfAbsent(exception, [old.id], input.version)) throw new DomainError("acao_nao_permitida", "Só hoje indisponível");
+    return old;
+  }
+  if (input.applyTo !== "daqui_para_frente") throw new DomainError("acao_nao_permitida", "Escopo inválido");
   await validateChild(deps, input.task);
   const cut = await cutDate(deps, old, today);
   const split = old.startsOn < cut;
-  const result: Task = { ...normalize(input.task), id: split ? deps.ids.next() : old.id, seriesId: old.seriesId, startsOn: split ? cut : old.startsOn, version: split ? 1 : old.version + 1 };
-  const previous = split ? { ...old, endsOn: addDays(cut, -1), version: old.version + 1 } : result;
+  const edited = { updatedBy: input.guardianId, updatedAt: deps.clock.now() };
+  const result: Task = { ...normalize(input.task), id: split ? deps.ids.next() : old.id, seriesId: old.seriesId, startsOn: split ? cut : old.startsOn, version: split ? 1 : old.version + 1, ...edited };
+  const previous = split ? { ...old, endsOn: addDays(cut, -1), version: old.version + 1, ...edited } : result;
   const saved = await deps.tasksV2.replaceVersion(input.version, previous, split ? result : undefined, input.guardianId);
   if (!saved) throw new DomainError("conflito_de_versao", "Tarefa alterada");
   return saved;
@@ -133,8 +182,27 @@ export async function archiveTask(deps: TaskV2Deps, input: TaskActor & { taskId:
   if (old.version !== input.version) throw new DomainError("conflito_de_versao", "Tarefa alterada");
   if (old.archivedAt || old.endsOn) throw new DomainError("acao_nao_permitida", "Versão encerrada");
   const cut = await cutDate(deps, old, await familyToday(deps, old.familyId));
-  const archived = { ...old, endsOn: addDays(cut, -1), archivedAt: deps.clock.now(), version: old.version + 1 };
+  const now = deps.clock.now();
+  const archived = { ...old, endsOn: addDays(cut, -1), archivedAt: now, version: old.version + 1, updatedBy: input.guardianId, updatedAt: now };
   if (!await deps.tasksV2.replaceVersion(input.version, archived, undefined, input.guardianId)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
+}
+
+/** A versão mais recente da série, mesmo arquivada: é a que o "Editar" abre e a que diz quem mexeu por último. */
+export async function latestTaskVersion(deps: TaskV2Deps, input: TaskActor & { seriesId: TaskId }): Promise<Task> {
+  const versions = await deps.tasksV2.listBySeries(input.seriesId);
+  const latest = versions.reduce<Task | undefined>((a, b) => (!a || b.startsOn > a.startsOn ? b : a), undefined);
+  if (!latest) throw new DomainError("nao_encontrado", "Tarefa não encontrada");
+  await authorize(deps, input.guardianId, latest.familyId);
+  return latest;
+}
+
+/**
+ * A partir de quando uma edição "Daqui para frente" ou o arquivamento valem (seção 10 das regras de tarefas):
+ * "hoje", ou amanhã porque a criança já começou a de hoje ("comecou") ou porque a de hoje tem exceção ("excecao").
+ */
+export async function taskEditCutoff(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId }): Promise<"hoje" | "comecou" | "excecao"> {
+  const task = await ownedTask(deps, input, input.taskId);
+  return (await keepsToday(deps, task, await familyToday(deps, task.familyId))) ?? "hoje";
 }
 
 export interface DayOccurrence { task: Task; date: string; effectiveDate: string; situation: DaySituation; occurrence?: TaskOccurrence }

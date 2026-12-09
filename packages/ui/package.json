@@ -8,7 +8,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./ilustracoes": "./src/ilustracoes.ts"
+    "./ilustracoes": "./src/ilustracoes.ts",
+    "./rotina": "./src/rotina.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

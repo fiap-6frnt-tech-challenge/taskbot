@@ -1,20 +1,12 @@
+import type { CSSProperties } from "react";
 import type { SkillColorKey } from "@taskbot/design-tokens";
 import { cx } from "./cx";
 import { Icone, type NomeIcone } from "./icone";
+import type { StatusTarefa } from "./rotina";
 import s from "./selos.module.css";
 
-/** Estados gravados e situações calculadas da ocorrência (docs/regras-de-tarefas.md, seção 2). */
-export type StatusTarefa =
-  | "a_fazer"
-  | "em_andamento"
-  | "pausada"
-  | "pausada_ajuda"
-  | "aguardando"
-  | "em_revisao"
-  | "feita"
-  | "adiada"
-  | "cancelada"
-  | "nao_realizada";
+/** `--habilidade` com a cor forte da habilidade, para a faixa, a barra e o nível. */
+export const corDaHabilidade = (habilidade: SkillColorKey) => ({ "--habilidade": `var(--habilidade-${habilidade}-forte)` }) as CSSProperties;
 
 type Tom = "neutro" | "marca" | "feito" | "aguardando" | "ajuda" | "peca";
 
@@ -82,10 +74,15 @@ export function Carimbo({ tipo }: { tipo: TipoCarimbo }) {
  * Uma pílula por etapa: feitas cheias, a atual com contorno e as próximas no trilho.
  * O texto "Passo 3 de 5" fica na tela que usa a barra; aqui ele só vai para o leitor de tela.
  */
-export function BarraDeEtapas({ feitas, total }: { feitas: number; total: number }) {
+export function BarraDeEtapas({ feitas, total, habilidade = "estudos" }: { feitas: number; total: number; habilidade?: SkillColorKey }) {
   const atual = Math.min(feitas + 1, total);
   return (
-    <div role="img" aria-label={feitas >= total ? `Todas as ${total} etapas feitas` : `Passo ${atual} de ${total}`} className={s.etapas}>
+    <div
+      role="img"
+      aria-label={feitas >= total ? `Todas as ${total} etapas feitas` : `Passo ${atual} de ${total}`}
+      className={s.etapas}
+      style={corDaHabilidade(habilidade)}
+    >
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={cx(s.etapa, i < feitas && s.feita, i === feitas && s.atual)} />
       ))}

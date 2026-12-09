@@ -123,6 +123,8 @@ export const taskV2FromRow = (r: Row): Task => {
     ...(r.ends_on ? { endsOn: r.ends_on } : {}),
     ...(r.archived_at ? { archivedAt: new Date(r.archived_at) } : {}),
     ...(r.duration_minutes != null ? { durationMinutes: r.duration_minutes } : {}),
+    ...(r.updated_by ? { updatedBy: r.updated_by } : {}),
+    ...(r.updated_at ? { updatedAt: new Date(r.updated_at) } : {}),
     ...(r.choices != null ? { choices: r.choices } : {}) };
 };
 
@@ -144,9 +146,10 @@ export const occurrenceFromRow = (r: Row): TaskOccurrence => ({
 export const exceptionFromRow = (r: Row): OccurrenceException => {
   const changes = r.changes ? { ...r.changes } : undefined;
   if (changes && "duration_minutes" in changes) {
-    changes.durationMinutes = changes.duration_minutes;
+    changes.durationMinutes = changes.duration_minutes ?? undefined;
     delete changes.duration_minutes;
   }
+  if (changes && "time" in changes && changes.time === null) changes.time = undefined;
   return { familyId: r.family_id, childId: r.child_id, createdBy: r.created_by,
     taskId: r.task_id, date: r.date, kind: r.kind,
     ...(r.new_date ? { postponedTo: r.new_date } : {}), ...(changes ? { changes } : {}) };

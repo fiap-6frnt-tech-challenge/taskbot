@@ -160,7 +160,7 @@ export interface OccurrenceExceptionRepository {
   findByTaskAndDate(taskId: TaskId, date: string): Promise<OccurrenceException | null>;
   listByTaskIds(taskIds: TaskId[]): Promise<OccurrenceException[]>;
   /** Insere atomicamente sem duplicar a data prevista ou a data de destino na série. */
-  saveIfAbsent(exception: OccurrenceException, seriesTaskIds: TaskId[]): Promise<boolean>;
+  saveIfAbsent(exception: OccurrenceException, seriesTaskIds: TaskId[], expectedVersion?: number): Promise<boolean>;
   remove(taskId: TaskId, date: string, guardianId?: GuardianId): Promise<void>;
 }
 

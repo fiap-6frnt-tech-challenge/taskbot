@@ -158,8 +158,12 @@ export function createSupabaseDeps(db: SupabaseClient) {
       if (!ids.length) return [];
       return required(await db.from("occurrence_exceptions").select("*").in("task_id", ids)).map(exceptionFromRow);
     },
-    async saveIfAbsent(exception) {
-      if (exception.kind === "alterada") throw new DomainError("acao_nao_permitida", "Alteração diária não suportada por esta porta");
+    async saveIfAbsent(exception, _seriesTaskIds, expectedVersion) {
+      if (exception.kind === "alterada") {
+        if (expectedVersion === undefined || !exception.changes) throw new DomainError("dados_invalidos", "Versão e alterações são obrigatórias");
+        const changes = Object.fromEntries(Object.entries(exception.changes).map(([key, value]) => [key === "durationMinutes" ? "duration_minutes" : key, value ?? null]));
+        return required(await db.rpc("save_today_exception_if_absent", { task: exception.taskId, day: exception.date, expected_version: expectedVersion, changes }));
+      }
       return required(await db.rpc("save_exception_if_absent", { task: exception.taskId, day: exception.date, new_day: exception.postponedTo ?? null }));
     },
     async remove(taskId, date) { check(await db.rpc("restore_occurrence", { task: taskId, day: date })); },

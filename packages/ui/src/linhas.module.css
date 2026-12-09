@@ -1,0 +1,180 @@
+/* Figma: Cartão de tarefa › Listas e indicadores */
+.texto {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.legenda {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+:global([data-modo="atelie"]) .legenda {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Item da linha do tempo */
+.item {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 74px;
+  padding: 11px 13px 11px 18px;
+  border-radius: var(--raio-item);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-item-linha-do-tempo);
+  color: var(--cor-texto);
+}
+
+/* Espaço para o carimbo, que fica sobre o canto direito */
+.item:has(.carimboTorto) {
+  padding-right: 104px;
+}
+
+.faixa {
+  position: absolute;
+  top: var(--espaco-3);
+  bottom: var(--espaco-3);
+  left: 0;
+  width: 6px;
+  border-radius: 0 var(--raio-pilula) var(--raio-pilula) 0;
+  background: var(--habilidade);
+}
+
+.nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+:global([data-modo="atelie"]) .nome {
+  font-weight: 800;
+}
+
+/* O carimbo do Ateliê tem 18 px; aqui ele aparece com 13,5 px, torto */
+.carimboTorto {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%) rotate(12deg) scale(0.75);
+}
+
+/* Linha de missão (Laboratório): vidro de 62 px */
+.missao {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) 14px;
+  min-height: 62px;
+  padding: 10px 14px 10px 18px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--cor-superficie) 90%, transparent);
+  border-radius: var(--raio-item);
+  background: color-mix(in srgb, var(--cor-superficie) 74%, transparent);
+  box-shadow: var(--sombra-vidro);
+  backdrop-filter: blur(var(--desfoque-vidro));
+  color: var(--cor-texto);
+}
+
+.faixaReta {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background: var(--habilidade);
+}
+
+.horario {
+  min-width: 2.875rem;
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-titulo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.rotulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.acao {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 6.875rem;
+  margin-left: auto;
+}
+
+/* Linha de tarefa (pais): 64 px, separada por uma linha */
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.nomePais {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+  margin-left: auto;
+}
+
+/* Linha de aprovação */
+.aprovacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  color: var(--cor-texto);
+}
+
+.aprovacao .texto {
+  gap: 6px;
+}
+
+/* 24 px: o mínimo de alvo do WCAG 2.2; o Figma desenha 22 px */
+.caixa {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--cor-marca);
+  cursor: pointer;
+}
+
+.caixa:focus-visible {
+  outline: var(--foco-largura) solid var(--cor-foco);
+  outline-offset: var(--foco-afastamento);
+}

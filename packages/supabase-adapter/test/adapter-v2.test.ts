@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ExecutionDeps, TaskV2Deps, RedemptionDeps, ApproveCompletionDeps, BalanceDeps, AchievementDeps } from "@taskbot/domain";
-import { createSupabaseDeps, mapSupabaseError, occurrenceFromRow, taskV2FromRow } from "../src";
+import { createSupabaseDeps, exceptionFromRow, mapSupabaseError, occurrenceFromRow, taskV2FromRow } from "../src";
 
 const occurrence = { id: "occ", task_id: "task", child_id: "child", date: "2026-12-07", status: "aguardando",
   help_requested: false, step_index: 0, elapsed_seconds: 0, xp: 0, approval_seq: 0,
@@ -28,6 +28,24 @@ describe("adaptador Supabase v2", () => {
   it("mapeia a cópia da ocorrência e opção zero", () => {
     expect(occurrenceFromRow({ ...occurrence, choice: 0, xp: 25, approval_seq: 1 }))
       .toMatchObject({ title: "Cópia", choice: 0, xp: 25, approvalSeq: 1 });
+  });
+
+  it("mapeia o responsável e o horário da última alteração", () => {
+    expect(taskV2FromRow({ ...task, updated_by: "guardian", updated_at: "2026-12-07T12:00:00Z" }))
+      .toMatchObject({ updatedBy: "guardian", updatedAt: new Date("2026-12-07T12:00:00Z") });
+  });
+
+  it("envia alterações só de hoje com trava de versão e mantém campos removidos", async () => {
+    const rpc = vi.fn().mockResolvedValueOnce({ data: true, error: null });
+    const deps = createSupabaseDeps({ rpc } as unknown as SupabaseClient);
+    const exception = { familyId: "family", childId: "child", createdBy: "guardian", taskId: "old", date: "2026-12-07",
+      kind: "alterada" as const, changes: { title: "Hoje", time: undefined, durationMinutes: undefined } };
+    expect(await deps.exceptions.saveIfAbsent(exception, ["old"], 2)).toBe(true);
+    expect(rpc).toHaveBeenCalledWith("save_today_exception_if_absent", { task: "old", day: "2026-12-07", expected_version: 2,
+      changes: { title: "Hoje", time: null, duration_minutes: null } });
+    const result = exceptionFromRow({ family_id: "family", child_id: "child", created_by: "guardian", task_id: "old", date: "2026-12-07",
+      kind: "alterada", changes: { time: null, duration_minutes: null } });
+    expect(result.changes).toEqual({ time: undefined, durationMinutes: undefined });
   });
 
   it("usa o ID da versão devolvida pela RPC e preserva conflitos", async () => {

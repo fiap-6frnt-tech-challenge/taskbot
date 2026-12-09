@@ -76,6 +76,9 @@ export interface Task extends Omit<LegacyTask, "choiceGroup"> {
   archivedAt?: Date;
   durationMinutes?: number;
   choices?: [TaskChoice, TaskChoice, TaskChoice];
+  /** Quem gravou a versão por último e quando: "Esta tarefa foi alterada por Caio às 18h05". */
+  updatedBy?: GuardianId;
+  updatedAt?: Date;
 }
 
 export interface TaskOccurrence extends Omit<LegacyTaskCompletion, "id" | "status"> {
