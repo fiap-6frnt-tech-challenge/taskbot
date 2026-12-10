@@ -32,7 +32,7 @@ export default async function PainelPage({ searchParams }: PageProps<"/painel">)
     );
   }
   const alvo = { familyId, childId: crianca.childId };
-  const [hoje, robo] = "tasksV2" in deps ? await Promise.all([getTodayBoard(deps, alvo), getRobotPanel(deps, alvo)]) : [null, null];
+  const [hoje, robo] = await Promise.all([getTodayBoard(deps, alvo), getRobotPanel(deps, alvo)]);
   return (
     <PainelSemana
       semana={semana}

@@ -5,8 +5,6 @@ import { approveCompletion, cancelOccurrence, DomainError, postponeOccurrence, r
 import { exigirResponsavel, type Deps } from "@/infra/container";
 import type { AvisoDoPainel } from "./avisos";
 
-type DepsV2 = Extract<Deps, { tasksV2: unknown }>;
-
 const texto = (form: FormData, campo: string) => {
   const valor = form.get(campo);
   return typeof valor === "string" ? valor : "";
@@ -20,9 +18,8 @@ function voltar(form: FormData, aviso: AvisoDoPainel): never {
 }
 
 // status_invalido: a criança enviou, ou outro responsável decidiu, com a tela aberta; o painel recarregado mostra a linha atual
-async function executar(form: FormData, sucesso: AvisoDoPainel, acao: (deps: DepsV2, guardianId: string) => Promise<unknown>): Promise<never> {
+async function executar(form: FormData, sucesso: AvisoDoPainel, acao: (deps: Deps, guardianId: string) => Promise<unknown>): Promise<never> {
   const { deps, responsavel } = await exigirResponsavel("/painel");
-  if (!("tasksV2" in deps)) voltar(form, "indisponivel");
   try {
     await acao(deps, responsavel.id);
   } catch (e) {

@@ -3,12 +3,10 @@
 import { redirect } from "next/navigation";
 import { archiveTask, createTask, DomainError, latestTaskVersion, updateTask, type TaskFields } from "@taskbot/domain";
 import { exigirResponsavel, type Deps } from "@/infra/container";
-import { ERROS_DOS_CAMPOS, HORARIO_DO_PERIODO, horaCurta, lerTarefa, SEM_TAREFAS_V2, type EstadoDoEditor } from "./formulario";
+import { ERROS_DOS_CAMPOS, HORARIO_DO_PERIODO, horaCurta, lerTarefa, type EstadoDoEditor } from "./formulario";
 
 const INDISPONIVEL = "Não conseguimos salvar agora. Tente de novo daqui a pouco.";
 const SO_HOJE_FECHOU = "“Só hoje” não vale mais para esta tarefa: a de hoje já começou ou mudou. Recarregue a página e escolha de novo.";
-
-type DepsV2 = Extract<Deps, { tasksV2: unknown }>;
 
 /** Volta para a lista com os filtros que estavam abertos; só aceita /tarefas, para não virar redirecionamento aberto. */
 function destino(form: FormData, aviso: "salva=1" | "salva=hoje" | "arquivada=1") {
@@ -26,7 +24,7 @@ function lerVersao(form: FormData) {
 }
 
 /** "Esta tarefa foi alterada por Caio às 18h05. Recarregar e aplicar de novo?" */
-async function conflito(deps: DepsV2, guardianId: string, familyId: string, seriesId: string): Promise<EstadoDoEditor> {
+async function conflito(deps: Deps, guardianId: string, familyId: string, seriesId: string): Promise<EstadoDoEditor> {
   const atual = await latestTaskVersion(deps, { guardianId, seriesId });
   const [quem, familia] = await Promise.all([
     atual.updatedBy ? deps.guardians.findById(atual.updatedBy) : null,
@@ -44,7 +42,7 @@ async function conflito(deps: DepsV2, guardianId: string, familyId: string, seri
 }
 
 /** Cada falha vira mensagem: a Server Action nunca deixa o erro chegar como 500. */
-async function falha(e: unknown, deps: DepsV2, guardianId: string, familyId: string, seriesId?: string): Promise<EstadoDoEditor> {
+async function falha(e: unknown, deps: Deps, guardianId: string, familyId: string, seriesId?: string): Promise<EstadoDoEditor> {
   if (!(e instanceof DomainError)) {
     console.error(e);
     return { erro: INDISPONIVEL };
@@ -62,7 +60,6 @@ async function falha(e: unknown, deps: DepsV2, guardianId: string, familyId: str
 
 export async function salvarTarefa(_: EstadoDoEditor, form: FormData): Promise<EstadoDoEditor> {
   const { deps, responsavel } = await exigirResponsavel("/tarefas");
-  if (!("tasksV2" in deps)) return { erro: SEM_TAREFAS_V2 };
   const guardianId = responsavel.id;
   const versao = lerVersao(form);
   const soHoje = versao !== null && form.get("escopo") === "so_hoje";
@@ -84,7 +81,6 @@ export async function salvarTarefa(_: EstadoDoEditor, form: FormData): Promise<E
 
 export async function arquivarTarefa(_: EstadoDoEditor, form: FormData): Promise<EstadoDoEditor> {
   const { deps, responsavel } = await exigirResponsavel("/tarefas");
-  if (!("tasksV2" in deps)) return { erro: SEM_TAREFAS_V2 };
   const versao = lerVersao(form);
   if (!versao) return { erro: INDISPONIVEL };
   try {

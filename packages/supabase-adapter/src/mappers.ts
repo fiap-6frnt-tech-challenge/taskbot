@@ -87,9 +87,8 @@ export const rewardFromRow = (r: Row): Reward => ({
   title: r.title,
   icon: r.icon,
   cost: r.cost,
-  // shortcut: o banco v1 só tem `active`; `family_seal` e `archived_at` chegam com a migração v2 (S1-01) e o adaptador v2 (S1-03)
-  familySeal: r.family_seal ?? false,
-  ...(r.archived_at ? { archivedAt: new Date(r.archived_at) } : r.active === false ? { archivedAt: new Date(0) } : {}),
+  familySeal: r.family_seal,
+  ...(r.archived_at ? { archivedAt: new Date(r.archived_at) } : {}),
 });
 
 export const redemptionFromRow = (r: Row): Redemption => ({

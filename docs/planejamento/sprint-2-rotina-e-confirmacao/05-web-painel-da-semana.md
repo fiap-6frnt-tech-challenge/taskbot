@@ -45,7 +45,6 @@ As contagens e as regras de "Adiar" e "Hoje não" estão no [ADR-001](../../adr/
   - `getRobotPanel` monta o cartão do robô;
   - `postponeTargets` repete as regras do `postponeOccurrence`, para o Adiar só oferecer datas aceitas (até 7 dias depois da prevista);
   - `ChildWeek` ganhou `today`.
-- **Sem as portas v2 no adaptador Supabase** (até o S1-03), o painel mostra o resumo e as barras, e no lugar do "Hoje" e do robô aparece "Hoje e robô indisponíveis". As ações respondem com o mesmo aviso.
 - **Confirmar no painel** aprova com 1 toque: "Com ajuda" se a criança pediu ajuda, "Fez sozinho" nos outros casos. Escolher a autonomia fica na Fila (S2-06), e dá para corrigir depois.
 - **Tempo real:** `src/infra/tempo-real.tsx` assina os alertas da família (`subscribeToFamilyAlerts`) e chama `router.refresh()`. Ainda não foi testado contra o Supabase local.
 - **Nome do robô:** "Faísca" para todos, até o S2-08 trazer o `robot_name` para a entidade `Child`.

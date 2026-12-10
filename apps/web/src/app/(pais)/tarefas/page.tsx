@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { canEditOnlyToday, DomainError, latestTaskVersion, listTasks, taskEditCutoff, type DayPeriod, type Task } from "@taskbot/domain";
-import { EstadoDaTela } from "@taskbot/ui";
 import { exigirResponsavel } from "@/infra/container";
-import { EditorDeTarefa, enderecoDasTarefas, RotinaCombinada, SEM_TAREFAS_V2 } from "@/modules/tarefas";
+import { EditorDeTarefa, enderecoDasTarefas, RotinaCombinada } from "@/modules/tarefas";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Tarefas · TaskBot" };
@@ -13,13 +12,6 @@ const parametro = (valor: string | string[] | undefined) => (typeof valor === "s
 
 export default async function TarefasPage({ searchParams }: PageProps<"/tarefas">) {
   const { deps, responsavel } = await exigirResponsavel("/tarefas");
-  if (!("tasksV2" in deps)) {
-    return (
-      <main className="pagina">
-        <EstadoDaTela tipo="erro" titulo="Rotina combinada indisponível" texto={SEM_TAREFAS_V2} />
-      </main>
-    );
-  }
   const busca = await searchParams;
   const filtros = { crianca: parametro(busca.crianca), periodo: parametro(busca.periodo) };
   const guardianId = responsavel.id;

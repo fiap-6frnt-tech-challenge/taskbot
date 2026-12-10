@@ -5,9 +5,6 @@ import type { DayPeriod, Recurrence, Skill, Task, TaskFields, TaskStep, Weekday 
  * `lerTarefa` e quem valida é o domínio (`dados_invalidos` com o nome do campo).
  */
 
-// shortcut: o adaptador Supabase ainda não tem as portas v2 de tarefas; sai quando o S1-03 entregar
-export const SEM_TAREFAS_V2 = "A rotina combinada ainda não está ligada ao banco. Por enquanto, ela funciona no modo demonstração.";
-
 /** Os ícones Duotone de tarefa do Figma, na ordem da página "Ícones Duotone". */
 export const ICONES_DE_TAREFA = [
   { nome: "lapis", rotulo: "Lápis" },
