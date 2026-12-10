@@ -9,6 +9,7 @@ export * from "./week-board";
 export * from "./task-v2";
 export * from "./occurrence-views";
 export * from "./occurrence-date";
+export * from "./today-board";
 export * from "./execution";
 export * from "./alerts";
 export { completeTask } from "./complete-task";

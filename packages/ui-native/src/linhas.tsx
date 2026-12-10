@@ -91,7 +91,7 @@ export function LinhaDeMissao({ horario, titulo, icone, habilidade, detalhe, niv
 }
 
 /** Mesmo nome e props da `LinhaDeTarefa` de @taskbot/ui. As ações vêm em `acoes` (botões Mini). */
-export function LinhaDeTarefa({ titulo, icone, detalhe, status, acoes }: LinhaDeTarefaProps) {
+export function LinhaDeTarefa({ titulo, icone, detalhe, status, textoDoStatus, acoes }: LinhaDeTarefaProps) {
   const cores = useTokens();
   return (
     <View style={[styles.linha, { borderBottomColor: cores.borda }]}>
@@ -103,7 +103,7 @@ export function LinhaDeTarefa({ titulo, icone, detalhe, status, acoes }: LinhaDe
         </Texto>
       </View>
       <View style={styles.acoes}>
-        <SeloStatus status={status} />
+        <SeloStatus status={status} texto={textoDoStatus} />
         {acoes}
       </View>
     </View>

@@ -1,42 +1,76 @@
-import type { ChildWeek } from "@taskbot/domain";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { ChildWeek, RobotPanel, TodayBoard } from "@taskbot/domain";
+import { CartaoDeEstatistica, Mascote } from "@taskbot/ui";
+import { AVISOS, type AvisoDoPainel } from "./avisos";
+import { HojeDaCrianca } from "./hoje";
+import { CartaoDoRobo } from "./robo";
+import { SemanaComAgenda } from "./semana";
+import { periodoDaSemana } from "./textos";
+import s from "./painel.module.css";
 
-const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+export interface PainelSemanaProps {
+  semana: ChildWeek[];
+  crianca: ChildWeek;
+  hoje: TodayBoard;
+  robo: RobotPanel;
+  aviso?: AvisoDoPainel;
+  tempoReal?: ReactNode;
+}
 
-/** Painel da semana: feito, aguardando e pendente por filho e por dia. */
-export function PainelSemana({ semana }: { semana: ChildWeek[] }) {
+export function PainelSemana({ semana, crianca, hoje, robo, aviso, tempoReal }: PainelSemanaProps) {
+  const dia = crianca.days.find((d) => d.date === crianca.today);
+  const inicio = crianca.days[0]?.date;
+  const fim = crianca.days.at(-1)?.date;
   return (
-    <main className="pagina">
-      <h1>Como está a semana</h1>
-      {semana.map((filho) => (
-        <section key={filho.childId} className="cartao" style={{ marginBottom: 16 }}>
-          <h2>{filho.name}</h2>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Dia</th>
-                <th scope="col">Feito</th>
-                <th scope="col">Aguardando</th>
-                <th scope="col">Pendente</th>
-                <th scope="col">Não realizada</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filho.days.map((d, i) => (
-                <tr key={d.date}>
-                  <th scope="row">{DIAS[i]}</th>
-                  <td>{d.feito}</td>
-                  <td>{d.aguardando}</td>
-                  <td>{d.pendente}</td>
-                  <td>{d.naoRealizada}</td>
-                </tr>
+    <main className={s.pagina}>
+      {tempoReal}
+      <header className={s.cabecalho}>
+        <div>
+          {inicio && fim && <p className={s.sobrelinha}>Painel da semana · {periodoDaSemana(inicio, fim)}</p>}
+          <h1 className={s.titulo}>Como está a semana de {crianca.name}</h1>
+        </div>
+        {semana.length > 1 && (
+          <nav aria-label="Escolher criança">
+            <ul className={s.criancas}>
+              {semana.map((c) => (
+                <li key={c.childId}>
+                  <Link
+                    href={`/painel?crianca=${encodeURIComponent(c.childId)}`}
+                    className={s.crianca}
+                    aria-current={c.childId === crianca.childId ? "page" : undefined}
+                  >
+                    <span aria-hidden="true">
+                      <Mascote expressao="feliz" tamanho={34} />
+                    </span>
+                    {c.name}
+                  </Link>
+                </li>
               ))}
-            </tbody>
-          </table>
-          {filho.schoolEvents.length > 0 && (
-            <p>Agenda: {filho.schoolEvents.map((e) => `${e.title} (${e.date})`).join(", ")}</p>
-          )}
-        </section>
-      ))}
+            </ul>
+          </nav>
+        )}
+      </header>
+
+      {aviso && (
+        <p role="status" className={`${s.aviso} ${s[`aviso_${AVISOS[aviso].tipo}`]}`}>
+          {AVISOS[aviso].texto}
+        </p>
+      )}
+
+      <section aria-label="Resumo de hoje" className={s.resumo}>
+        <CartaoDeEstatistica valor={String(dia?.feito ?? 0)} rotulo="Feitas hoje" tom="feito" />
+        <CartaoDeEstatistica valor={String(dia?.aguardando ?? 0)} rotulo="Aguardando você" tom="aguardando" />
+        <CartaoDeEstatistica valor={String(dia?.pendente ?? 0)} rotulo="Pendentes" />
+        <CartaoDeEstatistica valor={String(hoje.summary.pediuAjuda)} rotulo="Pediu ajuda" tom="ajuda" />
+      </section>
+
+      <SemanaComAgenda nome={crianca.name} dias={crianca.days} hoje={crianca.today} eventos={crianca.schoolEvents} />
+
+      <div className={s.duasColunas}>
+        <HojeDaCrianca nome={crianca.name} crianca={crianca.childId} hoje={hoje} />
+        <CartaoDoRobo nome={crianca.name} robo={robo} />
+      </div>
     </main>
   );
 }

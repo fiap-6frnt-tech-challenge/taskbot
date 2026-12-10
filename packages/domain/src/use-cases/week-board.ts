@@ -28,6 +28,8 @@ export interface ChildWeek {
   name: string;
   days: DayStatus[];
   schoolEvents: SchoolEvent[];
+  /** No fuso da família. */
+  today: string;
 }
 
 /** Painel da semana (segunda a domingo) por filho: feito, aguardando e pendente. */
@@ -60,7 +62,7 @@ export async function getWeekBoard(deps: WeekBoardDeps, input: { familyId: Famil
         }
         return status;
       });
-      return { childId: child.id, name: child.name, days, schoolEvents };
+      return { childId: child.id, name: child.name, days, schoolEvents, today };
     }),
   );
 }

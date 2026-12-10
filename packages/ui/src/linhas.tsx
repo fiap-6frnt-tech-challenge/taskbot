@@ -59,7 +59,7 @@ export function LinhaDeMissao({ horario, titulo, icone, habilidade, detalhe, niv
 }
 
 /** Figma: Linha de tarefa (pais). Ações como Confirmar, Adiar e Hoje não vêm em `acoes` (botões Mini). */
-export function LinhaDeTarefa({ titulo, icone, detalhe, status, acoes }: LinhaDeTarefaProps) {
+export function LinhaDeTarefa({ titulo, icone, detalhe, status, textoDoStatus, acoes }: LinhaDeTarefaProps) {
   return (
     <div className={s.linha}>
       <Icone nome={icone} tamanho={42} />
@@ -68,7 +68,7 @@ export function LinhaDeTarefa({ titulo, icone, detalhe, status, acoes }: LinhaDe
         <p className={s.legenda}>{detalhe}</p>
       </div>
       <div className={s.acoes}>
-        <SeloStatus status={status} />
+        <SeloStatus status={status} texto={textoDoStatus} />
         {acoes}
       </div>
     </div>
