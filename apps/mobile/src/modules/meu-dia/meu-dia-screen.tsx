@@ -1,18 +1,20 @@
-import { getMyDay, type DayPeriod } from '@taskbot/domain';
-import { spacing } from '@taskbot/design-tokens';
-import { Botao, Cartao, Esqueleto, SeloStatus, Texto, useTokens } from '@taskbot/ui-native';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import type { DayPeriod } from '@taskbot/domain';
+import { pillRadius, spacing } from '@taskbot/design-tokens';
+import { Botao, Cartao, Esqueleto, Mascote, SeloStatus, Texto, useTokens } from '@taskbot/ui-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ALTURA_DAS_ABAS, LARGURA_MAXIMA } from '@/shared/layout';
-import { container, DEMO_CHILD_ID } from '@/infra/container';
-import { useAsync } from '@/infra/use-async';
+import { container } from '@/infra/container';
+import { useMeuDia } from '@/infra/preferencias-da-crianca';
+import { useCriancaDaSessao, useSessao } from '@/infra/sessao';
 
 const PERIODOS: Record<DayPeriod, string> = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
 
 /** Meu dia: linha do tempo manhã/tarde/noite com uma atividade em destaque. A tela completa é o S2-10. */
 export function MeuDiaScreen() {
-  const dia = useAsync(() => getMyDay(container.deps, { childId: DEMO_CHILD_ID }));
+  const { data: dia } = useMeuDia(useCriancaDaSessao());
+  const { trocarDePerfil } = useSessao();
   const cores = useTokens();
 
   return (
@@ -22,9 +24,22 @@ export function MeuDiaScreen() {
           <Esqueleto variante="cartao" />
         ) : (
           <>
-            <Texto papel="display" accessibilityRole="header">
-              Hoje, {dia.child.name}
-            </Texto>
+            <View style={styles.topo}>
+              <Texto papel="display" accessibilityRole="header" style={styles.titulo}>
+                Hoje, {dia.child.name}
+              </Texto>
+              {/* Trocar de perfil segurando o avatar (ADR-003); no leitor de tela, um toque duplo basta */}
+              <Pressable
+                onLongPress={() => void trocarDePerfil()}
+                accessibilityRole="button"
+                accessibilityLabel="Trocar de perfil"
+                accessibilityHint="Volta para Quem vai usar"
+                accessibilityActions={[{ name: 'activate' }]}
+                onAccessibilityAction={() => void trocarDePerfil()}
+                style={[styles.avatar, { backgroundColor: cores.marcaSuave }]}>
+                <Mascote expressao="feliz" tamanho={44} />
+              </Pressable>
+            </View>
             {container.demo && (
               <Texto papel="legenda" cor="textoSuave">
                 Modo demonstração
@@ -68,6 +83,8 @@ export function MeuDiaScreen() {
 const styles = StyleSheet.create({
   tela: { flex: 1, paddingBottom: ALTURA_DAS_ABAS },
   conteudo: { padding: spacing[4], gap: spacing[4], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
+  topo: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  avatar: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: pillRadius },
   destaque: { gap: spacing[2] },
   periodo: { gap: spacing[2] },
   item: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[2] },

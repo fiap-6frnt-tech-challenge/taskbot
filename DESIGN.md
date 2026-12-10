@@ -258,6 +258,7 @@ Mesmos nomes, props e textos de `@taskbot/ui` (seção 5). Aqui fica só o que m
   - `Dialogo` é um `Modal` transparente. O foco do leitor de tela vai para o título, e o botão Voltar do Android fecha.
   - `Aviso` não se fecha sozinho com o leitor de tela ligado, nem quando é erro.
   - Movimento (`Animated`) para com baixo estímulo ou com "Remover animações" do sistema (`reduceMotionChanged`).
-  - Ícones e mascote usam os mesmos SVG de `@taskbot/ui/ilustracoes`; `svgComCores` troca as variáveis pelas cores do tema.
+  - Ícones, mascote e `Logo` usam os mesmos SVG de `@taskbot/ui/ilustracoes`; `svgComCores` troca as variáveis pelas cores do tema.
+  - `CampoTexto` é um `TextInput` com rótulo, dica e erro (sem `Moldura`): o rótulo vira `accessibilityLabel` e a dica ou o erro, `accessibilityHint`.
 - **Vitrine:** histórias em `apps/storybook/src/nativos/`, seção **Nativos**. O decorador `comPreferencias` liga os globals de modo, tema, contraste e fonte ao provedor.
 - **Validar no aparelho**, além da seção 8: TalkBack (nome, papel e estado), fonte do sistema no máximo com o nível A+++ e os acentos na OpenDyslexic.

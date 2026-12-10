@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo } from "react";
 import { View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { ICONES, MASCOTE } from "@taskbot/ui/ilustracoes";
+import { ICONES, LOGO, MASCOTE } from "@taskbot/ui/ilustracoes";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { svgComCores } from "./svg";
 
@@ -53,6 +53,23 @@ export function Mascote({ expressao, tamanho = 120, descricao }: { expressao: Ex
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={descricao ?? DESCRICOES[expressao]} style={{ width: tamanho, height: alto }}>
       <SvgXml xml={xml} width={tamanho} height={alto} />
+    </View>
+  );
+}
+
+/** Logo do TaskBot (símbolo + "TaskBot✓"), como o `Logo` da web. O Figma usa 28 px de altura no cabeçalho do celular. */
+export function Logo({ altura = 28 }: { altura?: number }) {
+  const cores = useTokens();
+  const habilidades = useCoresDeHabilidade();
+  const largura = Math.round((altura * 272) / 68);
+  // A palavra pinta com a cor do texto do tema
+  const xml = useMemo(
+    () => `<svg viewBox="0 0 272 68" fill="none">${LOGO.simbolo}${svgComCores(LOGO.palavra, { cores, habilidades })}</svg>`,
+    [cores, habilidades],
+  );
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel="TaskBot" style={{ width: largura, height: altura }}>
+      <SvgXml xml={xml} width={largura} height={altura} />
     </View>
   );
 }

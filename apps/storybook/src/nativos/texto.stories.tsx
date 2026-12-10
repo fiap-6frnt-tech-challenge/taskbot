@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { Botao, Cartao, Icone, Mascote, Texto, type NomeIcone } from "@taskbot/ui-native";
+import { Botao, Cartao, Icone, Logo, Mascote, Texto, type NomeIcone } from "@taskbot/ui-native";
 import { Coluna, comPreferencias, Linha } from "./nativo";
 
 /**
@@ -65,6 +65,17 @@ export const Mascotes: Story = {
       <Mascote expressao="feliz" tamanho={90} />
       <Mascote expressao="pediuAjuda" tamanho={90} />
       <Mascote expressao="comemoraComFaiscas" tamanho={90} />
+    </Linha>
+  ),
+};
+
+/** Logo do app: símbolo e palavra; a palavra segue a cor do texto (tema escuro). Lido como "TaskBot". */
+export const LogoDoApp: Story = {
+  globals: { modo: "pais" },
+  render: () => (
+    <Linha>
+      <Logo />
+      <Logo altura={34} />
     </Linha>
   ),
 };

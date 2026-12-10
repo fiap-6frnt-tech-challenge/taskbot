@@ -1,0 +1,9 @@
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
+
+/** Cache das telas. Volta a buscar quando o app volta ao primeiro plano (no navegador, pelo foco da janela). */
+export const clienteDeConsultas = new QueryClient();
+
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (estado) => focusManager.setFocused(estado === 'active'));
+}
