@@ -162,6 +162,8 @@ export interface LinhaDeTarefaProps {
   /** "07:25 · Manhã · Responsável confirma". */
   detalhe: string;
   status: StatusTarefa;
+  /** Ex.: "Adiada para sex". */
+  textoDoStatus?: string;
   acoes?: ReactNode;
 }
 

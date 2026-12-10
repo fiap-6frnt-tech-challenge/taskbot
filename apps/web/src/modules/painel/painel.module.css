@@ -1,0 +1,449 @@
+/* Figma: Pais · Painel da semana — Desktop (26:1323), Tablet (27:1206) e Mobile (30:1142) */
+.pagina {
+  display: grid;
+  gap: var(--espaco-5);
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    gap: var(--espaco-6);
+    padding: 28px 36px;
+  }
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: end;
+  justify-content: space-between;
+}
+
+.sobrelinha {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+@media (min-width: 1200px) {
+  .titulo {
+    font-size: 2rem;
+  }
+}
+
+.criancas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crianca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 48px;
+  padding: 5px var(--espaco-4) 5px var(--espaco-2);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.crianca:hover {
+  border-color: var(--cor-marca);
+}
+
+/* A escolhida: contorno e fundo da marca, não só cor */
+.crianca[aria-current="page"] {
+  border-color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+  box-shadow: inset 0 0 0 1px var(--cor-marca);
+}
+
+.aviso {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-cartao);
+}
+
+.aviso_sucesso {
+  background: var(--cor-feito-suave);
+}
+
+.aviso_informacao {
+  background: var(--cor-marca-suave);
+}
+
+.aviso_erro {
+  background: var(--cor-erro-suave);
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+@media (min-width: 768px) {
+  .resumo {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+.resumo > * {
+  min-width: 0;
+}
+
+.cartao {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: 20px;
+}
+
+.tituloDoCartao {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.explicacao {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+}
+
+/* Semana: uma coluna por dia, a barra proporcional ao dia com mais tarefas */
+.barras {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .barras {
+    gap: 10px;
+  }
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.8125rem;
+}
+
+.rotuloDoDia,
+.rotuloDeHoje {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rotuloDeHoje {
+  color: var(--cor-marca);
+}
+
+@media (max-width: 767px) {
+  .rotuloDoDia,
+  .rotuloDeHoje {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.palavraHoje {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .palavraHoje {
+    display: inline;
+  }
+}
+
+.barra,
+.prevista,
+.barraVazia {
+  display: flex;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.barra {
+  flex-direction: column-reverse;
+  height: calc(var(--altura) * 6rem);
+  min-height: 12px;
+}
+
+.barra > * {
+  flex-basis: 0;
+}
+
+.prevista,
+.barraVazia {
+  height: 6rem;
+}
+
+.prevista {
+  background: var(--cor-marca-suave);
+}
+
+.barraVazia {
+  border: 1px dashed var(--cor-borda);
+}
+
+.parteFeito {
+  background: var(--cor-feito);
+}
+
+.parteAguardando {
+  background: var(--cor-aguardando);
+}
+
+.parteAFazer {
+  background: var(--cor-texto-suave);
+}
+
+.contagem {
+  color: var(--cor-texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.extra {
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.palavraLonga {
+  display: none;
+}
+
+.palavraCurta {
+  display: inline;
+}
+
+@media (min-width: 1200px) {
+  .palavraLonga {
+    display: inline;
+  }
+
+  .palavraCurta {
+    display: none;
+  }
+}
+
+.evento {
+  display: flex;
+  gap: var(--espaco-1);
+  align-items: center;
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: var(--raio-selo);
+  background: var(--cor-marca-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tituloDoEvento {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* No celular a coluna do dia é estreita demais para o título: a agenda vai para uma lista embaixo */
+.agendaCompacta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 767px) {
+  .dia .evento {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .agendaCompacta {
+    display: none;
+  }
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.legenda li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.amostra {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Hoje à esquerda e o robô à direita a partir de 1200 px; abaixo, um embaixo do outro */
+.duasColunas {
+  display: grid;
+  gap: var(--espaco-5);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .duasColunas {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+}
+
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linhas form {
+  display: contents;
+}
+
+.colunaDoRobo {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+.robo {
+  display: flex;
+  gap: var(--espaco-4);
+  align-items: center;
+}
+
+.robo > div {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.pecas {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peca {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px var(--espaco-2);
+  align-items: baseline;
+}
+
+.nomeDaHabilidade {
+  font-weight: 600;
+}
+
+.nivelDaPeca {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  text-align: end;
+}
+
+.trilho {
+  grid-column: 1 / -1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-trilho);
+}
+
+.preenchimento {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--habilidade);
+}
+
+.dominio {
+  grid-column: 1 / -1;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+}
+
+/* Diálogo do Adiar */
+.formularioDoDialogo {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.dias {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dias legend {
+  margin-bottom: var(--espaco-1);
+  padding: 0;
+  font-weight: 600;
+}
+
+.acoesDoDialogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--espaco-2) + 2px);
+  justify-content: flex-end;
+}
+
+@media (max-width: 767px) {
+  .acoesDoDialogo {
+    flex-direction: column-reverse;
+  }
+
+  .acoesDoDialogo > * {
+    width: 100%;
+  }
+}

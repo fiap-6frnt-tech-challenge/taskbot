@@ -6,7 +6,7 @@ import { occurrencesOn, type DayOccurrence, type TaskV2Deps } from "./task-v2";
 
 export type ViewDeps = Pick<TaskV2Deps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock"> & { schoolEvents: SchoolEventRepository; dayOrders: DayOrderRepository };
 
-async function loadChild(deps: ViewDeps, childId: ChildId) {
+export async function loadChildRoutine(deps: Pick<ViewDeps, "tasksV2" | "occurrences" | "exceptions">, childId: ChildId) {
   const assigned = await deps.tasksV2.listByChild(childId);
   const versions = await Promise.all([...new Set(assigned.map((t) => t.seriesId))].map((id) => deps.tasksV2.listBySeries(id)));
   const tasks = versions.flat();
@@ -23,7 +23,7 @@ export async function getMyDayV2(deps: ViewDeps, input: { childId: ChildId }) {
   if (!family) throw new DomainError("nao_encontrado", "Família não encontrada");
   const date = deps.clock.today(family.timezone);
   const [data, schoolEvents] = await Promise.all([
-    loadChild(deps, child.id), deps.schoolEvents.listByChildBetween(child.id, date, date),
+    loadChildRoutine(deps, child.id), deps.schoolEvents.listByChildBetween(child.id, date, date),
   ]);
   const periods: Record<DayPeriod, DayOccurrence[]> = { manha: [], tarde: [], noite: [] };
   for (const item of occurrencesOn(child.id, date, date, data.tasks, data.occurrences, data.exceptions)) periods[item.task.period].push(item);
@@ -67,7 +67,7 @@ export async function getWeekBoardV2(deps: ViewDeps, input: { familyId: FamilyId
   const children = await deps.children.listByFamily(input.familyId);
   return Promise.all(children.map(async (child) => {
     const [data, schoolEvents] = await Promise.all([
-      loadChild(deps, child.id), deps.schoolEvents.listByChildBetween(child.id, monday, sunday),
+      loadChildRoutine(deps, child.id), deps.schoolEvents.listByChildBetween(child.id, monday, sunday),
     ]);
     const days = Array.from({ length: 7 }, (_, i) => {
       const date = addDays(monday, i);
@@ -80,6 +80,6 @@ export async function getWeekBoardV2(deps: ViewDeps, input: { familyId: FamilyId
       }
       return count;
     });
-    return { childId: child.id, name: child.name, days, schoolEvents: schoolEvents as SchoolEvent[] };
+    return { childId: child.id, name: child.name, days, schoolEvents: schoolEvents as SchoolEvent[], today };
   }));
 }

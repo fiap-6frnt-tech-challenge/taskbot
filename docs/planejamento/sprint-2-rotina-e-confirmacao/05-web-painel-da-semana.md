@@ -32,8 +32,22 @@ As contagens e as regras de "Adiar" e "Hoje não" estão no [ADR-001](../../adr/
 
 ## Validação
 
-- [ ] Números do painel batem com o caso de uso (teste do domínio com a Família Souza)
-- [ ] A ocorrência cancelada não entra na conta, e a adiada conta na nova data
-- [ ] Adiar e "Hoje não" somem depois que a criança envia
-- [ ] Gráfico de barras compreensível só pelo texto (sem depender de cor)
-- [ ] Desktop, tablet e mobile conforme o Figma
+- [x] Números do painel batem com o caso de uso (teste do domínio com a Família Souza)
+- [x] A ocorrência cancelada não entra na conta, e a adiada conta na nova data
+- [x] Adiar e "Hoje não" somem depois que a criança envia
+- [x] Gráfico de barras compreensível só pelo texto (sem depender de cor)
+- [x] Desktop, tablet e mobile conforme o Figma, com a diferença no celular descrita em Cuidados
+
+## Cuidados
+
+- **Domínio:**
+  - `getTodayBoard` monta o "Hoje, …": as tarefas de hoje e também as que saíram do dia (adiadas e "Hoje não"), para o Desfazer;
+  - `getRobotPanel` monta o cartão do robô;
+  - `postponeTargets` repete as regras do `postponeOccurrence`, para o Adiar só oferecer datas aceitas (até 7 dias depois da prevista);
+  - `ChildWeek` ganhou `today`.
+- **Sem as portas v2 no adaptador Supabase** (até o S1-03), o painel mostra o resumo e as barras, e no lugar do "Hoje" e do robô aparece "Hoje e robô indisponíveis". As ações respondem com o mesmo aviso.
+- **Confirmar no painel** aprova com 1 toque: "Com ajuda" se a criança pediu ajuda, "Fez sozinho" nos outros casos. Escolher a autonomia fica na Fila (S2-06), e dá para corrigir depois.
+- **Tempo real:** `src/infra/tempo-real.tsx` assina os alertas da família (`subscribeToFamilyAlerts`) e chama `router.refresh()`. Ainda não foi testado contra o Supabase local.
+- **Nome do robô:** "Faísca" para todos, até o S2-08 trazer o `robot_name` para a entidade `Child`.
+- **No celular, diferente do Figma:** as barras da semana e as ações das linhas continuam aparecendo, porque sem elas o responsável não consegue agir pelo celular. A agenda vira uma lista embaixo das barras. Falta confirmar com o design.
+- `LinhaDeTarefa` (web e nativo) ganhou `textoDoStatus`, para "Adiada para sex".

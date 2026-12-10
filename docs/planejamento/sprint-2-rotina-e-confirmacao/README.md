@@ -14,7 +14,7 @@
 | 02 | ⏳ | Alertas persistidos e tempo real | Dev 1 | 1 dia | P0 | ✅ | [02-alertas-e-tempo-real.md](./02-alertas-e-tempo-real.md) |
 | 03 | ⏳ | App: acesso do responsável, perfis e PIN | Dev 1 | 1.5 dia | P0 | ✅ D15 | [03-app-acesso-e-perfis.md](./03-app-acesso-e-perfis.md) |
 | 04 | ⏳ | App: alertas e fila do responsável | Dev 1 | 1.5 dia | P0 | ⬅ 02, 03 | [04-app-area-do-responsavel.md](./04-app-area-do-responsavel.md) |
-| 05 | ⏳ | Web: Painel da semana | Dev 2 | 1.5 dia | P0 | ✅ D15 | [05-web-painel-da-semana.md](./05-web-painel-da-semana.md) |
+| 05 | 🟢 | Web: Painel da semana | Dev 2 | 1.5 dia | P0 | ✅ D15 | [05-web-painel-da-semana.md](./05-web-painel-da-semana.md) |
 | 06 | ⏳ | Web: Fila de confirmação | Dev 3 | 1 dia | P0 | ✅ D15 | [06-web-fila-de-confirmacao.md](./06-web-fila-de-confirmacao.md) |
 | 07 | ⏳ | Web: Tarefas (rotina combinada), com "Só hoje" | Dev 2 | 2.5 dias | P0 (0.5 P1) | ✅ D15 | [07-web-tarefas.md](./07-web-tarefas.md) |
 | 08 | ⏳ | Web: Família e agenda escolar | Dev 2 | 1.5 dia | P0 | ✅ | [08-web-familia-e-agenda.md](./08-web-familia-e-agenda.md) |
