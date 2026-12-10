@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDays, toIsoDate, type Alert, type AlertRepository } from "@taskbot/domain";
 import { schoolEventFromRow } from "./mappers";
+import { mapSupabaseError } from "./errors";
 
 function checked<T>(result: { data: T; error: { message: string } | null }): T {
-  if (result.error) throw new Error(result.error.message);
+  if (result.error) throw mapSupabaseError(result.error);
   return result.data;
 }
 

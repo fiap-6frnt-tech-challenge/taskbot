@@ -15,7 +15,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(147);
+select plan(157);
 
 -- ---------------------------------------------------------------------------
 -- Apoio dos testes (some no rollback)
@@ -63,6 +63,8 @@ create function teste.rpcs_do_responsavel() returns text[] language sql immutabl
     'approve_completion(null::uuid, null::autonomy)', 'approve_in_batch(null::uuid[], null::autonomy)',
     'review_completion(null::uuid)', 'undo_approval(null::uuid)', 'correct_autonomy(null::uuid, null::autonomy)',
     'postpone_occurrence(null::uuid, null::date, null::date)', 'cancel_occurrence(null::uuid, null::date)',
+    'save_exception_if_absent(null::uuid, null::date, null::date)', 'restore_occurrence(null::uuid, null::date)',
+    'save_today_exception_if_absent(null::uuid, null::date, null::integer, null::jsonb)',
     'update_task(null::uuid, null::integer, null::jsonb)', 'archive_task(null::uuid, null::integer)',
     'decide_redemption(null::uuid, null::boolean)', 'complete_redemption(null::uuid)',
     'set_child_pin(null::uuid, null::text)', 'create_invite(null::text)', 'revoke_invite(null::uuid)']
@@ -71,7 +73,7 @@ create function teste.rpcs_da_crianca() returns text[] language sql immutable as
   select array[
     'choose_option(null::uuid, null::date, null::smallint)', 'start_task(null::uuid, null::date)',
     'advance_step(null::uuid, null::integer)', 'pause_task(null::uuid, null::integer)', 'resume_task(null::uuid)',
-    'request_help()', 'submit_task(null::uuid, null::date)',
+    'request_help()', 'request_help_with_elapsed(null::uuid, null::date, null::integer, null::integer)', 'submit_task(null::uuid, null::date)',
     'reorder_day(null::date, null::day_period, null::uuid[])', 'request_redemption(null::uuid)',
     'cancel_redemption(null::uuid)', 'mark_achievement_seen(null::text[])']
 $$;
@@ -163,7 +165,7 @@ select is_empty(
       where schemaname = 'public'
         and coalesce(qual, '') || coalesce(with_check, '') not like '%is_guardian%'
         and coalesce(qual, '') || coalesce(with_check, '') not like '%current_child_id%'
-        and coalesce(qual, '') || coalesce(with_check, '') not like '%auth.uid%' $$,
+        and coalesce(qual, '') || coalesce(with_check, '') not like '%uid()%' $$,
   'nenhuma política compara só a família');
 select is_empty(
   $$ select t.tablename from pg_tables t
@@ -292,8 +294,15 @@ select throws_ok(
 select teste.como('91', true);
 select is((start_task(teste.u('d1'), teste.hoje())).status::text, 'em_andamento', 'Começar leva a Em andamento');
 select is((start_task(teste.u('d1'), teste.hoje())).step_index::integer, 0, 'Começar de novo devolve o estado atual');
+select pause_task(teste.occ('d1'), 22);
+select resume_task(teste.occ('d1'));
 select is((advance_step(teste.occ('d1'), 0)).step_index::integer, 1, 'Fiz este passo avança');
+select is((select elapsed_seconds from task_completions where id = teste.occ('d1')), 0, 'avançar reinicia o tempo da etapa');
+select pause_task(teste.occ('d1'), 42);
+select resume_task(teste.occ('d1'));
 select is((advance_step(teste.occ('d1'), 0)).step_index::integer, 1, 'dois toques avançam uma etapa só');
+select is((select elapsed_seconds from task_completions where id = teste.occ('d1')), 42, 'repetir toque não reinicia o tempo da etapa atual');
+select throws_ok($$ select advance_step(teste.occ('d1'), 2) $$, 'P0001', 'acao_nao_permitida', 'não se salta uma etapa');
 select throws_ok($$ select submit_task(teste.u('d1'), teste.hoje()) $$, 'P0001', 'acao_nao_permitida',
   'Terminei antes da última etapa');
 select advance_step(teste.occ('d1'), 1);
@@ -363,7 +372,8 @@ select is((choose_option(teste.u('d5'), teste.hoje(), 2::smallint)).title, 'Ajud
 select start_task(teste.u('d5'), teste.hoje());
 select throws_ok($$ select choose_option(teste.u('d5'), teste.hoje(), 0::smallint) $$, 'P0001', 'status_invalido',
   'depois de Começar, a escolha não muda');
-select is((request_help(teste.u('d5'), teste.hoje(), 1)).status::text, 'pausada', 'pedir ajuda em andamento pausa');
+select is((request_help_with_elapsed(teste.u('d5'), teste.hoje(), 1, 42)).status::text, 'pausada', 'pedir ajuda em andamento pausa');
+select is((select elapsed_seconds from task_completions where id = teste.occ('d5')), 42, 'pedido de ajuda guarda o tempo');
 select request_help(teste.u('d5'), teste.hoje(), 1);
 select request_help();
 select request_help();
@@ -450,6 +460,10 @@ select is(teste.erro($$ select postpone_occurrence(teste.u('d8'), teste.hoje() -
 select throws_ok($$ select cancel_occurrence(teste.u('d1'), teste.hoje()) $$, 'P0001', 'status_invalido',
   '"Hoje não" depois que a criança enviou');
 select is((cancel_occurrence(teste.u('d7'), teste.hoje())).kind::text, 'cancelada', 'Hoje não');
+select is(save_exception_if_absent(teste.u('d7'), teste.hoje(), null), false, 'inserção condicional preserva exceção');
+select restore_occurrence(teste.u('d7'), teste.hoje());
+select is(save_exception_if_absent(teste.u('d7'), teste.hoje(), null), true, 'ocorrência restaurada aceita nova exceção');
+select is(save_exception_if_absent(teste.u('d7'), teste.hoje(), null), false, 'repetir inserção condicional preserva exceção');
 select teste.como('91', true);
 select is(teste.erro($$ select submit_task(teste.u('d6'), teste.hoje()) $$),
   '{"erro": "acao_nao_permitida", "motivo": "fora_do_dia"}'::jsonb, 'a adiada sai do dia de hoje');
@@ -488,8 +502,16 @@ select is(teste.erro($$ select update_task(teste.u('d1'), 1, '{"title": "Mochila
 select results_eq(
   $$ select starts_on, version from update_task(teste.u('d9'), 1, '{"title": "Arrumar a cama sozinha"}') $$,
   $$ values (teste.hoje(), 1) $$, 'a de hoje sem registro: o corte é hoje (E1)');
-select is((update_task((select id from tasks where series_id = teste.u('d9') and ends_on is null), 1,
-                       '{"title": "Arrumar a cama hoje", "pieces": 2}', 'so_hoje')).title,
+select is(save_today_exception_if_absent((select id from tasks where series_id = teste.u('d9') and ends_on is null),
+                       teste.hoje(), 1, '{"title": "Arrumar a cama hoje", "pieces": 2}'), true,
+  'a alteração de hoje é inserida uma vez');
+select is(save_today_exception_if_absent((select id from tasks where series_id = teste.u('d9') and ends_on is null),
+                       teste.hoje(), 1, '{"title": "Outra mudança"}'), false,
+  'uma segunda alteração não sobrescreve a primeira');
+select throws_ok($$ select save_today_exception_if_absent((select id from tasks where series_id = teste.u('d9') and ends_on is null),
+                       teste.hoje(), 99, '{"title": "Outra mudança"}') $$, 'P0001', 'conflito_de_versao',
+  'uma versão desatualizada não altera a ocorrência');
+select is((select title from tasks where series_id = teste.u('d9') and ends_on is null),
   'Arrumar a cama sozinha', '"Só hoje" não muda a tarefa (A09)');
 select is(teste.erro($$ select update_task(teste.u('d2'), 1, '{"title": "Escovar bem"}', 'so_hoje') $$),
   '{"erro": "acao_nao_permitida", "motivo": "crianca_ja_mexeu"}'::jsonb, '"Só hoje" depois que a criança mexeu');

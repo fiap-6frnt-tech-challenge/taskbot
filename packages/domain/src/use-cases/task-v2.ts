@@ -99,7 +99,7 @@ export async function createTask(deps: TaskV2Deps, input: TaskActor & { task: Ta
   validate(input.task, today);
   const id = deps.ids.next();
   const task: Task = { ...normalize(input.task), id, seriesId: id, startsOn: today, version: 1, updatedBy: input.guardianId, updatedAt: deps.clock.now() };
-  await deps.tasksV2.insert(task);
+  await deps.tasksV2.insert(task, input.guardianId);
   return task;
 }
 
@@ -133,7 +133,6 @@ export function onlyTodayChanges(task: Task, next: TaskFields): TodayChanges | n
     || Boolean(n.freeOrder) !== Boolean(task.freeOrder) || recurrence(n.recurrence) !== recurrence(task.recurrence) || choices(n) !== choices(task)) return null;
   const changes: TodayChanges = {};
   for (const field of ["title", "icon", "period", "time", "durationMinutes", "pieces"] as const) {
-    // shortcut: tirar o horário ou os minutos "só hoje" grava `undefined`, que o jsonb descarta; o adaptador Supabase (S1-03) precisa gravar null
     if (n[field] !== task[field]) Object.assign(changes, { [field]: n[field] });
   }
   if (steps(n) !== steps(task)) changes.steps = n.steps;
@@ -163,7 +162,7 @@ export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: 
     if (!changes || !await onlyTodayOpen(deps, old, today)) throw new DomainError("acao_nao_permitida", "Só hoje indisponível");
     if (!Object.keys(changes).length) return old;
     const exception: OccurrenceException = { familyId: old.familyId, childId: old.childId, createdBy: input.guardianId, taskId: old.id, date: today, kind: "alterada", changes };
-    if (!await deps.exceptions.saveIfAbsent(exception, [old.id])) throw new DomainError("acao_nao_permitida", "Só hoje indisponível");
+    if (!await deps.exceptions.saveIfAbsent(exception, [old.id], input.version)) throw new DomainError("acao_nao_permitida", "Só hoje indisponível");
     return old;
   }
   if (input.applyTo !== "daqui_para_frente") throw new DomainError("acao_nao_permitida", "Escopo inválido");
@@ -173,8 +172,9 @@ export async function updateTask(deps: TaskV2Deps, input: TaskActor & { taskId: 
   const edited = { updatedBy: input.guardianId, updatedAt: deps.clock.now() };
   const result: Task = { ...normalize(input.task), id: split ? deps.ids.next() : old.id, seriesId: old.seriesId, startsOn: split ? cut : old.startsOn, version: split ? 1 : old.version + 1, ...edited };
   const previous = split ? { ...old, endsOn: addDays(cut, -1), version: old.version + 1, ...edited } : result;
-  if (!await deps.tasksV2.replaceVersion(input.version, previous, split ? result : undefined)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
-  return result;
+  const saved = await deps.tasksV2.replaceVersion(input.version, previous, split ? result : undefined, input.guardianId);
+  if (!saved) throw new DomainError("conflito_de_versao", "Tarefa alterada");
+  return saved;
 }
 
 export async function archiveTask(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; version: number }): Promise<void> {
@@ -184,7 +184,7 @@ export async function archiveTask(deps: TaskV2Deps, input: TaskActor & { taskId:
   const cut = await cutDate(deps, old, await familyToday(deps, old.familyId));
   const now = deps.clock.now();
   const archived = { ...old, endsOn: addDays(cut, -1), archivedAt: now, version: old.version + 1, updatedBy: input.guardianId, updatedAt: now };
-  if (!await deps.tasksV2.replaceVersion(input.version, archived)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
+  if (!await deps.tasksV2.replaceVersion(input.version, archived, undefined, input.guardianId)) throw new DomainError("conflito_de_versao", "Tarefa alterada");
 }
 
 /** A versão mais recente da série, mesmo arquivada: é a que o "Editar" abre e a que diz quem mexeu por último. */
@@ -268,5 +268,5 @@ export async function restoreOccurrence(deps: TaskV2Deps, input: TaskActor & { t
   const [exception, occurrence] = await Promise.all([deps.exceptions.findByTaskAndDate(task.id, input.date), deps.occurrences.findByTaskAndDate(task.id, input.date)]);
   if (!exception) return;
   if (exception.kind === "alterada" || occurrence?.status === "aguardando" || occurrence?.status === "feita") throw new DomainError("status_invalido", "Não é possível desfazer");
-  await deps.exceptions.remove(task.id, input.date);
+  await deps.exceptions.remove(task.id, input.date, input.guardianId);
 }
