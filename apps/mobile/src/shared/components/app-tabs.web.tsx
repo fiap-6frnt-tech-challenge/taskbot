@@ -1,7 +1,7 @@
 import { Tabs, TabList, TabTrigger, TabSlot, type TabTriggerSlotProps, type TabListProps } from 'expo-router/ui';
 import { Texto, useTokens } from '@taskbot/ui-native';
 import { pillRadius, radius, spacing } from '@taskbot/design-tokens';
-import { Pressable, View, StyleSheet, type PressableProps } from 'react-native';
+import { Pressable, View, StyleSheet, useWindowDimensions, type PressableProps } from 'react-native';
 
 import { LARGURA_MAXIMA } from '@/shared/layout';
 import type { Aba as DadosDaAba } from './app-tabs';
@@ -14,7 +14,7 @@ export default function AppTabs({ abas }: { abas: DadosDaAba[] }) {
         <ListaDeAbas>
           {abas.map((aba) => (
             <TabTrigger key={aba.name} name={aba.name} href={aba.href} asChild>
-              <Aba>{aba.rotulo}</Aba>
+              <Aba contador={aba.contador}>{aba.rotulo}</Aba>
             </TabTrigger>
           ))}
         </ListaDeAbas>
@@ -25,27 +25,36 @@ export default function AppTabs({ abas }: { abas: DadosDaAba[] }) {
   );
 }
 
-function Aba({ children, isFocused, ...props }: TabTriggerSlotProps) {
+function Aba({ children, isFocused, contador, ...props }: TabTriggerSlotProps & { contador?: number }) {
   const cores = useTokens();
+  const estreita = useWindowDimensions().width < LARGURA_ESTREITA;
   // O tipo de ref do TabTrigger não bate com o do Pressable no Expo SDK 58
   return (
     <Pressable
       {...(props as PressableProps)}
       accessibilityRole="tab"
-      accessibilityState={{ selected: !!isFocused }}
-      style={[styles.aba, { backgroundColor: isFocused ? cores.marcaSuave : 'transparent' }]}>
+      aria-selected={!!isFocused}
+      style={[styles.aba, estreita && styles.abaEstreita, { backgroundColor: isFocused ? cores.marcaSuave : 'transparent' }]}>
       <Texto papel="legenda" cor={isFocused ? 'texto' : 'textoSuave'}>
         {children}
       </Texto>
+      {!!contador && (
+        <View style={[styles.contador, { backgroundColor: cores.marca }]}>
+          <Texto papel="legenda" cor="sobreMarca">
+            {contador}
+          </Texto>
+        </View>
+      )}
     </Pressable>
   );
 }
 
 function ListaDeAbas(props: TabListProps) {
   const cores = useTokens();
+  const estreita = useWindowDimensions().width < LARGURA_ESTREITA;
   return (
     <View {...props} accessibilityRole="tablist" style={styles.lista}>
-      <View style={[styles.barra, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
+      <View style={[styles.barra, estreita && styles.barraEstreita, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
         <Texto papel="corpoForte" style={styles.marca}>
           TaskBot
         </Texto>
@@ -54,6 +63,8 @@ function ListaDeAbas(props: TabListProps) {
     </View>
   );
 }
+
+const LARGURA_ESTREITA = 480;
 
 const styles = StyleSheet.create({
   lista: {
@@ -74,6 +85,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.pais.card,
   },
+  barraEstreita: { paddingHorizontal: spacing[3] },
   marca: { marginRight: 'auto' },
-  aba: { justifyContent: 'center', minHeight: 48, paddingHorizontal: spacing[4], borderRadius: pillRadius },
+  aba: { flexDirection: 'row', alignItems: 'center', gap: spacing[2], minHeight: 48, paddingHorizontal: spacing[4], borderRadius: pillRadius },
+  abaEstreita: { paddingHorizontal: spacing[3] },
+  contador: { minWidth: 22, alignItems: 'center', paddingHorizontal: 6, borderRadius: pillRadius },
 });

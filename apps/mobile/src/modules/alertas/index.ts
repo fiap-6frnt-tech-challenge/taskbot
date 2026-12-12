@@ -1,3 +1,2 @@
-// Alertas (S2-04).
-// Rotas e outros módulos importam só deste index.ts, nunca dos arquivos internos.
-export {};
+export { AlertasScreen } from './alertas-screen';
+export { useAlertas } from './consultas';
