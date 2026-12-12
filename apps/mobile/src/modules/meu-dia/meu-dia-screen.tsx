@@ -61,14 +61,14 @@ export function MeuDiaScreen() {
                 <Texto papel="titulo2" accessibilityRole="header">
                   {PERIODOS[periodo]}
                 </Texto>
-                {dia.periods[periodo].map(({ task, completion }) => (
+                {dia.periods[periodo].map(({ task, situation }) => (
                   <View key={task.id} style={styles.item}>
                     <Texto style={styles.titulo}>
                       {task.time ? `${task.time} · ` : ''}
                       {task.title}
                     </Texto>
-                    {completion?.status === 'feita' && <SeloStatus status="feita" />}
-                    {completion?.status === 'aguardando' && <SeloStatus status="aguardando" />}
+                    {situation === 'feita' && <SeloStatus status="feita" />}
+                    {situation === 'aguardando' && <SeloStatus status="aguardando" />}
                   </View>
                 ))}
               </View>

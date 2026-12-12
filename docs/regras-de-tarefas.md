@@ -17,7 +17,7 @@ Este documento descreve como uma tarefa nasce, muda de estado e entra no histór
 | --- | --- | --- |
 | Tarefa | O combinado criado pelo responsável: título, etapas, recorrência, horário, confirmação, peças e criança | `Task` |
 | Versão | Cada edição "Daqui para frente" de uma tarefa que já tem dias passados cria uma versão nova da mesma série. Em cada dia, vale uma versão só | `Task` com o mesmo `seriesId`, de `startsOn` a `endsOn` |
-| Ocorrência | A tarefa num dia, para uma criança. É calculada pela recorrência e gravada na primeira ação | `TaskOccurrence` (hoje, `TaskCompletion`) |
+| Ocorrência | A tarefa num dia, para uma criança. É calculada pela recorrência e gravada na primeira ação | `TaskOccurrence` (tabela `task_completions`) |
 | Data prevista | O dia em que a recorrência põe a ocorrência. Junto com a tarefa, é a identidade da ocorrência | `date` |
 | Data efetiva | A data prevista, ou a nova data, se a ocorrência foi adiada. "Ocorrência de hoje" é a que tem a data efetiva hoje | calculada |
 | Exceção | Mudança num dia só: adiar, cancelar ("Hoje não") ou alterar só hoje | `OccurrenceException` |

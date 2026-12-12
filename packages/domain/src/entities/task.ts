@@ -1,4 +1,4 @@
-import type { ChildId, CompletionId, FamilyId, GuardianId, OccurrenceId, TaskId } from "./ids";
+import type { ChildId, FamilyId, GuardianId, OccurrenceId, TaskId } from "./ids";
 import type { Autonomy } from "./autonomy";
 import type { Skill } from "./skill";
 
@@ -19,8 +19,18 @@ export interface TaskStep {
   durationSeconds?: number;
 }
 
-/** Formato anterior, mantido apenas para os fluxos que serão trocados na S1-03/S1-05. */
-export interface LegacyTask {
+export type OccurrenceStatus = "a_fazer" | "em_andamento" | "pausada" | "aguardando" | "em_revisao" | "feita";
+export type DaySituation = OccurrenceStatus | "adiada" | "cancelada" | "nao_realizada";
+export type ExceptionKind = "adiada" | "cancelada" | "alterada";
+export type EditScope = "daqui_para_frente" | "so_hoje";
+
+export interface TaskChoice {
+  title: string;
+  icon: string;
+  hint?: string;
+}
+
+export interface Task {
   id: TaskId;
   familyId: FamilyId;
   childId: ChildId;
@@ -36,39 +46,6 @@ export interface LegacyTask {
   pieces: number;
   /** "Eu escolho": a criança pode trocar a ordem. */
   freeOrder: boolean;
-  /** "Eu escolho": grupo de 3 opções, a criança escolhe 1. */
-  choiceGroup?: string;
-}
-
-export type LegacyCompletionStatus = OccurrenceStatus;
-
-/** Registro de uma tarefa feita num dia. */
-export interface LegacyTaskCompletion {
-  id: CompletionId;
-  taskId: TaskId;
-  childId: ChildId;
-  date: string; // AAAA-MM-DD
-  status: LegacyCompletionStatus;
-  /** A criança pediu ajuda durante a tarefa. */
-  helpRequested: boolean;
-  autonomy?: Autonomy;
-  approvedBy?: GuardianId;
-  approvedAt?: Date;
-}
-
-/** Contratos v2 para as ocorrências, independentes do adaptador legado. */
-export type OccurrenceStatus = "a_fazer" | "em_andamento" | "pausada" | "aguardando" | "em_revisao" | "feita";
-export type DaySituation = OccurrenceStatus | "adiada" | "cancelada" | "nao_realizada";
-export type ExceptionKind = "adiada" | "cancelada" | "alterada";
-export type EditScope = "daqui_para_frente" | "so_hoje";
-
-export interface TaskChoice {
-  title: string;
-  icon: string;
-  hint?: string;
-}
-
-export interface Task extends Omit<LegacyTask, "choiceGroup"> {
   seriesId: TaskId;
   startsOn: string;
   endsOn?: string;
@@ -81,9 +58,17 @@ export interface Task extends Omit<LegacyTask, "choiceGroup"> {
   updatedAt?: Date;
 }
 
-export interface TaskOccurrence extends Omit<LegacyTaskCompletion, "id" | "status"> {
+export interface TaskOccurrence {
   id: OccurrenceId;
+  taskId: TaskId;
+  childId: ChildId;
+  date: string; // AAAA-MM-DD
   status: OccurrenceStatus;
+  /** A criança pediu ajuda durante a tarefa. */
+  helpRequested: boolean;
+  autonomy?: Autonomy;
+  approvedBy?: GuardianId;
+  approvedAt?: Date;
   stepIndex: number;
   elapsedSeconds: number;
   xp: number;

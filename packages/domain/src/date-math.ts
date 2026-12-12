@@ -1,4 +1,4 @@
-import type { LegacyTask, Weekday } from "./entities";
+import type { Task, Weekday } from "./entities";
 
 export function toIsoDate(date: Date, timezone?: string): string {
   if (timezone) {
@@ -29,7 +29,7 @@ export function weekdayOn(iso: string): Weekday {
 }
 
 /** A tarefa acontece nesse dia? */
-export function occursOn(task: Pick<LegacyTask, "recurrence">, iso: string): boolean {
+export function occursOn(task: Pick<Task, "recurrence">, iso: string): boolean {
   const r = task.recurrence;
   switch (r.kind) {
     case "uma_vez":

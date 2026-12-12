@@ -8,6 +8,6 @@ Um job no banco verifica a agenda a cada hora, no fuso de cada família, e grava
 
 Web e app podem compartilhar `subscribeToFamilyAlerts(clienteAutenticado, familyId, invalidar, onError)`, exportado por `@taskbot/supabase-adapter`. A função chama `invalidar` após a assinatura e a cada mudança; ao reconectar, invalida novamente. Ela retorna uma função para encerrar a assinatura. A RLS, e não apenas o filtro da assinatura, protege os dados entre famílias.
 
-O antigo `GuardianNotifier` do adaptador Supabase não envia mais broadcast: a criação do alerta é responsabilidade das RPCs. A ligação dos fluxos existentes às RPCs faz parte da S1-03; as telas e suas consultas ficam nas S2-04 e S3-06. Em memória, o notificador continua criando alertas para o modo de demonstração.
+O antigo `GuardianNotifier` do adaptador Supabase não envia mais broadcast: a criação do alerta é responsabilidade das RPCs. Os fluxos chamam essas RPCs desde o S1-03; as telas e suas consultas ficam nas S2-04 e S3-06. Em memória, o notificador continua criando alertas para o modo de demonstração.
 
 Para conferir as regras SQL com o banco local atualizado, rode `pnpm dlx supabase test db`. O teste `supabase/tests/alertas-e-tempo-real.test.sql` é transacional. `supabase db reset` apaga os dados locais; faça-o somente quando for apropriado para o ambiente.
