@@ -8,6 +8,8 @@ import { svgComCores } from "./svg";
 export type NomeIcone = keyof typeof ICONES;
 export type ExpressaoMascote = keyof typeof MASCOTE;
 
+export const ehNomeDeIcone = (nome: string): nome is NomeIcone => Object.hasOwn(ICONES, nome);
+
 /** Tamanho do ícone quando quem o contém decide (o Botão usa 24 px e 28 px no Grande). */
 export const TamanhoDoIcone = createContext<number | undefined>(undefined);
 

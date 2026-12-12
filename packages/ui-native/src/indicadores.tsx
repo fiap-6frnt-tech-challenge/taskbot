@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { pillRadius, radius, spacing } from "@taskbot/design-tokens";
 import { textoDePecas, type CartaoDeEstatisticaProps } from "@taskbot/ui/rotina";
 import { comAlfa, fundoPressionado, sombra, useAnelDeFoco } from "./estilos";
@@ -7,7 +7,7 @@ import { usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
 
 /** Mesmo nome e props do `CartaoDeEstatistica` de @taskbot/ui. Pais: rótulo em cima; criança: vidro, número em cima. */
-export function CartaoDeEstatistica({ valor, rotulo, tom }: CartaoDeEstatisticaProps) {
+export function CartaoDeEstatistica({ valor, rotulo, tom, style }: CartaoDeEstatisticaProps & { style?: StyleProp<ViewStyle> }) {
   const cores = useTokens();
   const { modo } = usePreferencias();
   const pais = modo === "pais";
@@ -38,6 +38,7 @@ export function CartaoDeEstatistica({ valor, rotulo, tom }: CartaoDeEstatisticaP
               backgroundColor: comAlfa(cores.superficie, 0.74),
               boxShadow: sombra("vidro", cores),
             },
+        style,
       ]}
     >
       {pais ? legenda : numero}

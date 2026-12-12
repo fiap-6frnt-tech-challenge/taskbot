@@ -82,7 +82,8 @@ export function Botao({
     <Pressable
       {...props}
       accessibilityRole="button"
-      accessibilityState={{ disabled: desabilitado || carregando, busy: carregando }}
+      aria-disabled={desabilitado || carregando}
+      aria-busy={carregando}
       disabled={desabilitado}
       onPress={carregando ? undefined : onPress}
       onFocus={foco.onFocus}
