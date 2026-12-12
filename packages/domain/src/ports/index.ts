@@ -15,8 +15,6 @@ import type {
   Reward,
   RewardId,
   SchoolEvent,
-  LegacyTask,
-  LegacyTaskCompletion,
   TaskId,
   Task,
   TaskOccurrence,
@@ -51,20 +49,6 @@ export interface AlertRepository {
 
 export interface GuardianRepository {
   findById(id: GuardianId): Promise<Guardian | null>;
-}
-
-export interface LegacyTaskRepository {
-  findById(id: TaskId): Promise<LegacyTask | null>;
-  listByChild(childId: ChildId): Promise<LegacyTask[]>;
-  save(task: LegacyTask): Promise<void>;
-}
-
-export interface LegacyCompletionRepository {
-  findById(id: CompletionId): Promise<LegacyTaskCompletion | null>;
-  findByTaskAndDate(taskId: TaskId, date: string): Promise<LegacyTaskCompletion | null>;
-  listByChildBetween(childId: ChildId, from: string, to: string): Promise<LegacyTaskCompletion[]>;
-  listAwaitingByFamily(familyId: FamilyId): Promise<LegacyTaskCompletion[]>;
-  save(completion: LegacyTaskCompletion): Promise<void>;
 }
 
 export interface RewardRepository {
@@ -154,6 +138,7 @@ export interface OccurrenceRepository {
   save(occurrence: TaskOccurrence, activity?: OccurrenceActivity): Promise<void>;
   findByTaskAndDate(taskId: TaskId, date: string): Promise<TaskOccurrence | null>;
   listByChild(childId: ChildId): Promise<TaskOccurrence[]>;
+  listAwaitingByFamily(familyId: FamilyId): Promise<TaskOccurrence[]>;
 }
 
 export interface OccurrenceExceptionRepository {

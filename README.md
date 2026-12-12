@@ -65,6 +65,17 @@ Na web rodando na mesma máquina, a URL local normalmente é `http://127.0.0.1:5
 
 No PowerShell, se a execução de `pnpm.ps1` estiver bloqueada, use `pnpm.cmd` nos comandos acima. Para encerrar os serviços locais, execute `pnpm dlx supabase stop`.
 
+### Testes com o banco
+
+Com o Supabase local rodando:
+
+```bash
+pnpm dlx supabase test db   # pgTAP: migrações, políticas e RPCs (transacionais, o banco não muda)
+pnpm test:integracao        # adaptador real com clientes separados: isolamento, papéis, repetição, concorrência, PIN e Realtime
+```
+
+Os testes de integração ficam em `packages/supabase-adapter/test/integracao/`. Eles leem a URL e a chave com `supabase status`, só rodam contra o Supabase local, criam famílias e contas próprias e as apagam no fim. Cada teste traz o código do ADR que ele cobre (P01 a P15 no [ADR-003](docs/adr/0003-acesso-da-crianca.md), C01 a C18 no [ADR-004](docs/adr/0004-consistencia.md)). Na CI, o job `Integração com o Supabase` roda os dois em todo PR.
+
 ## Como contribuir
 
 Cada task do [planejamento](docs/planejamento/README.md) é uma issue no [board do projeto](https://github.com/orgs/fiap-6frnt-tech-challenge/projects/3), com as colunas Backlog, Em andamento, Em revisão e Feito.

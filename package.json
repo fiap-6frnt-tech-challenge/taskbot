@@ -15,6 +15,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:integracao": "pnpm --filter @taskbot/supabase-adapter test:integracao",
     "deps:check": "node scripts/dependencias.mjs check",
     "deps:grafo": "node scripts/dependencias.mjs grafo"
   },

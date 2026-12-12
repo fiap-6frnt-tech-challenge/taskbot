@@ -19,12 +19,12 @@ export function MeuDia({ dia }: { dia: MyDay }) {
         <section key={periodo}>
           <h2>{PERIODOS[periodo]}</h2>
           <ul>
-            {dia.periods[periodo].map(({ task, completion }) => (
+            {dia.periods[periodo].map(({ task, situation }) => (
               <li key={task.id}>
                 {task.time && <span>{task.time} · </span>}
                 {task.title}
-                {completion?.status === "feita" && " ✓"}
-                {completion?.status === "aguardando" && " (aguardando)"}
+                {situation === "feita" && " ✓"}
+                {situation === "aguardando" && " (aguardando)"}
               </li>
             ))}
           </ul>

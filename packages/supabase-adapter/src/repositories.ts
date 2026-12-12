@@ -3,14 +3,12 @@ import type {
   ChildRepository,
   FamilyRepository,
   Clock,
-  LegacyCompletionRepository,
   GuardianNotifier,
   GuardianRepository,
   IdGenerator,
   RedemptionRepository,
   RewardRepository,
   SchoolEventRepository,
-  LegacyTaskRepository,
   TaskRepository, OccurrenceRepository, OccurrenceExceptionRepository, DayOrderRepository,
   LedgerRepository, AchievementRepository, ApprovalCommands, ExecutionCommands, RedemptionCommands,
   HistoryRepository, InviteCommands, ChildSessionCommands,
@@ -22,13 +20,9 @@ import { mapSupabaseError } from "./errors";
 import {
   childFromRow,
   childToRow,
-  completionFromRow,
-  completionToRow,
   redemptionFromRow,
   rewardFromRow,
   schoolEventFromRow,
-  taskFromRow,
-  taskToRow,
   taskV2FromRow, taskV2ToRow, occurrenceFromRow, exceptionFromRow, ledgerFromRow, achievementFromRow,
   activityFromRow, inviteFromRow,
 } from "./mappers";
@@ -53,8 +47,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
   const families: FamilyRepository = {
     async findById(id) {
       const row = check(await db.from("families").select("*").eq("id", id).maybeSingle());
-      // O schema v1 não tem timezone; S1-01 usa o mesmo padrão para os dados existentes.
-      return row ? { id: row.id, name: row.name, timezone: row.timezone ?? "America/Sao_Paulo" } : null;
+      return row ? { id: row.id, name: row.name, timezone: row.timezone } : null;
     },
   };
 
@@ -79,43 +72,6 @@ export function createSupabaseDeps(db: SupabaseClient) {
     async findById(id) {
       const r = check(await db.from("guardians").select("*").eq("id", id).maybeSingle());
       return r ? { id: r.id, familyId: r.family_id, name: r.name, email: r.email } : null;
-    },
-  };
-
-  const tasks: LegacyTaskRepository = {
-    async findById(id) {
-      const row = check(await db.from("tasks").select("*").eq("id", id).maybeSingle());
-      return row ? taskFromRow(row) : null;
-    },
-    async listByChild(childId) {
-      return required(await db.from("tasks").select("*").eq("child_id", childId)).map(taskFromRow);
-    },
-    async save(task) {
-      check(await db.from("tasks").upsert(taskToRow(task)));
-    },
-  };
-
-  const completions: LegacyCompletionRepository = {
-    async findById(id) {
-      const row = check(await db.from("task_completions").select("*").eq("id", id).maybeSingle());
-      return row ? completionFromRow(row) : null;
-    },
-    async findByTaskAndDate(taskId, date) {
-      const row = check(await db.from("task_completions").select("*").eq("task_id", taskId).eq("date", date).maybeSingle());
-      return row ? completionFromRow(row) : null;
-    },
-    async listByChildBetween(childId, from, to) {
-      return required(
-        await db.from("task_completions").select("*").eq("child_id", childId).gte("date", from).lte("date", to),
-      ).map(completionFromRow);
-    },
-    async listAwaitingByFamily(familyId) {
-      return required(
-        await db.from("task_completions").select("*").eq("family_id", familyId).eq("status", "aguardando"),
-      ).map(completionFromRow);
-    },
-    async save(completion) {
-      check(await db.from("task_completions").upsert(completionToRow(completion, await familyOfChild(completion.childId))));
     },
   };
 
@@ -146,6 +102,9 @@ export function createSupabaseDeps(db: SupabaseClient) {
       return row ? occurrenceFromRow(row) : null;
     },
     async listByChild(childId) { return required(await db.from("task_completions").select("*").eq("child_id", childId)).map(occurrenceFromRow); },
+    async listAwaitingByFamily(familyId) {
+      return required(await db.from("task_completions").select("*").eq("family_id", familyId).eq("status", "aguardando")).map(occurrenceFromRow);
+    },
     async save() { throw new DomainError("acao_nao_permitida", "Use os comandos de execução atômicos"); },
   };
 
@@ -250,7 +209,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
       return required(await db.from("rewards").select("*").eq("family_id", familyId)).map(rewardFromRow);
     },
     async save(r) {
-      check(await db.from("rewards").upsert({ id: r.id, family_id: r.familyId, title: r.title, icon: r.icon, cost: r.cost, active: !r.archivedAt, family_seal: r.familySeal, archived_at: r.archivedAt?.toISOString() ?? null }));
+      check(await db.from("rewards").upsert({ id: r.id, family_id: r.familyId, title: r.title, icon: r.icon, cost: r.cost, family_seal: r.familySeal, archived_at: r.archivedAt?.toISOString() ?? null }));
     },
   };
 
@@ -316,6 +275,6 @@ export function createSupabaseDeps(db: SupabaseClient) {
   const clock: Clock = { now: () => new Date(), today: (timezone) => toIsoDate(new Date(), timezone) };
   const ids: IdGenerator = { next: () => crypto.randomUUID() };
 
-  const deps = { families, children, guardians, tasks, completions, tasksV2, occurrences, exceptions, dayOrders, ledger, achievements, approvals, execution, redemptionCommands, history, invites, childSession, rewards, redemptions, schoolEvents, alerts: createAlertRepository(db), notifier, clock, ids };
+  const deps = { families, children, guardians, tasksV2, occurrences, exceptions, dayOrders, ledger, achievements, approvals, execution, redemptionCommands, history, invites, childSession, rewards, redemptions, schoolEvents, alerts: createAlertRepository(db), notifier, clock, ids };
   return deps satisfies TaskV2Deps & ExecutionDeps & RedemptionDeps & ApproveCompletionDeps & BalanceDeps & AchievementDeps & AlertDeps;
 }

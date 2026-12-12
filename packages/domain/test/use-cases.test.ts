@@ -164,7 +164,7 @@ describe("meu dia e painel da semana", () => {
   it("ordena tarefas sem horário depois das tarefas com horário", async () => {
     const { time: _time, ...semHorario } = tarefasDemo[1]!;
     const deps = setup();
-    await deps.tasks.save({ ...semHorario, id: "sem-horario" });
+    await deps.tasksV2.insert({ ...semHorario, id: "sem-horario", seriesId: "sem-horario" });
     const dia = await getMyDay(deps, { childId: lia.id });
     expect(dia.periods.manha.map((item) => item.task.id)).toEqual(["tarefa-dentes", "sem-horario"]);
   });

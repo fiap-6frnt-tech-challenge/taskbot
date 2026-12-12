@@ -18,8 +18,6 @@ import type {
   Redemption,
   Reward,
   SchoolEvent,
-  LegacyTask,
-  LegacyTaskCompletion,
   Task,
   TaskOccurrence,
   OccurrenceException,
@@ -33,7 +31,6 @@ import type {
   ChildRepository,
   FamilyRepository,
   Clock,
-  LegacyCompletionRepository,
   GuardianNotifier,
   GuardianRepository,
   IdGenerator,
@@ -41,7 +38,6 @@ import type {
   RedemptionRepository,
   RewardRepository,
   SchoolEventRepository,
-  LegacyTaskRepository,
   TaskRepository,
   OccurrenceRepository,
   OccurrenceExceptionRepository,
@@ -77,7 +73,6 @@ export interface InMemorySeed {
   children?: Child[];
   guardians?: Guardian[];
   tasks?: Task[];
-  completions?: LegacyTaskCompletion[];
   tasksV2?: Task[];
   occurrences?: TaskOccurrence[];
   exceptions?: OccurrenceException[];
@@ -144,7 +139,7 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   const childRow = (c: Child): Row => ({ id: c.id, family_id: c.familyId, name: c.name,
     birth_date: toIsoDate(c.birthDate), interface_override: c.interfaceOverride ?? null, preferences: c.preferences });
   const rewardRow = (r: Reward): Row => ({ id: r.id, family_id: r.familyId, title: r.title, icon: r.icon,
-    cost: r.cost, active: !r.archivedAt, family_seal: r.familySeal, archived_at: r.archivedAt?.toISOString() ?? null });
+    cost: r.cost, family_seal: r.familySeal, archived_at: r.archivedAt?.toISOString() ?? null });
   const schoolEventRow = (e: SchoolEvent): Row => ({ id: e.id, family_id: e.familyId, child_id: e.childId,
     kind: e.kind, title: e.title, date: e.date, time: e.time ?? null });
   const logDirectWrite = (entity: string, familyId: string, entityId: string, after: Row, before?: Row, guardianId?: string, childId?: string) => {
@@ -154,15 +149,6 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       action: before ? "editar" : "criar", entity, entityId,
       data: diff ? { antes: diff.before, depois: diff.after } : { depois: after } });
   };
-
-  for (const completion of seed.completions ?? []) {
-    const task = tasksV2.items.get(completion.taskId);
-    if (!task) throw new Error("Tarefa da ocorrência não encontrada");
-    occurrences.items.set(completion.id, {
-      ...completion, stepIndex: 0, elapsedSeconds: 0, xp: 0, approvalSeq: 0,
-      title: task.title, skill: task.skill, pieces: task.pieces,
-    });
-  }
 
   const childRepo: ChildRepository = {
     findById: (id) => children.findById(id),
@@ -175,42 +161,6 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   };
   const familyRepo: FamilyRepository = { findById: (id) => families.findById(id) };
   const guardianRepo: GuardianRepository = { findById: (id) => guardians.findById(id) };
-  const taskRepo: LegacyTaskRepository = {
-    findById: (id) => tasksV2.findById(id),
-    listByChild: async (childId) => tasksV2.all().filter((t) => t.childId === childId),
-    save: async (t) => {
-      const existing = tasksV2.items.get(t.id);
-      const family = families.items.get(t.familyId);
-      if (!existing && !family && !("startsOn" in t)) throw new Error("Família da tarefa não encontrada");
-      const task = {
-        ...existing, ...t,
-        seriesId: existing?.seriesId ?? ("seriesId" in t ? String(t.seriesId) : t.id),
-        startsOn: existing?.startsOn ?? ("startsOn" in t ? String(t.startsOn) : toIsoDate(now, family!.timezone)),
-        version: existing?.version ?? ("version" in t ? Number(t.version) : 1),
-      } as Task;
-      tasksV2.items.set(task.id, task);
-      logDirectWrite("tasks", task.familyId, task.id, taskRow(task), existing ? taskRow(existing) : undefined, undefined, task.childId);
-    },
-  };
-  const completionRepo: LegacyCompletionRepository = {
-    findById: (id) => occurrences.findById(id),
-    findByTaskAndDate: async (taskId, date) => occurrences.all().find((c) => c.taskId === taskId && c.date === date) ?? null,
-    listByChildBetween: async (childId, from, to) =>
-      occurrences.all().filter((c) => c.childId === childId && c.date >= from && c.date <= to),
-    listAwaitingByFamily: async (familyId) => {
-      const ids = new Set(children.all().filter((c) => c.familyId === familyId).map((c) => c.id));
-      return occurrences.all().filter((c) => c.status === "aguardando" && ids.has(c.childId));
-    },
-    save: async (c) => {
-      const task = tasksV2.items.get(c.taskId);
-      if (!task) throw new Error("Tarefa da ocorrência não encontrada");
-      const existing = occurrences.items.get(c.id);
-      await occurrences.save({
-        stepIndex: 0, elapsedSeconds: 0, xp: 0, approvalSeq: 0, title: task.title, skill: task.skill, pieces: task.pieces,
-        ...existing, ...c,
-      });
-    },
-  };
   const taskV2Repo: TaskRepository = {
     findById: (id) => tasksV2.findById(id),
     listByChild: async (childId) => tasksV2.all().filter((t) => t.childId === childId),
@@ -260,6 +210,10 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     },
     findByTaskAndDate: async (taskId, date) => occurrences.all().find((o) => o.taskId === taskId && o.date === date) ?? null,
     listByChild: async (childId) => occurrences.all().filter((o) => o.childId === childId),
+    listAwaitingByFamily: async (familyId) => {
+      const ids = new Set(children.all().filter((c) => c.familyId === familyId).map((c) => c.id));
+      return occurrences.all().filter((o) => o.status === "aguardando" && ids.has(o.childId));
+    },
   };
   const exceptionRepo: OccurrenceExceptionRepository = {
     findByTaskAndDate: async (taskId, date) => exceptions.get(`${taskId}:${date}`) ?? null,
@@ -692,8 +646,6 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     children: childRepo,
     families: familyRepo,
     guardians: guardianRepo,
-    tasks: taskRepo,
-    completions: completionRepo,
     tasksV2: taskV2Repo,
     occurrences: occurrenceRepo,
     dayOrders,
