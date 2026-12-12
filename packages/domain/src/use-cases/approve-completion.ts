@@ -183,6 +183,35 @@ export async function approveInBatch(deps: ApproveCompletionDeps, input: { guard
   return deps.approvals.approveInBatch({ guardianId: input.guardianId, occurrenceIds: input.completionIds, autonomy: input.autonomy });
 }
 
+// Um lote por autonomia. O lote força "Com ajuda" onde a criança pediu ajuda; se o responsável marcou outra, ela vai sozinha
+export async function approveEach(
+  deps: ApproveCompletionDeps,
+  input: { guardianId: GuardianId; items: { completionId: string; autonomy: Autonomy; helpRequested: boolean }[] },
+): Promise<BatchApproval> {
+  input.items.forEach((item) => checkAutonomy(item.autonomy));
+  const single = input.items.filter((item) => item.helpRequested && item.autonomy !== "com_ajuda");
+  const groups = new Map<Autonomy, string[]>();
+  for (const item of input.items) {
+    if (single.includes(item)) continue;
+    groups.set(item.autonomy, [...(groups.get(item.autonomy) ?? []), item.completionId]);
+  }
+  const result: BatchApproval = { approved: [], alreadyDecided: [] };
+  for (const [autonomy, completionIds] of groups) {
+    const batch = await approveInBatch(deps, { guardianId: input.guardianId, completionIds, autonomy });
+    result.approved.push(...batch.approved);
+    result.alreadyDecided.push(...batch.alreadyDecided);
+  }
+  for (const item of single) {
+    try {
+      result.approved.push(await approveCompletion(deps, { guardianId: input.guardianId, completionId: item.completionId, autonomy: item.autonomy }));
+    } catch (error) {
+      if (!(error instanceof DomainError) || error.code !== "status_invalido") throw error;
+      result.alreadyDecided.push({ occurrenceId: item.completionId, details: error.details ?? {} });
+    }
+  }
+  return result;
+}
+
 /** Desfazer (T10): a ocorrência volta para a fila, com o estorno. */
 export async function undoApproval(deps: ApproveCompletionDeps, input: { guardianId: GuardianId; completionId: string }): Promise<TaskOccurrence> {
   return deps.approvals.undo({ guardianId: input.guardianId, occurrenceId: input.completionId });
