@@ -21,3 +21,18 @@ export class DomainError extends Error {
     this.name = "DomainError";
   }
 }
+
+export interface Conflict {
+  by: string;
+  at: Date;
+  status?: string;
+}
+
+// ADR-004, regra 3: o banco manda `por`, `em` e `estado` no conflito
+export function conflictFrom(details: Record<string, unknown> | undefined): Conflict | null {
+  const { por, em, estado } = details ?? {};
+  if (typeof por !== "string" || !(typeof em === "string" || em instanceof Date)) return null;
+  const at = new Date(em);
+  if (Number.isNaN(at.getTime())) return null;
+  return { by: por, at, ...(typeof estado === "string" ? { status: estado } : {}) };
+}

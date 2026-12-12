@@ -9,6 +9,7 @@ export interface Aba {
   href: Href;
   rotulo: string;
   icone: ImageSourcePropType;
+  contador?: number;
 }
 
 /**
@@ -29,11 +30,14 @@ export default function AppTabs({ abas }: { abas: Aba[] }) {
       rippleColor={cores.marcaSuave}
       iconColor={{ default: cores.textoSuave, selected: cores.marca }}
       labelVisibilityMode="labeled"
-      labelStyle={{ default: { ...rotulo, color: cores.textoSuave }, selected: { ...rotulo, color: cores.marca } }}>
+      labelStyle={{ default: { ...rotulo, color: cores.textoSuave }, selected: { ...rotulo, color: cores.marca } }}
+      badgeBackgroundColor={cores.marca}
+      badgeTextColor={cores.sobreMarca}>
       {abas.map((aba) => (
         <NativeTabs.Trigger key={aba.name} name={aba.name}>
           <NativeTabs.Trigger.Label>{aba.rotulo}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon src={aba.icone} renderingMode="template" />
+          <NativeTabs.Trigger.Badge hidden={!aba.contador}>{String(aba.contador ?? 0)}</NativeTabs.Trigger.Badge>
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>

@@ -87,7 +87,7 @@ function Tecla({ rotulo, desabilitado, onPress }: { rotulo: string; desabilitado
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={apagar ? "Apagar" : rotulo}
-      accessibilityState={{ disabled: !!desabilitado }}
+      aria-disabled={!!desabilitado}
       disabled={desabilitado}
       onPress={onPress}
       onFocus={foco.onFocus}

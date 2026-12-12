@@ -7,3 +7,5 @@ export const clienteDeConsultas = new QueryClient();
 if (Platform.OS !== 'web') {
   AppState.addEventListener('change', (estado) => focusManager.setFocused(estado === 'active'));
 }
+
+export const chaveDaFamilia = (familyId: string) => ['familia', familyId] as const;

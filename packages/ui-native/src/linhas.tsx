@@ -119,7 +119,7 @@ function Caixa({ marcada, rotulo, onMudar }: { marcada: boolean; rotulo: string;
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={rotulo}
-      accessibilityState={{ checked: marcada }}
+      aria-checked={marcada}
       onPress={() => onMudar(!marcada)}
       onFocus={foco.onFocus}
       onBlur={foco.onBlur}

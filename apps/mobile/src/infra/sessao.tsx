@@ -225,9 +225,9 @@ export function useCriancaDaSessao(): ChildId {
   return papel.childId;
 }
 
-/** A família do responsável. Só nas telas do grupo (pais), com o mesmo cuidado no layout. */
-export function useFamiliaDaSessao(): FamilyId {
+/** O responsável e a família. Só nas telas do grupo (pais), com o mesmo cuidado no layout. */
+export function useResponsavelDaSessao(): { guardianId: GuardianId; familyId: FamilyId } {
   const { papel } = useSessao();
   if (papel.tipo !== 'responsavel') throw new Error('Sem sessão de responsável');
-  return papel.familyId;
+  return { guardianId: papel.guardianId, familyId: papel.familyId };
 }
