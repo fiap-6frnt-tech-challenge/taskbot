@@ -19,3 +19,8 @@ minimum_password_length = 8
 [auth.email]
 enable_signup = true
 enable_confirmations = false
+
+# Os testes de integração (S2-01) criam contas e sessões anônimas a cada rodada
+[auth.rate_limit]
+anonymous_users = 1000
+sign_in_sign_ups = 1000

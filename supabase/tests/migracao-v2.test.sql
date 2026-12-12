@@ -71,12 +71,12 @@ insert into guardians (id, family_id, name, email) values
 insert into children (id, family_id, name, birth_date) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-00000000000a', 'Lia', '2018-03-10'),
   ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-00000000000a', 'Theo', '2014-07-22');
--- Com as colunas que o adaptador atual grava (taskToRow)
+-- Sem série, vigência e versão, que os gatilhos preenchem
 insert into tasks (id, family_id, child_id, title, icon, skill, steps, recurrence, period, time,
-                   confirmation, pieces, free_order, choice_group)
+                   confirmation, pieces, free_order)
 values ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-00000000000a',
         '00000000-0000-0000-0000-0000000000c1', 'Arrumar a mochila', 'mochila', 'organizacao', '[]',
-        '{"kind": "diaria"}', 'manha', null, 'responsavel', 3, false, null);
+        '{"kind": "diaria"}', 'manha', null, 'responsavel', 3, false);
 
 -- ---------------------------------------------------------------------------
 -- Tarefas: série, vigência e versão
@@ -316,30 +316,30 @@ update rewards set cost = 8 where id = '00000000-0000-0000-0000-0000000000f1';
 reset role;
 
 select results_eq(
-  $$ select action, entity, actor_guardian_id, child_id from activity_log where entity in ('tasks', 'rewards') order by id $$,
+  $$ select action, entity, actor_guardian_id, child_id from activity_log where family_id = '00000000-0000-0000-0000-00000000000a' and entity in ('tasks', 'rewards') order by id $$,
   $$ values ('criar', 'tasks', '00000000-0000-0000-0000-0000000000a1'::uuid, '00000000-0000-0000-0000-0000000000c1'::uuid),
             ('editar', 'rewards', '00000000-0000-0000-0000-0000000000a1'::uuid, null::uuid) $$,
   'escrita direta da API entra no histórico, com quem fez');
-select is((select data from activity_log where entity = 'rewards' and action = 'editar'),
+select is((select data from activity_log where family_id = '00000000-0000-0000-0000-00000000000a' and entity = 'rewards' and action = 'editar'),
   '{"antes": {"cost": 5}, "depois": {"cost": 8}}'::jsonb,
   'a edição guarda só o que mudou, com o antes e o depois');
-select is((select updated_by from tasks where title = 'Escovar os dentes'),
+select is((select updated_by from tasks where family_id = '00000000-0000-0000-0000-00000000000a' and title = 'Escovar os dentes'),
   '00000000-0000-0000-0000-0000000000a1'::uuid, 'a tarefa guarda quem alterou');
 
 -- Uma RPC (security definer) grava o próprio histórico: o gatilho não duplica
 create function public.teste_rpc_definer() returns void
 language sql security definer set search_path = '' as
-$$ update public.tasks set icon = 'escova-eletrica' where title = 'Escovar os dentes' $$;
+$$ update public.tasks set icon = 'escova-eletrica' where family_id = '00000000-0000-0000-0000-00000000000a' and title = 'Escovar os dentes' $$;
 set local role authenticated;
 select public.teste_rpc_definer();
 reset role;
 
-select is((select count(*)::integer from activity_log where entity = 'tasks'), 1,
+select is((select count(*)::integer from activity_log where family_id = '00000000-0000-0000-0000-00000000000a' and entity = 'tasks'), 1,
   'escrita dentro de uma RPC não passa pelo gatilho');
-select is((select version from tasks where title = 'Escovar os dentes'), 2,
+select is((select version from tasks where family_id = '00000000-0000-0000-0000-00000000000a' and title = 'Escovar os dentes'), 2,
   'a escrita da RPC também soma 1 na versão');
 select is_empty(
-  $$ select 1 from activity_log where entity = 'children' $$,
+  $$ select 1 from activity_log where family_id in ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b') and entity = 'children' $$,
   'escrita pela conexão do banco (migração, serviço) não entra no histórico');
 select throws_ok(
   $$ update activity_log set action = 'outra' $$,

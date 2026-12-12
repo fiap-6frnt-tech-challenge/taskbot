@@ -55,6 +55,41 @@ jobs:
       - name: Testes
         run: pnpm test
 
+  integracao:
+    name: Integração com o Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar a CLI do Supabase
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+
+      # Num runner novo, o start já aplica migrations/ e seed.sql: o banco começa limpo
+      - name: Subir o Supabase local
+        run: supabase start -x storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Testes do banco (pgTAP)
+        run: supabase test db
+
+      - name: Testes de integração
+        run: pnpm test:integracao
+
   build:
     name: Build ${{ matrix.app }}
     runs-on: ubuntu-latest
