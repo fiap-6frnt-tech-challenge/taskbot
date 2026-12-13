@@ -1,4 +1,4 @@
-import { addDays, toIsoDate, type Autonomy, type InterfaceMode, type PieceLevel, type Skill } from '@taskbot/domain';
+import { addDays, toIsoDate, type Autonomy, type InterfaceMode, type PieceLevel, type SchoolEventKind, type Skill } from '@taskbot/domain';
 import { ehNomeDeIcone, type NomeIcone } from '@taskbot/ui-native';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -52,6 +52,12 @@ export const INTERFACES: Record<InterfaceMode, string> = {
   atelie: 'Ateliê (6 a 10 anos)',
   laboratorio: 'Laboratório (11 a 18 anos)',
 };
+
+export const TIPOS_DE_COMPROMISSO: Record<SchoolEventKind, string> = { prova: 'Prova', entrega: 'Entrega', evento: 'Evento' };
+
+const DIAS_DA_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+export const diaCurto = (dia: string, hoje: string) => (dia === hoje ? 'Hoje' : DIAS_DA_SEMANA[new Date(`${dia}T12:00:00Z`).getUTCDay()]!);
 
 export const AUTONOMIA: Record<Autonomy, string> = {
   sozinho: 'Fez sozinho',

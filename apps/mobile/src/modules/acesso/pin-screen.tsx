@@ -83,7 +83,7 @@ function Pin({ perfil }: { perfil: Perfil }) {
           </Botao>
         </View>
         <View style={styles.centro}>
-          <Mascote expressao={estado === 'confirmado' ? 'comemora' : 'feliz'} tamanho={170} />
+          <Mascote expressao={estado === 'confirmado' ? 'comemora' : 'feliz'} tamanho={170} nome={perfil.robo?.nome} cor={perfil.robo?.cor} />
           <Texto papel={{ family: 'title', size: 27, weight: 800, lineHeight: 1.1 }} style={[estiloDaFonte('Baloo 2', 800), styles.largo]} accessibilityRole="header">
             Oi, {nome}! Digite seu PIN
           </Texto>

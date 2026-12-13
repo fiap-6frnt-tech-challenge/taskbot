@@ -1,4 +1,4 @@
-import { DomainError, ageOn, resolveInterfaceMode, type ChildId, type FamilyId, type GuardianId, type InterfaceMode } from '@taskbot/domain';
+import { DomainError, ageOn, resolveInterfaceMode, type ChildId, type FamilyId, type GuardianId, type InterfaceMode, type RobotColor } from '@taskbot/domain';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 
@@ -10,8 +10,10 @@ export interface Perfil {
   id: ChildId;
   nome: string;
   modo: InterfaceMode;
-  /** Na hora em que o responsável entrou; a lista é refeita a cada entrada. */
+  /** Na última vez que o responsável usou o aparelho. */
   idade?: number;
+  /** Ausente nas listas guardadas por versões anteriores do app. */
+  robo?: { nome: string; cor: RobotColor };
 }
 
 export type Papel =
@@ -87,6 +89,20 @@ async function garantirSessaoAnonima() {
   if (error) throw error;
 }
 
+async function buscarPerfis(familyId: FamilyId): Promise<Perfil[] | null> {
+  const criancas = await container.deps.children.listByFamily(familyId).catch(() => null);
+  const hoje = new Date();
+  return (
+    criancas?.map((c) => ({
+      id: c.id,
+      nome: c.name,
+      modo: resolveInterfaceMode(c, hoje),
+      idade: ageOn(c.birthDate, hoje),
+      robo: { nome: c.robotName, cor: c.robotColor },
+    })) ?? null
+  );
+}
+
 const Contexto = createContext<Sessao | null>(null);
 
 /**
@@ -96,6 +112,13 @@ const Contexto = createContext<Sessao | null>(null);
 export function ProvedorDeSessao({ children }: { children: ReactNode }) {
   const [papel, setPapel] = useState<Papel>({ tipo: 'carregando' });
   const [perfis, setPerfis] = useState<Perfil[]>(() => ler<Perfil[]>(CHAVE_PERFIS) ?? []);
+
+  const atualizarPerfis = useCallback(async (familyId: FamilyId) => {
+    const lista = await buscarPerfis(familyId);
+    if (!lista) return;
+    gravar(CHAVE_PERFIS, lista);
+    setPerfis(lista);
+  }, []);
 
   useEffect(() => {
     papelInicial()
@@ -152,20 +175,16 @@ export function ProvedorDeSessao({ children }: { children: ReactNode }) {
       }
     }
     if (novo.tipo !== 'responsavel') return { ok: false, falha: 'indisponivel' };
-    // Guarda a lista de perfis para "Quem vai usar?" (só id, nome e área)
-    const hoje = new Date();
-    const filhos = await container.deps.children.listByFamily(novo.familyId).catch(() => null);
-    if (filhos) {
-      const lista = filhos.map((c) => ({ id: c.id, nome: c.name, modo: resolveInterfaceMode(c, hoje), idade: ageOn(c.birthDate, hoje) }));
-      gravar(CHAVE_PERFIS, lista);
-      setPerfis(lista);
-    }
+    await atualizarPerfis(novo.familyId);
     gravar(CHAVE_CRIANCA, null);
     setPapel(novo);
     return { ok: true };
-  }, []);
+  }, [atualizarPerfis]);
 
+  const familiaDoResponsavel = papel.tipo === 'responsavel' ? papel.familyId : null;
   const entregarParaCrianca = useCallback(async () => {
+    // Crianças cadastradas ou editadas na web depois do login; a sessão anônima não lê a lista
+    if (familiaDoResponsavel) await atualizarPerfis(familiaDoResponsavel);
     try {
       await garantirSessaoAnonima();
     } catch {
@@ -173,7 +192,7 @@ export function ProvedorDeSessao({ children }: { children: ReactNode }) {
     }
     setPapel({ tipo: 'nenhum' });
     return true;
-  }, []);
+  }, [atualizarPerfis, familiaDoResponsavel]);
 
   const entrarComoCrianca = useCallback<Sessao['entrarComoCrianca']>(async (childId, pin) => {
     try {
