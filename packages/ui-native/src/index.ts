@@ -2,6 +2,7 @@ export * from "./preferencias";
 export * from "./texto";
 export * from "./fontes";
 export * from "./icone";
+export { CORES_DO_ROBO, type CorDoRobo, type ExpressaoMascote, type MascoteProps } from "@taskbot/ui/mascote";
 export * from "./botao";
 export * from "./selos";
 export * from "@taskbot/ui/rotina";

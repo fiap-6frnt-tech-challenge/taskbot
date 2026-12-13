@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { SeloPeca, SeloStatus, type StatusTarefa } from "@taskbot/ui";
+import { Selo, SeloPeca, SeloStatus, type StatusTarefa } from "@taskbot/ui";
 import "./componentes.css";
 
 const status: StatusTarefa[] = [
@@ -36,6 +36,17 @@ export const Todos: Story = {
         <SeloStatus key={s} status={s} />
       ))}
       <SeloPeca quantidade={1} />
+    </div>
+  ),
+};
+
+/** O mesmo desenho para estados fora da rotina, como convites e compromissos. */
+export const Avulso: Story = {
+  render: () => (
+    <div className="historia-linha">
+      <Selo tom="feito">Ativo</Selo>
+      <Selo tom="aguardando">Convite enviado</Selo>
+      <Selo>Convite vencido</Selo>
     </div>
   ),
 };

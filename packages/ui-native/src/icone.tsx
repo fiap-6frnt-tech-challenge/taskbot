@@ -1,12 +1,12 @@
 import { createContext, useContext, useMemo } from "react";
 import { View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { ICONES, LOGO, MASCOTE } from "@taskbot/ui/ilustracoes";
+import { ICONES, LOGO } from "@taskbot/ui/ilustracoes";
+import { desenhoDoMascote, type MascoteProps } from "@taskbot/ui/mascote";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { svgComCores } from "./svg";
 
 export type NomeIcone = keyof typeof ICONES;
-export type ExpressaoMascote = keyof typeof MASCOTE;
 
 export const ehNomeDeIcone = (nome: string): nome is NomeIcone => Object.hasOwn(ICONES, nome);
 
@@ -35,25 +35,14 @@ export function Icone({ nome, tamanho }: { nome: NomeIcone; tamanho?: number }) 
   );
 }
 
-const DESCRICOES: Record<ExpressaoMascote, string> = {
-  feliz: "Faísca, o robô, feliz",
-  incentivo: "Faísca, o robô, piscando para incentivar",
-  foco: "Faísca, o robô, concentrado",
-  pediuAjuda: "Faísca, o robô, chamando ajuda",
-  esperando: "Faísca, o robô, esperando",
-  comemora: "Faísca, o robô, comemorando",
-  felizComCheck: "Faísca, o robô, feliz com o ✓ do peito aceso",
-  comemoraComFaiscas: "Faísca, o robô, comemorando entre faíscas",
-};
-
-/** Faísca, o mascote, nas expressões do Figma (cores fixas). `descricao` troca o texto alternativo. */
-export function Mascote({ expressao, tamanho = 120, descricao }: { expressao: ExpressaoMascote; tamanho?: number; descricao?: string }) {
-  const mascote = MASCOTE[expressao];
+/** O robô nas expressões e nas cores do Figma, com texto alternativo. */
+export function Mascote({ expressao, tamanho = 120, cor, nome, descricao }: MascoteProps) {
+  const mascote = useMemo(() => desenhoDoMascote({ expressao, cor, nome, descricao }), [expressao, cor, nome, descricao]);
   const [, , largura = 1, altura = 1] = mascote.viewBox.split(/\s+/).map(Number);
   const alto = Math.round((tamanho * altura) / largura);
   const xml = useMemo(() => `<svg viewBox="${mascote.viewBox}" fill="none">${mascote.svg}</svg>`, [mascote]);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={descricao ?? DESCRICOES[expressao]} style={{ width: tamanho, height: alto }}>
+    <View accessible accessibilityRole="image" accessibilityLabel={mascote.descricao} style={{ width: tamanho, height: alto }}>
       <SvgXml xml={xml} width={tamanho} height={alto} />
     </View>
   );

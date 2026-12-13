@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { SkillColorKey } from "@taskbot/design-tokens";
 import { cx } from "./cx";
 import { Icone, type NomeIcone } from "./icone";
@@ -8,10 +8,10 @@ import s from "./selos.module.css";
 /** `--habilidade` com a cor forte da habilidade, para a faixa, a barra e o nível. */
 export const corDaHabilidade = (habilidade: SkillColorKey) => ({ "--habilidade": `var(--habilidade-${habilidade}-forte)` }) as CSSProperties;
 
-type Tom = "neutro" | "marca" | "feito" | "aguardando" | "ajuda" | "peca";
+export type TomDoSelo = "neutro" | "marca" | "feito" | "aguardando" | "ajuda" | "peca";
 
 // Símbolos e cores do Figma (Selo de status). "A fazer" não tem símbolo.
-const SELOS: Record<StatusTarefa, { texto: string; simbolo?: string; tom: Tom }> = {
+const SELOS: Record<StatusTarefa, { texto: string; simbolo?: string; tom: TomDoSelo }> = {
   feita: { texto: "Feito", simbolo: "✓", tom: "feito" },
   aguardando: { texto: "Aguardando confirmação", simbolo: "⏳︎", tom: "aguardando" },
   a_fazer: { texto: "A fazer", tom: "neutro" },
@@ -23,6 +23,11 @@ const SELOS: Record<StatusTarefa, { texto: string; simbolo?: string; tom: Tom }>
   cancelada: { texto: "Cancelada", simbolo: "×", tom: "neutro" },
   nao_realizada: { texto: "Não realizada", simbolo: "○", tom: "neutro" },
 };
+
+/** O desenho do selo para outros estados curtos (ex.: "Convite enviado", "Prova"). */
+export function Selo({ tom = "neutro", children }: { tom?: TomDoSelo; children: ReactNode }) {
+  return <span className={cx(s.selo, s[tom])}>{children}</span>;
+}
 
 /** `texto` troca o padrão (ex.: "Adiada para sex"). */
 export function SeloStatus({ status, texto }: { status: StatusTarefa; texto?: string }) {

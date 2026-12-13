@@ -77,7 +77,8 @@ function Lista({ itens, ativo, Link, compacto }: Navegacao & { compacto?: boolea
   );
 }
 
-function Avatar({ nome, tamanho }: { nome: string; tamanho: number }) {
+/** Inicial do nome num círculo. Decorativo: o nome fica ao lado. */
+export function Avatar({ nome, tamanho = 40 }: { nome: string; tamanho?: number }) {
   return (
     <span aria-hidden="true" className={s.avatar} style={{ width: tamanho, height: tamanho }}>
       {nome.trim().charAt(0).toUpperCase()}
