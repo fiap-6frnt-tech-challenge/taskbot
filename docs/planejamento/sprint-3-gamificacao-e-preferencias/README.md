@@ -10,7 +10,8 @@
 
 | # | Status | Task | Owner | Duração | Prio | Paralela? | Arquivo |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | ⏳ | Dados de demonstração e conta do avaliador | Dev 1 | 1 dia | P0 | ✅ D24 | [01-dados-de-demonstracao.md](./01-dados-de-demonstracao.md) |
+| 00 | ⏳ | Migração do Supabase hospedado | Dev 1 | 0.5 dia | P0 | ✅ D24, a primeira | [00-migracao-do-supabase-hospedado.md](./00-migracao-do-supabase-hospedado.md) |
+| 01 | ⏳ | Dados de demonstração e conta do avaliador | Dev 1 | 1 dia | P0 | ⬅ 00 | [01-dados-de-demonstracao.md](./01-dados-de-demonstracao.md) |
 | 02 | ⏳ | Entrega contínua: web, APK e keep-alive | Dev 1 | 1.5 dia | P0 | ⬅ 01 (variáveis) | [02-entrega-continua.md](./02-entrega-continua.md) |
 | 03 | ⏳ | Revisão de segurança e LGPD | Dev 1 | 1 dia | P0 | ✅ | [03-seguranca-e-lgpd.md](./03-seguranca-e-lgpd.md) |
 | 04 | ⏳ | App: Loja de trocas | Dev 1 | 1 dia | P0 | ✅ | [04-app-loja-de-trocas.md](./04-app-loja-de-trocas.md) |
@@ -25,6 +26,7 @@
 ## Dependências
 
 ```
+00 (Supabase hospedado) ──→ 01 (conta do avaliador), 02 (deploy)
 01 (dados de demonstração) ──→ 02 (variáveis do APK e da web publicada)
 S1-06 (regras) ──→ 04 (loja), 05 (trocas), 09 (oficina)
 07 (preferências na web) ──→ 10 (preferências aplicadas no app)
@@ -34,6 +36,7 @@ S1-06 (regras) ──→ 04 (loja), 05 (trocas), 09 (oficina)
 ## Gate — D32 (31/12, meio período)
 
 - [ ] Cenários "Gamificação" e "Saldo insuficiente" (briefing p. 33 e 34) demonstráveis
+- [ ] Supabase hospedado com todas as migrações da `main` e o Auth conferido (S3-00)
 - [ ] Web publicada na Vercel e APK gerado pela CI a partir de uma tag de teste (`v0.9.0`)
 - [ ] Preferências de Lia (dislexia, alto contraste, baixo estímulo, A+++) mudam a prévia na web e o app
 - [ ] Conta do avaliador funcionando no Supabase de demonstração

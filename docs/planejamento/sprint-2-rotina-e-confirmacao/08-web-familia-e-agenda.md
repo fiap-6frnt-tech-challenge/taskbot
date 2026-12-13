@@ -35,7 +35,7 @@ O briefing pede gestão de vários filhos, convite com aceite para outro respons
 
 ## Cuidados
 
-- **Banco:** a migração `20261213000000_robo_da_crianca.sql` cria a cor do robô (`robot_color`) e torna o nome obrigatório. Aplicar no projeto hospedado antes de publicar a web e o app.
+- **Banco:** a migração `20261213000000_robo_da_crianca.sql` cria a cor do robô (`robot_color`) e torna o nome obrigatório. A aplicação no projeto hospedado ficou na [S3-00](../sprint-3-gamificacao-e-preferencias/00-migracao-do-supabase-hospedado.md).
 - **Convite:** quem não tem conta vai para o Criar conta com o convite. Quem já entrou vê a tela `/convite/<codigo>`, que aceita ou diz o motivo da recusa. O banco confere o e-mail antes do resto: quem abre o link com outra conta vê "Este convite é para outro e-mail", mesmo se ele venceu ou já foi usado.
 - **Convidar de novo** o mesmo e-mail devolve o convite que ainda vale. Se ele venceu, sai um código novo.
 - **Criar família** grava a família, depois cada criança, o PIN e o convite. Se uma parte falhar, a etapa "Pronto" avisa e o resto se completa em Família.

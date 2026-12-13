@@ -7,7 +7,7 @@
 | **Duração** | 1 dia |
 | **Prioridade** | P0 |
 | **Branch** | `dev1-dados/dados-de-demonstracao` |
-| **Depende de** | S2-08 |
+| **Depende de** | S2-08, S3-00 |
 | **Desbloqueia** | S3-02, S4-04, S4-08 |
 
 ## Contexto

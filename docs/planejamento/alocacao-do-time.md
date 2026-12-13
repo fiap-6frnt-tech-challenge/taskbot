@@ -105,8 +105,9 @@
 
 | # | Tarefa | Owner | Dias | Prio | Depende de |
 | --- | --- | --- | --- | --- | --- |
-| 01 | Dados de demonstração e conta do avaliador | Dev 1 | 1 | P0 | S2-08 |
-| 02 | Entrega contínua: web na Vercel, APK e keep-alive | Dev 1 | 1.5 | P0 | S1-07 |
+| 00 | Migração do Supabase hospedado | Dev 1 | 0.5 | P0 | S2-08 e migrações na `main` |
+| 01 | Dados de demonstração e conta do avaliador | Dev 1 | 1 | P0 | 00, S2-08 |
+| 02 | Entrega contínua: web na Vercel, APK e keep-alive | Dev 1 | 1.5 | P0 | 00, S1-07 |
 | 03 | Revisão de segurança e LGPD | Dev 1 | 1 | P0 | S2-01 |
 | 04 | App: Loja de trocas | Dev 1 | 1 | P0 | S1-06, S2-03 |
 | 05 | Web: Recompensas, trocas e acompanhamento | Dev 2 | 1.5 | P0 | S1-06 |
@@ -118,8 +119,8 @@
 | 11 | Storybook: componentes nativos e estados | Dev 3 | 0.5 | P1 | S0-06 (Spike C), S2-09 |
 | — | **Congelamento de funcionalidades** + gate | Todos | 0.5 cada | P0 | tudo |
 
-**Alocado:** Dev 1 ~5 · Dev 2 ~5 · Dev 3 ~4.5, de ~20 dev-days efetivos.
-**Deps críticas:** o APK (02) precisa das variáveis do Supabase de demonstração (01). A loja (04) e a oficina (09) usam as regras do S1-06. A área da criança na web (08) passou a P0 porque o E2E depende dela. A task P1 (11) só começa com as P0 do Dev 3 mergeadas até o D29.
+**Alocado:** Dev 1 ~5.5 · Dev 2 ~5 · Dev 3 ~4.5, de ~20 dev-days efetivos.
+**Deps críticas:** a conta do avaliador (01) e o primeiro deploy (02) só funcionam com o banco hospedado migrado (00). O APK (02) precisa das variáveis do Supabase de demonstração (01). A loja (04) e a oficina (09) usam as regras do S1-06. A área da criança na web (08) passou a P0 porque o E2E depende dela. A task P1 (11) só começa com as P0 do Dev 3 mergeadas até o D29.
 
 ---
 
@@ -147,7 +148,7 @@
 
 | Dev | S0 | S1 | S2 | S3 | S4 | Total (dev-days) |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Dev 1 — Dados, segurança e plataforma** | 3.5 | 6.5 | 6.5 | 5 | 4 | ~25.5 |
+| **Dev 1 — Dados, segurança e plataforma** | 3.5 | 6.5 | 6.5 | 5.5 | 4 | ~26 |
 | **Dev 2 — Domínio e área dos pais** | 3.5 | 6.5 | 6 (0.5 P1) | 5 | 4.5 | ~25.5 |
 | **Dev 3 — Design System, app e acessibilidade** | 4 | 5.5 | 6 (0.5 P1) | 4.5 (0.5 P1) | 5 (0.5 P1) | ~25 |
 
