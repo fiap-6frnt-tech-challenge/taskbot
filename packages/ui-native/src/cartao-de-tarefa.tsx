@@ -5,7 +5,7 @@ import { Botao } from "./botao";
 import { comAlfa, sombra } from "./estilos";
 import { Icone, Mascote } from "./icone";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
-import { BarraDeEtapas, Carimbo, EtiquetaHabilidade, SeloPeca, SeloStatus } from "./selos";
+import { BarraDeEtapas, Carimbo, EtiquetaHabilidade, SeloPeca, SeloStatus, type TipoCarimbo } from "./selos";
 import { Texto } from "./texto";
 
 /** Escondido do leitor de tela (o mascote e a fala são enfeite; o selo diz o estado). */
@@ -29,15 +29,19 @@ export function CartaoDeTarefa({
   nivel,
   onAcao,
   acaoDesabilitada = false,
+  rotuloAcao,
+  carimbo,
   grande = false,
-}: CartaoDeTarefaProps & { acaoDesabilitada?: boolean }) {
+}: CartaoDeTarefaProps & { acaoDesabilitada?: boolean; rotuloAcao?: string; carimbo?: TipoCarimbo }) {
   const cores = useTokens();
   const { modo } = usePreferencias();
   const forte = useCoresDeHabilidade()[habilidade].forte;
   // Tela estreita: o mascote encolhe e fica quase todo dentro do cartão, como no @container da web
-  const estreita = useWindowDimensions().width < 600;
+  const larguraDaTela = useWindowDimensions().width;
+  const estreita = larguraDaTela < 600;
   const atelie = modo === "atelie";
   const textos = CARTAO_DE_TAREFA[estado];
+  const carimboEfetivo = carimbo ?? textos.carimbo;
   const acao = textos.acao?.[atelie ? "atelie" : "laboratorio"];
   const aviso = textos.aviso?.[atelie ? "atelie" : "laboratorio"];
   const legenda = textos.legenda ?? passo;
@@ -60,8 +64,8 @@ export function CartaoDeTarefa({
       <View style={[styles.faixa, atelie ? { top: 22, bottom: 28, width: 10 } : { top: spacing[4], bottom: spacing[4], width: 5 }, { backgroundColor: forte }]} />
       <View {...enfeite} style={[styles.mascote, { top: mascote.topo, right: mascote.direita }]}>
         {atelie && (
-          <View style={[styles.fala, { right: mascote.largura - 2, backgroundColor: cores.texto }]}>
-            <Texto papel="etiqueta" cor="superficie" numberOfLines={1}>
+          <View style={[styles.fala, { right: mascote.largura - 2, minWidth: Math.min(150, Math.max(100, larguraDaTela - 140)), maxWidth: Math.min(220, Math.max(100, larguraDaTela - 140)), backgroundColor: cores.texto }]}>
+            <Texto papel="etiqueta" cor="superficie">
               {textos.fala}
             </Texto>
           </View>
@@ -99,7 +103,7 @@ export function CartaoDeTarefa({
         </View>
       </View>
 
-      {atelie && (
+      {atelie && total > 0 && (
         <View style={styles.passo}>
           <View>
             <Texto papel="titulo2">{tituloDoPasso(feitas, total)}</Texto>
@@ -109,19 +113,23 @@ export function CartaoDeTarefa({
               </Texto>
             )}
           </View>
-          {textos.carimbo && (
+          {carimboEfetivo && (
             <View style={styles.carimboTorto}>
-              <Carimbo tipo={textos.carimbo} />
+              <Carimbo tipo={carimboEfetivo} />
             </View>
           )}
         </View>
       )}
 
-      <View style={styles.largo}>
-        <BarraDeEtapas feitas={feitas} total={total} habilidade={habilidade} />
-      </View>
+      {atelie && total === 0 && carimboEfetivo && <Carimbo tipo={carimboEfetivo} />}
 
-      {!atelie && textos.carimbo && <Carimbo tipo={textos.carimbo} />}
+      {total > 0 && (
+        <View style={styles.largo}>
+          <BarraDeEtapas feitas={feitas} total={total} habilidade={habilidade} />
+        </View>
+      )}
+
+      {!atelie && carimboEfetivo && <Carimbo tipo={carimboEfetivo} />}
 
       {aviso && (
         <View style={[styles.aviso, { backgroundColor: cores.ajudaSuave }, atelie ? { paddingVertical: 11, paddingHorizontal: spacing[4], borderRadius: 18 } : { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10 }]}>
@@ -140,7 +148,7 @@ export function CartaoDeTarefa({
           disabled={acaoDesabilitada}
           style={atelie || grande ? styles.largo : undefined}
         >
-          {acao.rotulo}
+          {rotuloAcao ?? acao.rotulo}
         </Botao>
       )}
     </View>

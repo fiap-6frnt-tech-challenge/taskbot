@@ -37,10 +37,10 @@ As regras de etapas, interrupção, relógio e ajuda estão no [ADR-001](../../a
 
 ## Validação
 
-- [ ] Cenário "Execução" do briefing: tarefa guiada no mobile, foco e pedido de ajuda
-- [ ] Fechar o app no meio e abrir de novo retoma a mesma etapa
-- [ ] Pedir ajuda pausa a tarefa e o relógio, e "Voltar à tarefa" retoma a mesma etapa
-- [ ] O fim do relógio não muda o estado nem a cor
-- [ ] Tarefa em revisão volta com as etapas marcadas e pode ser enviada de novo
-- [ ] Com baixo estímulo, nada se move e nenhum som toca
+- [X] Cenário "Execução" do briefing: tarefa guiada no mobile, foco e pedido de ajuda
+- [] Fechar o app no meio e abrir de novo retoma a mesma etapa
+- [X] Pedir ajuda pausa a tarefa e o relógio, e "Voltar à tarefa" retoma a mesma etapa
+- [X] O fim do relógio não muda o estado nem a cor
+- [X] Tarefa em revisão volta com as etapas marcadas e pode ser enviada de novo
+- [X] Com baixo estímulo, nada se move e nenhum som toca
 - [ ] (P1) Terminar a tarefa em modo avião e reconectar envia uma vez só
