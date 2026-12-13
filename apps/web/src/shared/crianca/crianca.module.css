@@ -1,0 +1,131 @@
+.campos {
+  display: grid;
+  gap: var(--espaco-4);
+  container-type: inline-size;
+}
+
+.linha {
+  display: grid;
+  gap: var(--espaco-3);
+  align-items: start;
+}
+
+@container (min-width: 22rem) {
+  .linha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .linha > :nth-child(3),
+  .cores + * {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 44rem) {
+  .linha {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaco-4);
+  }
+
+  .linha > :nth-child(3),
+  .cores + * {
+    grid-column: auto;
+  }
+}
+
+.cores {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@container (min-width: 44rem) {
+  .cores {
+    grid-column: span 2;
+  }
+}
+
+.legenda {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--cor-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.opcoesDeCor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--espaco-2);
+}
+
+.cor {
+  position: relative;
+  display: grid;
+}
+
+.amostra {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-1);
+  padding: var(--espaco-2);
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio-item);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cor input:checked + .amostra {
+  border-color: var(--cor-marca);
+  background: var(--cor-marca-suave);
+}
+
+.cor input:focus-visible + .amostra {
+  outline: var(--foco-largura) solid var(--cor-foco);
+  outline-offset: var(--foco-afastamento);
+}
+
+.interface > fieldset {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 30rem) {
+  .interface > fieldset {
+    flex-basis: 100%;
+  }
+}
+
+.interface {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.erro {
+  margin: var(--espaco-2) 0 0;
+  color: var(--cor-erro);
+  font-size: 0.8125rem;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

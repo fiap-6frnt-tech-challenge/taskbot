@@ -1,3 +1,2 @@
-// Família (S2-08).
-// Rotas e outros módulos importam só deste index.ts, nunca dos arquivos internos.
-export {};
+export { Familia } from "./familia";
+export { linhasDoHistorico } from "./atividade";

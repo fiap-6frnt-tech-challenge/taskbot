@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Botao, CampoTexto, classesDoBotao } from "@taskbot/ui";
 import { entrar } from "./acoes";
 import { Apresentacao, TextoDeApresentacao } from "./apresentacao";
+import { codigoNoEndereco } from "./convite";
 import type { EstadoDoFormulario } from "./formularios";
 import s from "./acesso.module.css";
 
@@ -14,6 +15,7 @@ import s from "./acesso.module.css";
  */
 export function TelaEntrar({ voltar, demo }: { voltar?: string; demo: boolean }) {
   const [estado, acao, enviando] = useActionState<EstadoDoFormulario, FormData>(entrar, {});
+  const convite = codigoNoEndereco(voltar);
   return (
     <div className={s.tela}>
       <Apresentacao chamada="Cada tarefa feita com autonomia vira uma peça do seu robô.">
@@ -48,8 +50,8 @@ export function TelaEntrar({ voltar, demo }: { voltar?: string; demo: boolean })
             O cadastro e o primeiro acesso das crianças são feitos por um responsável. Depois, cada criança entra pelo próprio perfil neste
             aparelho.
           </p>
-          <Link href="/criar-conta" className={`${classesDoBotao("fantasma")} ${s.largo}`}>
-            Criar conta da família
+          <Link href={convite ? `/criar-conta?convite=${convite}` : "/criar-conta"} className={`${classesDoBotao("fantasma")} ${s.largo}`}>
+            {convite ? "Criar conta e aceitar o convite" : "Criar conta da família"}
           </Link>
         </div>
       </main>

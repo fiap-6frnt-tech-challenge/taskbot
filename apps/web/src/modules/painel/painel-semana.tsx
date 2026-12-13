@@ -41,7 +41,7 @@ export function PainelSemana({ semana, crianca, hoje, robo, aviso, tempoReal }: 
                     aria-current={c.childId === crianca.childId ? "page" : undefined}
                   >
                     <span aria-hidden="true">
-                      <Mascote expressao="feliz" tamanho={34} />
+                      <Mascote expressao="feliz" tamanho={34} cor={c.robotColor} />
                     </span>
                     {c.name}
                   </Link>

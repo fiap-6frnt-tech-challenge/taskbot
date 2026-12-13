@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import type { RobotPanel } from "@taskbot/domain";
 import { Mascote } from "@taskbot/ui";
-import { HABILIDADES, PECAS } from "@/shared/textos";
-import { INTERFACES, NIVEIS, ORDEM_DAS_HABILIDADES, textoDoDominio } from "./textos";
+import { HABILIDADES, INTERFACES, PECAS } from "@/shared/textos";
+import { NIVEIS, ORDEM_DAS_HABILIDADES, textoDoDominio } from "./textos";
 import s from "./painel.module.css";
 
 export function CartaoDoRobo({ nome, robo }: { nome: string; robo: RobotPanel }) {
@@ -11,12 +11,11 @@ export function CartaoDoRobo({ nome, robo }: { nome: string; robo: RobotPanel })
     <div className={s.colunaDoRobo}>
       <section className={`cartao ${s.robo}`} aria-labelledby="robo-titulo">
         <span aria-hidden="true">
-          <Mascote expressao="feliz" tamanho={72} />
+          <Mascote expressao="feliz" tamanho={72} cor={robo.color} />
         </span>
         <div>
-          {/* TODO(S2-08): o nome do robô gravado na criança (children.robot_name) */}
           <h2 id="robo-titulo" className={s.tituloDoCartao}>
-            Faísca, robô de {nome}
+            {robo.name}, robô de {nome}
           </h2>
           <p className={s.explicacao}>
             Interface: {INTERFACES[robo.mode]} · {robo.fixed ? "fixada pelo responsável" : "automática pela idade"}

@@ -1,4 +1,4 @@
-export type AvisoDoPainel = "confirmada" | "adiada" | "hoje_nao" | "desfeita" | "mudou" | "nao_permitida" | "erro";
+export type AvisoDoPainel = "confirmada" | "adiada" | "hoje_nao" | "desfeita" | "mudou" | "nao_permitida" | "convite_aceito" | "erro";
 
 export const AVISOS: Record<AvisoDoPainel, { texto: string; tipo: "sucesso" | "informacao" | "erro" }> = {
   confirmada: { tipo: "sucesso", texto: "Tarefa confirmada. As peças já foram para o robô." },
@@ -7,6 +7,7 @@ export const AVISOS: Record<AvisoDoPainel, { texto: string; tipo: "sucesso" | "i
   desfeita: { tipo: "sucesso", texto: "Pronto: a tarefa voltou para hoje." },
   mudou: { tipo: "informacao", texto: "A tarefa mudou enquanto a tela estava aberta. A linha já mostra como ela está agora." },
   nao_permitida: { tipo: "informacao", texto: "Essa mudança não vale mais para esta tarefa. A linha já mostra o que dá para fazer agora." },
+  convite_aceito: { tipo: "sucesso", texto: "Convite aceito. Você já acompanha a rotina desta família." },
   erro: { tipo: "erro", texto: "Não conseguimos salvar agora. Tente de novo daqui a pouco." },
 };
 

@@ -1,0 +1,170 @@
+/* Figma: Web · Desktop › Pais · Agenda escolar */
+.pagina {
+  display: grid;
+  gap: var(--espaco-6);
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    padding: 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pagina {
+    padding-inline: 36px;
+  }
+}
+
+.sobrelinha {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.duasColunas {
+  display: grid;
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .duasColunas {
+    grid-template-columns: minmax(0, 1fr) 27.5rem;
+  }
+}
+
+.cartao {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: calc(var(--espaco-4) + var(--espaco-1));
+}
+
+.mes {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-corpo);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.mes::first-letter {
+  text-transform: uppercase;
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compromisso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.compromisso[aria-current="true"] {
+  background: var(--cor-marca-suave);
+  outline: 2px solid var(--cor-marca);
+}
+
+.data {
+  flex: none;
+  width: 3.5rem;
+  text-align: center;
+}
+
+.dia {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.textos {
+  flex: 1 1 9rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.nome {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.tituloDoCartao {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.titulo:focus,
+.tituloDoCartao:focus {
+  outline: none;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.linha,
+.quando {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  align-items: start;
+}
+
+.quando {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+
+.nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+}
+
+.falha {
+  margin: 0;
+  color: var(--cor-erro);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.apagar {
+  margin-inline-start: auto;
+}
+
+.inicio {
+  justify-self: start;
+}

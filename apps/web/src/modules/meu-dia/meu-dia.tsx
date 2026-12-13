@@ -1,5 +1,6 @@
 import type { DayPeriod, MyDay } from "@taskbot/domain";
 import { Botao } from "@taskbot/ui";
+import { diaDaSemana, DIAS_DA_SEMANA, TIPOS_DE_COMPROMISSO } from "@/shared/textos";
 
 const PERIODOS: Record<DayPeriod, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 
@@ -30,6 +31,19 @@ export function MeuDia({ dia }: { dia: MyDay }) {
           </ul>
         </section>
       ))}
+      {dia.schoolEvents.length > 0 && (
+        <section>
+          <h2>Da escola</h2>
+          <ul>
+            {dia.schoolEvents.map((e) => (
+              <li key={e.id}>
+                {e.date === dia.date ? "Hoje" : DIAS_DA_SEMANA[diaDaSemana(e.date)]} · {TIPOS_DE_COMPROMISSO[e.kind]}: {e.title}
+                {e.time && `, ${e.time.replace(":", "h")}`}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

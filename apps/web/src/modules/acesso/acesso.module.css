@@ -260,3 +260,62 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+.topoDaCrianca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.topoDaCrianca h2 {
+  margin-inline-end: auto;
+}
+
+.adicionar {
+  min-height: 3.75rem;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 2px dashed var(--cor-marca);
+  border-radius: var(--raio-cartao);
+  background: transparent;
+  color: var(--cor-marca);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.perfis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfis li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.perfis strong,
+.perfis .legenda {
+  display: block;
+}
+
+.passos {
+  display: grid;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.recado {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.recado,
+.recado p {
+  margin: 0;
+}

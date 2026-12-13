@@ -1,14 +1,10 @@
 import type { DayStatus, InterfaceMode, PieceLevel, Skill, TodayItem } from "@taskbot/domain";
 import type { NomeIcone, StatusTarefa } from "@taskbot/ui";
-import { iconeOuPadrao, plural } from "@/shared/textos";
+import { diaDaSemana, DIAS_DA_SEMANA, iconeOuPadrao, MESES, plural } from "@/shared/textos";
 
-const DIAS_DA_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const DIAS_POR_EXTENSO = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
-// Datas AAAA-MM-DD lidas como calendário: o fuso da máquina não muda o dia
 const partes = (iso: string) => ({ ano: Number(iso.slice(0, 4)), mes: Number(iso.slice(5, 7)), dia: Number(iso.slice(8, 10)) });
-const diaDaSemana = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const diasEntre = (de: string, ate: string) => Math.round((Date.parse(`${ate}T12:00:00Z`) - Date.parse(`${de}T12:00:00Z`)) / 86_400_000);
 const doisDigitos = (n: number) => String(n).padStart(2, "0");
 
@@ -64,11 +60,6 @@ export const ORDEM_DAS_HABILIDADES: readonly Skill[] = ["autocuidado", "organiza
 export const NIVEIS: Record<InterfaceMode, Record<PieceLevel, string>> = {
   atelie: { 1: "Rascunho", 2: "Montado", 3: "Funcionando", 4: "Turbo" },
   laboratorio: { 1: "Protótipo", 2: "Beta", 3: "Estável", 4: "Avançado" },
-};
-
-export const INTERFACES: Record<InterfaceMode, string> = {
-  atelie: "Ateliê (6 a 10 anos)",
-  laboratorio: "Laboratório (11 a 18 anos)",
 };
 
 export function textoDoDominio(dominio: { own: number; total: number } | null) {
