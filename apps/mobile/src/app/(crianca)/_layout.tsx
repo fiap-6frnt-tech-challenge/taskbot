@@ -1,10 +1,8 @@
-import { PreferenciasDaCrianca } from '@/infra/preferencias-da-crianca';
+import { PreferenciasDaCrianca, useMeuDia } from '@/infra/preferencias-da-crianca';
 import { useSessao } from '@/infra/sessao';
+import { contarTarefasDoDia } from '@/modules/meu-dia';
 import AppTabs, { type Aba } from '@/shared/components/app-tabs';
 import { TemaDaNavegacao } from '@/shared/components/tema-da-navegacao';
-
-// Oficina e Loja entram como abas no S3-09 e no S3-04
-const ABAS: Aba[] = [{ name: 'index', href: '/', rotulo: 'Meu dia', icone: require('@/assets/images/tabIcons/home.png') }];
 
 /** Área da criança: as preferências do perfil valem em todas as telas do grupo. */
 export default function LayoutDaCrianca() {
@@ -14,8 +12,21 @@ export default function LayoutDaCrianca() {
   return (
     <PreferenciasDaCrianca childId={papel.childId}>
       <TemaDaNavegacao>
-        <AppTabs abas={ABAS} />
+        <AbasDaCrianca childId={papel.childId} />
       </TemaDaNavegacao>
     </PreferenciasDaCrianca>
   );
+}
+
+// Oficina e Loja entram como abas no S3-09 e no S3-04.
+function AbasDaCrianca({ childId }: { childId: string }) {
+  const { data: dia } = useMeuDia(childId);
+  const abas: Aba[] = [{
+    name: 'index',
+    href: '/',
+    rotulo: 'Meu dia',
+    icone: require('@/assets/images/tabIcons/home.png'),
+    contador: dia ? contarTarefasDoDia(dia) : undefined,
+  }];
+  return <AppTabs abas={abas} />;
 }

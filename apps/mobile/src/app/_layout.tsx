@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { clienteDeConsultas } from '@/infra/consultas';
+import { AvisosDaSessao } from '@/infra/avisos-da-crianca';
 import { ProvedorDeSessao, useSessao } from '@/infra/sessao';
 import { TemaDaNavegacao } from '@/shared/components/tema-da-navegacao';
 import { fontesDoApp } from '@/shared/fontes';
@@ -15,7 +16,9 @@ export default function Layout() {
   return (
     <QueryClientProvider client={clienteDeConsultas}>
       <ProvedorDeSessao>
-        <Rotas />
+        <AvisosDaSessao>
+          <Rotas />
+        </AvisosDaSessao>
       </ProvedorDeSessao>
     </QueryClientProvider>
   );
@@ -42,6 +45,7 @@ function Rotas() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={papel.tipo === 'crianca'}>
           <Stack.Screen name="(crianca)" />
+          <Stack.Screen name="tarefa" />
         </Stack.Protected>
         <Stack.Protected guard={papel.tipo === 'responsavel'}>
           <Stack.Screen name="(pais)" />

@@ -22,7 +22,7 @@ export type StatusTarefa =
   | "nao_realizada";
 
 /** Estados do Cartão de tarefa no Figma. Não há estado de atraso nem de castigo (ADR-001). */
-export type EstadoDoCartao = "a_fazer" | "em_andamento" | "pausada_ajuda" | "aguardando" | "em_revisao" | "feita";
+export type EstadoDoCartao = "a_fazer" | "em_andamento" | "pausada" | "pausada_ajuda" | "aguardando" | "em_revisao" | "feita";
 
 /** Como a criança fez a tarefa, escolhido pelo responsável ao aprovar (o `Autonomy` do domínio). */
 export type Autonomia = "sozinho" | "com_lembrete" | "com_ajuda";
@@ -89,6 +89,11 @@ export const CARTAO_DE_TAREFA: Record<
     fala: "Você está indo bem!",
     mascote: "incentivo",
     acao: { atelie: { rotulo: "Fiz este passo", estilo: "primario" }, laboratorio: { rotulo: "Continuar", estilo: "suave" } },
+  },
+  pausada: {
+    fala: "Vamos continuar?",
+    mascote: "incentivo",
+    acao: { atelie: { rotulo: "Continuar", estilo: "suave" }, laboratorio: { rotulo: "Continuar", estilo: "suave" } },
   },
   pausada_ajuda: {
     fala: "Já avisei!",

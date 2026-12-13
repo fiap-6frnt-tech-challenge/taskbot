@@ -37,7 +37,7 @@ export default function AppTabs({ abas }: { abas: Aba[] }) {
         <NativeTabs.Trigger key={aba.name} name={aba.name}>
           <NativeTabs.Trigger.Label>{aba.rotulo}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon src={aba.icone} renderingMode="template" />
-          <NativeTabs.Trigger.Badge hidden={!aba.contador}>{String(aba.contador ?? 0)}</NativeTabs.Trigger.Badge>
+          {aba.contador !== undefined && aba.contador > 0 && <NativeTabs.Trigger.Badge>{String(aba.contador)}</NativeTabs.Trigger.Badge>}
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>

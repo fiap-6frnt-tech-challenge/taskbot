@@ -1,9 +1,9 @@
-import { getBalance, getRobotPanel, type DayPeriod, type MyDay, type MyDayItem, type SchoolEvent } from '@taskbot/domain';
+import { getBalance, getRobotPanel, requestHelp, type DayPeriod, type MyDay, type MyDayItem, type SchoolEvent } from '@taskbot/domain';
 import { pillRadius, spacing } from '@taskbot/design-tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  Botao, Cartao, CartaoDeEstatistica, CartaoDeTarefa, ContadorDePecas, Esqueleto, EstadoDaTela,
+  Botao, BotaoDeAjuda, Cartao, CartaoDeEstatistica, CartaoDeTarefa, ContadorDePecas, Dialogo, Esqueleto, EstadoDaTela,
   Icone, ItemDaLinhaDoTempo, Mascote, SeloStatus, Texto, useCoresDeHabilidade, usePreferencias, useTokens,
   type EstadoDoCartao, type StatusTarefa,
 } from '@taskbot/ui-native';
@@ -13,9 +13,10 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { container } from '@/infra/container';
+import { AvisosDaCrianca } from '@/infra/avisos-da-crianca';
 import { chaveDoMeuDia, useMeuDia } from '@/infra/preferencias-da-crianca';
 import { useCriancaDaSessao, useSessao } from '@/infra/sessao';
-import { ALTURA_DAS_ABAS, LARGURA_MAXIMA } from '@/shared/layout';
+import { LARGURA_MAXIMA } from '@/shared/layout';
 import { diaCurto, icone, TIPOS_DE_COMPROMISSO } from '@/shared/textos';
 
 const PERIODOS: { id: DayPeriod; nome: string }[] = [
@@ -35,8 +36,7 @@ function estado(item: MyDayItem): StatusTarefa {
 
 function estadoDoCartao(item: MyDayItem): EstadoDoCartao {
   const status = estado(item);
-  if (status === 'pausada') return 'em_andamento';
-  if (status === 'em_andamento' || status === 'pausada_ajuda' || status === 'em_revisao' || status === 'feita' || status === 'aguardando') return status;
+  if (status === 'em_andamento' || status === 'pausada' || status === 'pausada_ajuda' || status === 'em_revisao' || status === 'feita' || status === 'aguardando') return status;
   return 'a_fazer';
 }
 
@@ -46,15 +46,19 @@ function detalhe(item: MyDayItem) {
     .filter(Boolean).join(' · ');
 }
 
-/** A S2-11 ligará as ações à tarefa guiada; até lá elas ficam desabilitadas. */
 export function MeuDiaScreen() {
   const childId = useCriancaDaSessao();
   const dia = useMeuDia(childId);
   const queryClient = useQueryClient();
+  const router = useRouter();
   const { trocarDePerfil } = useSessao();
   const cores = useTokens();
   const preferencias = usePreferencias();
   const [atualizando, setAtualizando] = useState(false);
+  const [ajudaAberta, setAjudaAberta] = useState(false);
+  const [ajudaEnviada, setAjudaEnviada] = useState(false);
+  const [enviandoAjuda, setEnviandoAjuda] = useState(false);
+  const [erroAjuda, setErroAjuda] = useState(false);
   const [instante, setInstante] = useState(() => new Date());
   const familyId = dia.data?.child.familyId;
   const saldo = useQuery({
@@ -104,13 +108,29 @@ export function MeuDiaScreen() {
   const dominios = robo.data?.pieces.flatMap((p) => p.mastery ? [p.mastery] : []) ?? [];
   const totalDominio = dominios.reduce((total, p) => total + p.total, 0);
   const propria = totalDominio ? `${Math.round(dominios.reduce((total, p) => total + p.own, 0) / totalDominio * 100)}%` : '—';
+  const abrir = (item: MyDayItem) => router.push({ pathname: '/tarefa', params: { taskId: item.task.id, date: item.date } });
+
+  async function pedirAjuda() {
+    if (enviandoAjuda) return;
+    setEnviandoAjuda(true);
+    setErroAjuda(false);
+    try {
+      await requestHelp(container.deps, { childId });
+      setAjudaAberta(false);
+      setAjudaEnviada(true);
+    } catch {
+      setErroAjuda(true);
+    } finally {
+      setEnviandoAjuda(false);
+    }
+  }
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
       {laboratorio && !simples && preferencias.contraste !== 'alto' && !preferencias.baixoEstimulo && <Aurora />}
       <ScrollView
         refreshControl={<RefreshControl refreshing={atualizando} onRefresh={() => void atualizar()} />}
-        contentContainerStyle={styles.conteudo}>
+        contentContainerStyle={[styles.conteudo, !simples && styles.comAjuda]}>
         {!dados && dia.isError && <EstadoDaTela tipo="erro" onTentarDeNovo={() => void dia.refetch()} />}
         {!dados && !dia.isError && <Esqueleto variante="cartao" />}
         {dados && (
@@ -144,7 +164,7 @@ export function MeuDiaScreen() {
               </>
             )}
             {dados.highlight ? (
-              simples ? <DestaqueSimples item={dados.highlight} /> : <Destaque item={dados.highlight} modo={dados.mode} />
+              simples ? <DestaqueSimples item={dados.highlight} onAbrir={() => abrir(dados.highlight!)} /> : <Destaque item={dados.highlight} modo={dados.mode} onAbrir={() => abrir(dados.highlight!)} />
             ) : itens.length === 0 ? (
               <EstadoDaTela tipo="vazio" titulo="Dia livre!" texto="Que tal escolher algo da oficina?" />
             ) : (
@@ -165,10 +185,13 @@ export function MeuDiaScreen() {
                       {agora === periodo.id && <Texto papel="legenda" cor="textoSuave">Agora</Texto>}
                     </View>
                     {dados.periods[periodo.id].map((item) => laboratorio ? (
-                      <Missao key={`${item.task.id}:${item.date}`} item={item} />
+                      <Missao key={`${item.task.id}:${item.date}`} item={item} onAbrir={() => abrir(item)} />
                     ) : (
-                      <ItemDaLinhaDoTempo key={`${item.task.id}:${item.date}`} titulo={item.task.title} icone={icone(item.task.icon)}
-                        habilidade={item.task.skill} detalhe={detalhe(item)} status={estado(item)} />
+                      <Pressable key={`${item.task.id}:${item.date}`} accessibilityRole="button"
+                        disabled={!podeAbrir(item)} onPress={() => abrir(item)}>
+                        <ItemDaLinhaDoTempo titulo={item.task.title} icone={icone(item.task.icon)}
+                          habilidade={item.task.skill} detalhe={detalhe(item)} status={estado(item)} />
+                      </Pressable>
                     ))}
                   </View>
                 ))}
@@ -178,33 +201,51 @@ export function MeuDiaScreen() {
           </>
         )}
       </ScrollView>
+      {dados && !simples && (
+        <View pointerEvents="box-none" style={styles.ajuda}><BotaoDeAjuda onPedirAjuda={() => setAjudaAberta(true)} /></View>
+      )}
+      <AvisosDaCrianca />
+      <Dialogo aberto={ajudaAberta} onFechar={() => setAjudaAberta(false)} titulo="Precisa de ajuda?"
+        acoes={<><Botao onPress={() => void pedirAjuda()} disabled={enviandoAjuda}>Pedir ajuda</Botao><Botao estilo="fantasma" onPress={() => setAjudaAberta(false)}>Voltar</Botao></>}>
+        <Texto>Vamos avisar um responsável. Ninguém perde nada por pedir ajuda.</Texto>
+        {erroAjuda && <Texto cor="erro">Não conseguimos enviar agora. Tente novamente quando a conexão voltar.</Texto>}
+      </Dialogo>
+      <Dialogo aberto={ajudaEnviada} onFechar={() => setAjudaEnviada(false)} titulo="Pedido de ajuda enviado"
+        acoes={<Botao onPress={() => setAjudaEnviada(false)}>Entendi</Botao>}>
+        Pode respirar, ninguém perde nada por pedir ajuda.
+      </Dialogo>
     </SafeAreaView>
   );
 }
 
-function Destaque({ item, modo }: { item: MyDayItem; modo: MyDay['mode'] }) {
+function podeAbrir(item: MyDayItem) {
+  return !item.task.choices || item.occurrence?.choice !== undefined;
+}
+
+function Destaque({ item, modo, onAbrir }: { item: MyDayItem; modo: MyDay['mode']; onAbrir: () => void }) {
   const passo = item.occurrence?.stepIndex ?? 0;
   return (
     <View style={modo === 'atelie' ? styles.destaque : undefined}>
       <CartaoDeTarefa titulo={item.task.title} icone={icone(item.task.icon)} habilidade={item.task.skill}
         estado={estadoDoCartao(item)} feitas={passo} total={item.task.steps.length}
         passo={item.task.steps[passo]?.title} duracao={item.task.durationMinutes ? `${item.task.durationMinutes} min` : undefined}
-        pecas={item.task.pieces} detalhe={detalhe(item)} acaoDesabilitada />
+        pecas={item.task.pieces} detalhe={detalhe(item)} onAcao={onAbrir} acaoDesabilitada={!podeAbrir(item)}
+        rotuloAcao={item.situation === 'a_fazer' ? undefined : 'Continuar'} />
     </View>
   );
 }
 
-function DestaqueSimples({ item }: { item: MyDayItem }) {
+function DestaqueSimples({ item, onAbrir }: { item: MyDayItem; onAbrir: () => void }) {
   return (
     <Cartao style={styles.simples}>
       <Icone nome={icone(item.task.icon)} tamanho={112} />
       <Texto papel="titulo1" accessibilityRole="header">{item.task.title}</Texto>
-      <Botao tamanho="grande" disabled style={styles.largo}>{item.occurrence ? 'Continuar' : 'Começar'}</Botao>
+      <Botao tamanho="grande" disabled={!podeAbrir(item)} onPress={onAbrir} style={styles.largo}>{item.occurrence && item.situation !== 'a_fazer' ? 'Continuar' : 'Começar'}</Botao>
     </Cartao>
   );
 }
 
-function Missao({ item }: { item: MyDayItem }) {
+function Missao({ item, onAbrir }: { item: MyDayItem; onAbrir: () => void }) {
   const habilidade = useCoresDeHabilidade()[item.task.skill];
   return (
     <Cartao style={styles.missao}>
@@ -214,7 +255,7 @@ function Missao({ item }: { item: MyDayItem }) {
         <Texto papel="legenda" cor="textoSuave">{detalhe(item)}</Texto>
         {item.situation !== 'a_fazer' && <SeloStatus status={estado(item)} />}
       </View>
-      {item.situation === 'a_fazer' && <Botao estilo="suave" tamanho="mini" disabled>Iniciar</Botao>}
+      {item.situation !== 'feita' && item.situation !== 'aguardando' && <Botao estilo="suave" tamanho="mini" disabled={!podeAbrir(item)} onPress={onAbrir}>{item.situation === 'a_fazer' ? 'Iniciar' : 'Continuar'}</Botao>}
       <View style={[styles.faixa, { backgroundColor: habilidade.forte }]} />
     </Cartao>
   );
@@ -258,8 +299,9 @@ function Aurora() {
 }
 
 const styles = StyleSheet.create({
-  tela: { flex: 1, paddingBottom: ALTURA_DAS_ABAS },
+  tela: { flex: 1 },
   conteudo: { padding: spacing[4], gap: spacing[4], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
+  comAjuda: { paddingBottom: 100 },
   topo: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing[2] },
   data: { flexGrow: 1, flexShrink: 1 },
   avatar: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: pillRadius },
@@ -276,4 +318,5 @@ const styles = StyleSheet.create({
   faixa: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
   escola: { gap: spacing[2] },
   compromisso: { alignSelf: 'flex-start', paddingVertical: spacing[1], paddingHorizontal: spacing[3], borderRadius: pillRadius },
+  ajuda: { position: 'absolute', right: 0, bottom: 0, width: 260, height: 90 },
 });
