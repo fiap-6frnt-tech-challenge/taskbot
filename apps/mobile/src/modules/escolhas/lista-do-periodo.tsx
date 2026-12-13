@@ -2,8 +2,9 @@ import { applyDayOrder, reorderDay, type ChildId, type DayPeriod, type MyDay, ty
 import { buttonHeights, pillRadius, spacing } from '@taskbot/design-tokens';
 import { useQueryClient } from '@tanstack/react-query';
 import { Botao, Texto, useTokens } from '@taskbot/ui-native';
-import { Fragment, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
 import { container } from '@/infra/container';
 import { chaveDoMeuDia } from '@/infra/preferencias-da-crianca';
@@ -24,8 +25,8 @@ export function ListaDoPeriodo({ childId, date, periodo, itens, renderItem }: {
 }) {
   const cores = useTokens();
   const queryClient = useQueryClient();
-  const centros = useRef(new Map<string, number>());
-  const inicio = useRef(0);
+  const cartoes = useRef(new Map<string, ComponentRef<typeof View>>());
+  const centros = useRef<number[]>([]);
   const salvando = useRef(false);
   const [arraste, setArraste] = useState<{ id: string; dy: number } | null>(null);
   const [aviso, setAviso] = useState<'trocada' | 'erro' | null>(null);
@@ -52,12 +53,18 @@ export function ListaDoPeriodo({ childId, date, periodo, itens, renderItem }: {
     }
   }
 
+  // Mede ao pegar, e não no onLayout: no navegador ele não avisa quando o cartão só muda de lugar
+  function pegar() {
+    centros.current = livres.map((livre) => {
+      const { y, height } = cartoes.current.get(livre)!.getBoundingClientRect();
+      return y + height / 2;
+    });
+  }
+
   function soltar(id: string, dy: number) {
     setArraste(null);
-    const medidas = livres.map((livre) => centros.current.get(livre));
-    if (medidas.some((centro) => centro === undefined)) return;
     const de = livres.indexOf(id);
-    void trocar(de, posicaoAoSoltar(medidas as number[], de, dy));
+    void trocar(de, posicaoAoSoltar(centros.current, de, dy));
   }
 
   return (
@@ -67,27 +74,15 @@ export function ListaDoPeriodo({ childId, date, periodo, itens, renderItem }: {
         const posicao = livres.indexOf(id);
         if (posicao < 0 || livres.length < 2) return <Fragment key={`${id}:${item.date}`}>{renderItem(item)}</Fragment>;
         const arrastando = arraste?.id === id;
+        // collapsable: sem isso a view nativa é recriada ao ganhar o deslocamento, e o iOS cancela o toque
         return (
           <View key={`${id}:${item.date}`}
-            onLayout={({ nativeEvent: { layout } }) => centros.current.set(id, layout.y + layout.height / 2)}
+            collapsable={false}
+            ref={(cartao) => { if (cartao) cartoes.current.set(id, cartao); }}
             style={[styles.item, arrastando && [styles.arrastando, { backgroundColor: cores.fundo, transform: [{ translateY: arraste.dy }] }]]}>
             {renderItem(item)}
             <View style={styles.controles}>
-              <View
-                accessible={false}
-                importantForAccessibility="no-hide-descendants"
-                accessibilityElementsHidden
-                aria-hidden
-                hitSlop={5}
-                onStartShouldSetResponder={() => !salvando.current}
-                onResponderTerminationRequest={() => false}
-                onResponderGrant={({ nativeEvent }) => { inicio.current = nativeEvent.pageY; setArraste({ id, dy: 0 }); }}
-                onResponderMove={({ nativeEvent }) => setArraste({ id, dy: nativeEvent.pageY - inicio.current })}
-                onResponderRelease={({ nativeEvent }) => soltar(id, nativeEvent.pageY - inicio.current)}
-                onResponderTerminate={() => setArraste(null)}
-                style={[styles.alca, { backgroundColor: cores.superficie2 }]}>
-                <Texto papel="etiqueta" cor="textoSuave" style={styles.semSelecao}>↕ Arrastar</Texto>
-              </View>
+              <Alca onPegar={pegar} onArrastar={(dy) => setArraste({ id, dy })} onSoltar={(dy) => soltar(id, dy)} onCancelar={() => setArraste(null)} />
               <Botao estilo="fantasma" tamanho="mini" accessibilityLabel={`Subir: ${title}`} disabled={posicao === 0}
                 onPress={() => void trocar(posicao, posicao - 1)}>↑ Subir</Botao>
               <Botao estilo="fantasma" tamanho="mini" accessibilityLabel={`Descer: ${title}`} disabled={posicao === livres.length - 1}
@@ -99,6 +94,30 @@ export function ListaDoPeriodo({ childId, date, periodo, itens, renderItem }: {
       {aviso === 'trocada' && <Texto papel="corpoForte">{TROCADA}</Texto>}
       {aviso === 'erro' && <Texto accessibilityRole="alert" cor="erro">Não conseguimos trocar a ordem agora. Tente de novo quando a internet voltar.</Texto>}
     </View>
+  );
+}
+
+/** Gesto nativo: segura a rolagem da lista durante o arraste. Fora do leitor de tela, que usa Subir e Descer. */
+function Alca({ onPegar, onArrastar, onSoltar, onCancelar }: { onPegar: () => void; onArrastar: (dy: number) => void; onSoltar: (dy: number) => void; onCancelar: () => void }) {
+  const cores = useTokens();
+  // Posição do dedo, e não translationY: ele descarta o que o dedo andou antes de o gesto ativar
+  const inicio = useRef(0);
+  const gesto = usePanGesture({
+    disableReanimated: true,
+    minDistance: 1,
+    hitSlop: 5,
+    onBegin: (evento) => { inicio.current = evento.absoluteY; onPegar(); },
+    onUpdate: (evento) => onArrastar(evento.absoluteY - inicio.current),
+    onDeactivate: (evento) => (evento.canceled ? onCancelar() : onSoltar(evento.absoluteY - inicio.current)),
+  });
+  return (
+    <GestureDetector gesture={gesto}>
+      <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden aria-hidden
+        style={[styles.alca, { backgroundColor: cores.superficie2 }]}>
+        {/* U+FE0E: sem ele, o iOS troca a seta por um emoji */}
+        <Texto papel="etiqueta" cor="textoSuave" style={styles.semSelecao}>{'↕\uFE0E Arrastar'}</Texto>
+      </View>
+    </GestureDetector>
   );
 }
 

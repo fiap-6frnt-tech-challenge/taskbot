@@ -35,4 +35,6 @@ O briefing aceita uma ou as duas modalidades (p. 8); o TaskBot implementa as dua
 - **Ordem livre:** os botões Subir e Descer e a alça de arrastar aparecem quando o período tem duas ou mais tarefas de ordem livre. No modo simples, que mostra uma tarefa só, eles não aparecem.
 - **Painel dos responsáveis:** "Hoje" segue a ordem trocada (`applyDayOrder`, a mesma regra do Meu dia), na web e no app.
 - **Limite conhecido:** se o responsável mudar o período de uma tarefa de ordem livre com "Só hoje", `reorder_day` recusa a troca no período novo, porque confere o período original.
-- **Falta testar** com TalkBack e em aparelho: a validação foi no Expo web, com os botões e arrastando com o mouse.
+- **Arrastar:** a alça usa o gesto do `react-native-gesture-handler`, para a lista não rolar junto. O cartão precisa de `collapsable={false}`: sem isso, o iOS cancela o toque no primeiro movimento.
+- **Testado** em modo demonstração no simulador do iPhone 17 (iOS 26.5, Expo Go) e no Expo web: escolha, botões e arrastar.
+- **Falta testar** com TalkBack e VoiceOver, no Android e em aparelho de verdade.
