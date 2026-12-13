@@ -45,6 +45,7 @@ function Rotas() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={papel.tipo === 'crianca'}>
           <Stack.Screen name="(crianca)" />
+          <Stack.Screen name="escolher" />
           <Stack.Screen name="tarefa" />
         </Stack.Protected>
         <Stack.Protected guard={papel.tipo === 'responsavel'}>

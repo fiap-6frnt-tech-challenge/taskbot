@@ -31,7 +31,7 @@ function estadoDoCartao(occurrence: TaskOccurrence | null): EstadoDoCartao {
 
 /** A rota guarda a data prevista, que não muda quando a tarefa atravessa a meia-noite. */
 export function TarefaScreen() {
-  const params = useLocalSearchParams<{ taskId?: string; date?: string }>();
+  const params = useLocalSearchParams<{ taskId?: string; date?: string; escolhida?: string }>();
   const taskId = typeof params.taskId === 'string' ? params.taskId : '';
   const date = typeof params.date === 'string' ? params.date : '';
   const childId = useCriancaDaSessao();
@@ -304,6 +304,7 @@ export function TarefaScreen() {
                 <Texto papel="sobrelinha" cor="textoSuave">TAREFA GUIADA</Texto>
                 <Texto papel="display" accessibilityRole="header">Um passo de cada vez</Texto>
                 <Botao estilo="fantasma" onPress={() => void voltar()} disabled={ocupado}>← Voltar ao dia</Botao>
+                {params.escolhida === '1' && occurrence?.status === 'em_andamento' && <Texto papel="titulo2" accessibilityLiveRegion="polite">Boa escolha!</Texto>}
                 <View style={styles.destaque}>
                   <CartaoDeTarefa titulo={task.title} icone={icone(task.icon)} habilidade={task.skill}
                     estado={estadoDoCartao(occurrence)} feitas={totalFeitas} total={task.steps.length}

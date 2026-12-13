@@ -25,6 +25,14 @@ O briefing aceita uma ou as duas modalidades (p. 8); o TaskBot implementa as dua
 ## Validação
 
 - [ ] Reordenar funciona sem arrastar (TalkBack e botões)
-- [ ] "Escolher outra" troca a opção até Começar; depois, a escolha não muda
-- [ ] Escolher duas vezes não cria duas tarefas no dia
-- [ ] As opções não escolhidas não aparecem como não realizadas no painel
+- [x] "Escolher outra" troca a opção até Começar; depois, a escolha não muda
+- [x] Escolher duas vezes não cria duas tarefas no dia
+- [x] As opções não escolhidas não aparecem como não realizadas no painel
+
+## Cuidados
+
+- **Tela de escolha:** rota `/escolher`, aberta pelo Meu dia enquanto a tarefa está A fazer. Tocar grava a opção. "Começar" abre a tarefa guiada, que mostra "Boa escolha!".
+- **Ordem livre:** os botões Subir e Descer e a alça de arrastar aparecem quando o período tem duas ou mais tarefas de ordem livre. No modo simples, que mostra uma tarefa só, eles não aparecem.
+- **Painel dos responsáveis:** "Hoje" segue a ordem trocada (`applyDayOrder`, a mesma regra do Meu dia), na web e no app.
+- **Limite conhecido:** se o responsável mudar o período de uma tarefa de ordem livre com "Só hoje", `reorder_day` recusa a troca no período novo, porque confere o período original.
+- **Falta testar** com TalkBack e em aparelho: a validação foi no Expo web, com os botões e arrastando com o mouse.
