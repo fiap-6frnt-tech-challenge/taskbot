@@ -1,3 +1,7 @@
+import { toIsoDate, type ChildFields } from "@taskbot/domain";
+import { errosDaCrianca, lerCrianca, type ErrosDaCrianca } from "@/shared/crianca/formulario";
+import { erroDoEmail } from "@/shared/email";
+
 /**
  * Regras e textos dos formulários de acesso. Sem Next nem Supabase: a tela usa os textos e a
  * Server Action valida com as mesmas regras.
@@ -9,13 +13,14 @@ export const SENHA_MINIMA = 8;
 const SENHA_MAXIMA = 72;
 /** Igual ao limite de `create_family` (nome da família e do responsável). */
 const NOME_MAXIMO = 60;
-/** A mesma conferência do `create_invite`. */
-const FORMATO_DE_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** O que o responsável marca no cadastro. Vai, com a data, para os metadados da conta. */
 export const TEXTO_DO_CONSENTIMENTO = "Sou responsável legal pelas crianças que vou cadastrar e aceito a política de privacidade.";
 
 export type CampoDeAcesso = "nome" | "email" | "senha" | "consentimento" | "familia";
+
+/** Fuso com que a família nasce no banco. */
+const FUSO_INICIAL = "America/Sao_Paulo";
 
 export interface EstadoDoFormulario {
   /** Mensagem geral, anunciada pelo leitor de tela. */
@@ -39,11 +44,6 @@ function texto(form: FormData, campo: CampoDeAcesso) {
 function senhaDe(form: FormData) {
   const valor = form.get("senha");
   return typeof valor === "string" ? valor : "";
-}
-
-function erroDoEmail(email: string) {
-  if (!email) return "Informe o e-mail.";
-  return FORMATO_DE_EMAIL.test(email) ? undefined : "Confira o e-mail: falta o @ ou o domínio.";
 }
 
 function erroDoNome(nome: string, vazio: string) {
@@ -91,13 +91,43 @@ export function lerNovaConta(form: FormData) {
   );
 }
 
-/** O nome do responsável vem do cadastro. O campo só aparece quando a conta não tem nome. */
-export function lerFamilia(form: FormData, nomeDaConta: string) {
+export const hojeParaCadastro = () => toIsoDate(new Date(), FUSO_INICIAL);
+
+export interface EstadoDaFamilia {
+  erro?: string;
+  erros?: Partial<Record<"nome" | "familia" | "convite", string>>;
+  /** Pela chave da criança no formulário. */
+  criancas?: Record<string, ErrosDaCrianca>;
+}
+
+export const prefixoDaCrianca = (chave: string) => `crianca-${chave}.`;
+
+export interface FamiliaNova {
+  familia: string;
+  nome: string;
+  criancas: { campos: ChildFields; pin: string }[];
+  convite?: string;
+}
+
+/** Confere tudo antes de gravar a família. O nome do responsável só é pedido quando a conta não tem nome. */
+export function lerFamilia(form: FormData, conta: { nome: string; email: string }): { ok: true; dados: FamiliaNova } | { ok: false; estado: EstadoDaFamilia } {
   const familia = texto(form, "familia");
-  const nome = texto(form, "nome") || nomeDaConta;
-  return resultado(
-    { familia, nome },
-    { familia: erroDoNome(familia, "Informe o nome da família."), nome: erroDoNome(nome, "Informe seu nome.") },
-    { familia, nome },
+  const nome = texto(form, "nome") || conta.nome;
+  const convite = String(form.get("convite") ?? "").trim();
+  const hoje = hojeParaCadastro();
+  const chaves = form.getAll("crianca").map(String);
+  const criancas = chaves.map((chave) => lerCrianca(form, prefixoDaCrianca(chave)));
+
+  const errosDasCriancas = Object.fromEntries(
+    chaves.map((chave, i) => [chave, errosDaCrianca(criancas[i]!.campos, hoje, { pin: criancas[i]!.pin })] as const).filter(([, erros]) => Object.keys(erros).length > 0),
   );
+  const erros = Object.fromEntries(
+    Object.entries({
+      nome: erroDoNome(nome, "Informe seu nome."),
+      familia: erroDoNome(familia, "Informe o nome da família."),
+      convite: convite && (convite.toLowerCase() === conta.email.toLowerCase() ? "Esse é o seu e-mail. Use o de quem você quer convidar." : erroDoEmail(convite)),
+    }).filter(([, mensagem]) => mensagem),
+  );
+  if (Object.keys(erros).length || Object.keys(errosDasCriancas).length) return { ok: false, estado: { erros, criancas: errosDasCriancas } };
+  return { ok: true, dados: { familia, nome, criancas, ...(convite ? { convite } : {}) } };
 }

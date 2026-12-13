@@ -5,6 +5,8 @@ export * from "./dialogo";
 export * from "./aviso";
 export * from "./estado-da-tela";
 export * from "./icone";
+export * from "./mascote";
+export * from "./campo-de-pin";
 export * from "./rotina";
 export * from "./cartao-de-tarefa";
 export * from "./linhas";

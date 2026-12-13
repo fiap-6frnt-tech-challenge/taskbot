@@ -14,7 +14,7 @@ A entrega na plataforma da FIAP é um arquivo `.txt` ou `.docx` com os links (br
 
 ## Implementação
 
-1. **D39:** smoke final em clone limpo com a [verificação final](../PLANO.md#verificação-final-cenários-de-aceite-do-briefing); keep-alive conferido; projeto do Supabase ativo.
+1. **D39:** smoke final em clone limpo com a [verificação final](../PLANO.md#verificação-final-cenários-de-aceite-do-briefing); keep-alive conferido; projeto do Supabase ativo e com todas as migrações da versão (`supabase migration list`).
 2. **D39:** tag `v1.0.0` → CI verde, release com o APK, web e Storybook publicados.
 3. **D40:** arquivo de entrega com:
    - nome do projeto e integrantes;

@@ -1,6 +1,7 @@
 import { REWARD_LIMITS, type GuardianId, type Reward, type RewardId } from "../entities";
 import { DomainError } from "../errors";
 import type { Clock, GuardianRepository, IdGenerator, RewardRepository } from "../ports";
+import { guardianOf } from "./guardian-of";
 
 export interface RewardDeps {
   rewards: RewardRepository;
@@ -21,12 +22,6 @@ function validate(fields: RewardFields): RewardFields {
   }
   if (Object.keys(errors).length > 0) throw new DomainError("dados_invalidos", "Confira os campos da experiência", { fields: errors });
   return { ...fields, title };
-}
-
-async function guardianOf(deps: RewardDeps, guardianId: GuardianId) {
-  const guardian = await deps.guardians.findById(guardianId);
-  if (!guardian) throw new DomainError("nao_encontrado", "Responsável não encontrado");
-  return guardian;
 }
 
 async function rewardOfFamily(deps: RewardDeps, guardianId: GuardianId, rewardId: RewardId) {

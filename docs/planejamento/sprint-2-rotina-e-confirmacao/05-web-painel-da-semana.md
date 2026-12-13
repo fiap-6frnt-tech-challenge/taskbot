@@ -47,6 +47,6 @@ As contagens e as regras de "Adiar" e "Hoje não" estão no [ADR-001](../../adr/
   - `ChildWeek` ganhou `today`.
 - **Confirmar no painel** aprova com 1 toque: "Com ajuda" se a criança pediu ajuda, "Fez sozinho" nos outros casos. Escolher a autonomia fica na Fila (S2-06), e dá para corrigir depois.
 - **Tempo real:** `src/infra/tempo-real.tsx` assina os alertas e as tarefas da família (`subscribeToFamilyChanges`) e chama `router.refresh()`. A assinatura só passou a funcionar com o Supabase no S2-06.
-- **Nome do robô:** "Faísca" para todos, até o S2-08 trazer o `robot_name` para a entidade `Child`.
+- **Nome e cor do robô:** vêm do cadastro da criança desde o S2-08.
 - **No celular, diferente do Figma:** as barras da semana e as ações das linhas continuam aparecendo, porque sem elas o responsável não consegue agir pelo celular. A agenda vira uma lista embaixo das barras. Falta confirmar com o design.
 - `LinhaDeTarefa` (web e nativo) ganhou `textoDoStatus`, para "Adiada para sex".

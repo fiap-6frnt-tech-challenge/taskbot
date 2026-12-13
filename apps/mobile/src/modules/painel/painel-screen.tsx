@@ -1,4 +1,4 @@
-import { getRobotPanel, getTodayBoard, getWeekBoard, type ChildWeek, type RobotPanel, type TodayBoard } from '@taskbot/domain';
+import { getRobotPanel, getTodayBoard, getWeekBoard, type ChildWeek, type RobotColor, type RobotPanel, type TodayBoard } from '@taskbot/domain';
 import { pillRadius, spacing } from '@taskbot/design-tokens';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -79,7 +79,7 @@ function Semana({ semana, crianca, onEscolher }: { semana: ChildWeek[]; crianca:
         {semana.length > 1 && (
           <View accessibilityRole="radiogroup" accessibilityLabel="Escolher criança" style={styles.criancas}>
             {semana.map((c) => (
-              <PilulaDaCrianca key={c.childId} nome={c.name} escolhida={c.childId === crianca.childId} onPress={() => onEscolher(c.childId)} />
+              <PilulaDaCrianca key={c.childId} nome={c.name} cor={c.robotColor} escolhida={c.childId === crianca.childId} onPress={() => onEscolher(c.childId)} />
             ))}
           </View>
         )}
@@ -105,7 +105,7 @@ function Semana({ semana, crianca, onEscolher }: { semana: ChildWeek[]; crianca:
   );
 }
 
-function PilulaDaCrianca({ nome, escolhida, onPress }: { nome: string; escolhida: boolean; onPress: () => void }) {
+function PilulaDaCrianca({ nome, cor, escolhida, onPress }: { nome: string; cor: RobotColor; escolhida: boolean; onPress: () => void }) {
   const cores = useTokens();
   const foco = useAnelDeFoco(cores);
   const fundo = escolhida ? cores.marcaSuave : cores.superficie;
@@ -122,7 +122,7 @@ function PilulaDaCrianca({ nome, escolhida, onPress }: { nome: string; escolhida
         { backgroundColor: pressed ? fundoPressionado(fundo, cores) : fundo, borderColor: escolhida ? cores.marca : cores.borda },
         foco.estilo,
       ]}>
-      <Mascote expressao="feliz" tamanho={32} />
+      <Mascote expressao="feliz" tamanho={32} cor={cor} />
       <Texto papel="corpoForte">{nome}</Texto>
     </Pressable>
   );
@@ -161,11 +161,10 @@ function Robo({ nome, robo }: { nome: string; robo: RobotPanel }) {
   return (
     <>
       <Cartao style={styles.robo}>
-        <Mascote expressao="feliz" tamanho={72} />
+        <Mascote expressao="feliz" tamanho={72} nome={robo.name} cor={robo.color} />
         <View style={styles.textos}>
-          {/* TODO(S2-08): o nome do robô gravado na criança, como na web */}
           <Texto papel="titulo2" accessibilityRole="header">
-            Faísca, robô de {nome}
+            {robo.name}, robô de {nome}
           </Texto>
           <Texto papel="legenda" cor="textoSuave">
             Interface: {INTERFACES[robo.mode]} · {robo.fixed ? 'fixada pelo responsável' : 'automática pela idade'}

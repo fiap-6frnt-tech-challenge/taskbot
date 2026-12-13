@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, fromIsoDate, toIsoDate, type Child, type Redemption, type Reward, type SchoolEvent, type Task, type TaskOccurrence, type OccurrenceException, type LedgerEntry, type Achievement, type ActivityEntry, type GuardianInvite } from "@taskbot/domain";
+import { DEFAULT_PREFERENCES, fromIsoDate, toIsoDate, type Child, type Guardian, type Redemption, type Reward, type SchoolEvent, type Task, type TaskOccurrence, type OccurrenceException, type LedgerEntry, type Achievement, type ActivityEntry, type GuardianInvite } from "@taskbot/domain";
 
 /* Conversão entre linhas do Postgres (snake_case) e entidades do domínio. */
 
@@ -11,6 +11,9 @@ export const childFromRow = (r: Row): Child => ({
   birthDate: fromIsoDate(r.birth_date),
   ...(r.interface_override ? { interfaceOverride: r.interface_override } : {}),
   preferences: { ...DEFAULT_PREFERENCES, ...r.preferences },
+  robotName: r.robot_name,
+  robotColor: r.robot_color,
+  ...(r.school_year ? { schoolYear: r.school_year } : {}),
 });
 
 export const childToRow = (c: Child): Row => ({
@@ -20,6 +23,9 @@ export const childToRow = (c: Child): Row => ({
   birth_date: toIsoDate(c.birthDate),
   interface_override: c.interfaceOverride ?? null,
   preferences: c.preferences,
+  robot_name: c.robotName,
+  robot_color: c.robotColor,
+  school_year: c.schoolYear ?? null,
 });
 
 export const rewardFromRow = (r: Row): Reward => ({
@@ -46,6 +52,8 @@ export const redemptionFromRow = (r: Row): Redemption => ({
   ...(r.completed_at ? { completedAt: new Date(r.completed_at) } : {}),
   ...(r.cancelled_at ? { cancelledAt: new Date(r.cancelled_at) } : {}),
 });
+
+export const guardianFromRow = (r: Row): Guardian => ({ id: r.id, familyId: r.family_id, name: r.name, email: r.email });
 
 export const schoolEventFromRow = (r: Row): SchoolEvent => ({
   id: r.id,

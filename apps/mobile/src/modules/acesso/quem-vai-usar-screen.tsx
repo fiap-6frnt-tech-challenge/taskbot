@@ -38,7 +38,7 @@ export function QuemVaiUsarScreen() {
             onPress={() => router.push({ pathname: '/pin', params: { crianca: perfil.id } })}
             titulo={perfil.nome}
             legenda={perfil.idade === undefined ? AREA[perfil.modo] : `${AREA[perfil.modo]} · ${perfil.idade} anos`}>
-            <Mascote expressao="feliz" tamanho={150} />
+            <Mascote expressao="feliz" tamanho={150} nome={perfil.robo?.nome} cor={perfil.robo?.cor} />
           </CartaoDePerfil>
         ))}
 

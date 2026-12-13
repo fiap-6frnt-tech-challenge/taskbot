@@ -1,8 +1,10 @@
-import { ageOn, interfaceModeForAge, type ChildId, type DayPeriod, type FamilyId, type SchoolEvent } from "../entities";
+import { ageOn, compareSchoolEvents, interfaceModeForAge, type ChildId, type DayPeriod, type FamilyId } from "../entities";
 import { DomainError } from "../errors";
 import type { DayOrderRepository, SchoolEventRepository } from "../ports";
 import { addDays, fromIsoDate, weekdayOn } from "./dates";
 import { occurrencesOn, type DayOccurrence, type TaskV2Deps } from "./task-v2";
+
+const SCHOOL_DAYS_AHEAD = 6;
 
 export type ViewDeps = Pick<TaskV2Deps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock"> & { schoolEvents: SchoolEventRepository; dayOrders: DayOrderRepository };
 
@@ -23,7 +25,7 @@ export async function getMyDayV2(deps: ViewDeps, input: { childId: ChildId }) {
   if (!family) throw new DomainError("nao_encontrado", "Família não encontrada");
   const date = deps.clock.today(family.timezone);
   const [data, schoolEvents] = await Promise.all([
-    loadChildRoutine(deps, child.id), deps.schoolEvents.listByChildBetween(child.id, date, date),
+    loadChildRoutine(deps, child.id), deps.schoolEvents.listByChildBetween(child.id, date, addDays(date, SCHOOL_DAYS_AHEAD)),
   ]);
   const periods: Record<DayPeriod, DayOccurrence[]> = { manha: [], tarde: [], noite: [] };
   for (const item of occurrencesOn(child.id, date, date, data.tasks, data.occurrences, data.exceptions)) periods[item.task.period].push(item);
@@ -54,7 +56,7 @@ export async function getMyDayV2(deps: ViewDeps, input: { childId: ChildId }) {
     }
   }
   const highlight = [...periods.manha, ...periods.tarde, ...periods.noite].find((item) => item.situation !== "feita" && item.situation !== "aguardando");
-  return { child, mode: child.interfaceOverride ?? interfaceModeForAge(ageOn(child.birthDate, fromIsoDate(date))), date, periods, ...(highlight ? { highlight } : {}), schoolEvents };
+  return { child, mode: child.interfaceOverride ?? interfaceModeForAge(ageOn(child.birthDate, fromIsoDate(date))), date, periods, ...(highlight ? { highlight } : {}), schoolEvents: schoolEvents.sort(compareSchoolEvents) };
 }
 
 export async function getWeekBoardV2(deps: ViewDeps, input: { familyId: FamilyId }) {
@@ -80,6 +82,6 @@ export async function getWeekBoardV2(deps: ViewDeps, input: { familyId: FamilyId
       }
       return count;
     });
-    return { childId: child.id, name: child.name, days, schoolEvents: schoolEvents as SchoolEvent[], today };
+    return { childId: child.id, name: child.name, robotColor: child.robotColor, days, schoolEvents: schoolEvents.sort(compareSchoolEvents), today };
   }));
 }

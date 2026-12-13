@@ -93,7 +93,7 @@ A etapa começa em 0, e a última é `etapas − 1`. Terminei vale em Em andamen
 Os cadastros simples continuam com `insert` e `update` pela API, e um gatilho grava o histórico:
 
 - **Tarefa:** só a criação. A primeira versão nasce por `insert`; editar e arquivar passam pelas RPCs. O banco recusa a tarefa com campos inválidos (`dados_invalidos`).
-- **Criança:** criar e editar nome, data de nascimento, interface, preferências, nome do robô e ano escolar.
+- **Criança:** criar e editar nome, data de nascimento, interface, preferências, nome e cor do robô e ano escolar.
 - **Família:** nome, fuso e preferências de alerta.
 - **Responsável:** o próprio nome.
 - **Experiência:** criar, editar e arquivar (`archived_at`).

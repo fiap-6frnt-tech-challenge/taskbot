@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Botao, CaixaDeSelecao, CampoTexto } from "@taskbot/ui";
 import { criarConta } from "./acoes";
 import { Apresentacao, Etapas, Vantagens } from "./apresentacao";
+import { enderecoDoConvite } from "./convite";
 import { SENHA_MINIMA, TEXTO_DO_CONSENTIMENTO, type EstadoDoFormulario } from "./formularios";
 import s from "./acesso.module.css";
 
@@ -14,19 +15,22 @@ const VANTAGENS = [
   { icone: "cadeado", texto: "Dados das crianças ficam só na família (LGPD)" },
 ] as const;
 
-/** Criar conta, a 1ª etapa do cadastro (Conta → Família → Pronto). A família vem na etapa seguinte. */
-export function TelaCriarConta({ demo }: { demo: boolean }) {
+/** Criar conta, a 1ª etapa do cadastro (Conta → Família → Pronto). Com convite, a conta já entra na família. */
+export function TelaCriarConta({ demo, convite }: { demo: boolean; convite?: string }) {
   const [estado, acao, enviando] = useActionState<EstadoDoFormulario, FormData>(criarConta, {});
   const erroDoConsentimento = estado.erros?.consentimento;
   return (
     <div className={s.tela}>
-      <Apresentacao chamada="Comece pela sua conta. As crianças entram depois, com perfil e PIN.">
+      <Apresentacao
+        chamada={convite ? "Você recebeu um convite para acompanhar uma família." : "Comece pela sua conta. As crianças entram depois, com perfil e PIN."}
+      >
         <Vantagens itens={[...VANTAGENS]} />
       </Apresentacao>
       <main className={s.lado}>
         <div className={s.cartao}>
-          <Etapas atual={1} />
-          <h1>Criar conta da família</h1>
+          {!convite && <Etapas atual={1} />}
+          <h1>{convite ? "Criar conta e aceitar o convite" : "Criar conta da família"}</h1>
+          {convite && <p className={s.aviso}>Use o e-mail que recebeu o convite {convite}. A conta entra direto na família.</p>}
           {demo && <p className="selo-demo">Modo demonstração: nenhuma conta é criada.</p>}
           {estado.aviso ? (
             <p role="status" className={s.aviso}>
@@ -34,6 +38,7 @@ export function TelaCriarConta({ demo }: { demo: boolean }) {
             </p>
           ) : (
             <form action={acao} className={s.formulario} aria-busy={enviando || undefined} noValidate>
+              {convite && <input type="hidden" name="convite" value={convite} />}
               <CampoTexto rotulo="Seu nome" name="nome" autoComplete="name" required maxLength={60} defaultValue={estado.valores?.nome} erro={estado.erros?.nome} />
               <CampoTexto
                 rotulo="E-mail"
@@ -75,13 +80,13 @@ export function TelaCriarConta({ demo }: { demo: boolean }) {
                 </p>
               )}
               <Botao type="submit" tamanho="grande" carregando={enviando} className={s.largo}>
-                {enviando ? "Criando a conta…" : "Continuar"}
+                {enviando ? "Criando a conta…" : convite ? "Criar conta e entrar na família" : "Continuar"}
               </Botao>
             </form>
           )}
           <p className={s.legenda}>
             Já tem conta?{" "}
-            <Link href="/entrar" className={s.link}>
+            <Link href={convite ? `/entrar?voltar=${encodeURIComponent(enderecoDoConvite(convite))}` : "/entrar"} className={s.link}>
               Entrar
             </Link>
           </p>

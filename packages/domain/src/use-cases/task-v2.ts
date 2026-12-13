@@ -1,7 +1,7 @@
 import type { ChildId, DaySituation, EditScope, GuardianId, OccurrenceException, Recurrence, TaskId, TaskOccurrence, Task } from "../entities";
 import { DomainError } from "../errors";
 import type { ChildRepository, Clock, FamilyRepository, GuardianRepository, IdGenerator, OccurrenceExceptionRepository, OccurrenceRepository, TaskRepository } from "../ports";
-import { addDays, occursOn } from "./dates";
+import { addDays, isIsoDate, occursOn } from "./dates";
 
 export interface TaskV2Deps {
   children: ChildRepository;
@@ -18,13 +18,6 @@ export interface TaskActor { guardianId: GuardianId }
 export type TaskFields = Omit<Task, "id" | "seriesId" | "startsOn" | "endsOn" | "version" | "archivedAt" | "updatedBy" | "updatedAt">;
 
 function invalid(field: string): never { throw new DomainError("dados_invalidos", field); }
-function validDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number) as [number, number, number];
-  if (year < 100 || month < 1 || month > 12 || day < 1) return false;
-  const days = [31, year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  return day <= days[month - 1]!;
-}
 
 function validate(task: TaskFields, today: string): void {
   if (typeof task.title !== "string" || !task.title.trim() || task.title.length > 60) invalid("title");
@@ -43,7 +36,7 @@ function validate(task: TaskFields, today: string): void {
   if (task.choices !== undefined && (!Array.isArray(task.choices) || task.choices.length !== 3 || task.steps.length > 0 || task.choices.some((c) => typeof c?.title !== "string" || !c.title.trim() || c.title.length > 40 || typeof c.icon !== "string" || !c.icon.trim()))) invalid("choices");
   const r = task.recurrence;
   if (!r || !["diaria", "semanal", "uma_vez"].includes(r.kind)) invalid("recurrence");
-  if (r.kind === "uma_vez" && (!validDate(r.date) || r.date < today)) invalid("recurrence");
+  if (r.kind === "uma_vez" && (!isIsoDate(r.date) || r.date < today)) invalid("recurrence");
   if (r.kind === "semanal" && (!Array.isArray(r.weekdays) || !r.weekdays.length || r.weekdays.some((d) => !Number.isInteger(d) || d < 0 || d > 6))) invalid("recurrence");
 }
 
@@ -233,7 +226,7 @@ export function occurrencesOn(childId: ChildId, date: string, today: string, tas
 async function changeException(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; date: string; postponedTo?: string }, kind: "adiada" | "cancelada"): Promise<OccurrenceException> {
   const task = await ownedTask(deps, input, input.taskId);
   const today = await familyToday(deps, task.familyId);
-  if (!validDate(input.date) || input.date < today || input.date < task.startsOn || (task.endsOn && input.date > task.endsOn) || !occursOn(task, input.date)) throw new DomainError("acao_nao_permitida", "Data inválida para a ocorrência");
+  if (!isIsoDate(input.date) || input.date < today || input.date < task.startsOn || (task.endsOn && input.date > task.endsOn) || !occursOn(task, input.date)) throw new DomainError("acao_nao_permitida", "Data inválida para a ocorrência");
   const [occurrence, previous] = await Promise.all([deps.occurrences.findByTaskAndDate(task.id, input.date), deps.exceptions.findByTaskAndDate(task.id, input.date)]);
   if (occurrence?.status === "aguardando" || occurrence?.status === "feita") throw new DomainError("status_invalido", "Ocorrência já enviada");
   if (previous) {
@@ -243,7 +236,7 @@ async function changeException(deps: TaskV2Deps, input: TaskActor & { taskId: Ta
   let seriesTaskIds = [task.id];
   if (kind === "adiada") {
     const target = input.postponedTo;
-    if (!target || !validDate(target) || target <= input.date) throw new DomainError("acao_nao_permitida", "Data de adiamento inválida");
+    if (!target || !isIsoDate(target) || target <= input.date) throw new DomainError("acao_nao_permitida", "Data de adiamento inválida");
     const versions = await deps.tasksV2.listBySeries(task.seriesId);
     seriesTaskIds = versions.map((v) => v.id);
     if (versions.some((v) => target >= v.startsOn && (!v.endsOn || target <= v.endsOn) && occursOn(v, target))) throw new DomainError("acao_nao_permitida", "A tarefa já acontece nessa data");
@@ -264,7 +257,7 @@ export const cancelOccurrence = (deps: TaskV2Deps, input: TaskActor & { taskId: 
 
 export async function restoreOccurrence(deps: TaskV2Deps, input: TaskActor & { taskId: TaskId; date: string }): Promise<void> {
   const task = await ownedTask(deps, input, input.taskId);
-  if (!validDate(input.date) || input.date < await familyToday(deps, task.familyId)) throw new DomainError("acao_nao_permitida", "Data inválida ou já passou");
+  if (!isIsoDate(input.date) || input.date < await familyToday(deps, task.familyId)) throw new DomainError("acao_nao_permitida", "Data inválida ou já passou");
   const [exception, occurrence] = await Promise.all([deps.exceptions.findByTaskAndDate(task.id, input.date), deps.occurrences.findByTaskAndDate(task.id, input.date)]);
   if (!exception) return;
   if (exception.kind === "alterada" || occurrence?.status === "aguardando" || occurrence?.status === "feita") throw new DomainError("status_invalido", "Não é possível desfazer");

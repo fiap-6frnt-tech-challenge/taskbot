@@ -20,6 +20,7 @@ import { mapSupabaseError } from "./errors";
 import {
   childFromRow,
   childToRow,
+  guardianFromRow,
   redemptionFromRow,
   rewardFromRow,
   schoolEventFromRow,
@@ -60,18 +61,21 @@ export function createSupabaseDeps(db: SupabaseClient) {
       return required(await db.from("children").select("*").eq("family_id", familyId).order("birth_date")).map(childFromRow);
     },
     async save(child) {
-      const row = childToRow(child);
-      const existing = check(await db.from("children").select("id").eq("id", child.id).maybeSingle());
-      const fields = { name: row.name, birth_date: row.birth_date, interface_override: row.interface_override, preferences: row.preferences };
-      if (existing) check(await db.from("children").update(fields).eq("id", child.id));
-      else check(await db.from("children").insert({ id: child.id, family_id: child.familyId, ...fields }));
+      // O update é liberado coluna a coluna: id e family_id só entram no insert
+      const { id, family_id, ...fields } = childToRow(child);
+      const existing = check(await db.from("children").select("id").eq("id", id).maybeSingle());
+      if (existing) check(await db.from("children").update(fields).eq("id", id));
+      else check(await db.from("children").insert({ id, family_id, ...fields }));
     },
   };
 
   const guardians: GuardianRepository = {
     async findById(id) {
-      const r = check(await db.from("guardians").select("*").eq("id", id).maybeSingle());
-      return r ? { id: r.id, familyId: r.family_id, name: r.name, email: r.email } : null;
+      const row = check(await db.from("guardians").select("*").eq("id", id).maybeSingle());
+      return row ? guardianFromRow(row) : null;
+    },
+    async listByFamily(familyId) {
+      return required(await db.from("guardians").select("*").eq("family_id", familyId).order("created_at")).map(guardianFromRow);
     },
   };
 
@@ -180,7 +184,12 @@ export function createSupabaseDeps(db: SupabaseClient) {
   };
 
   const history: HistoryRepository = {
-    async list(familyId) { return required(await db.from("activity_log").select("*").eq("family_id", familyId).order("id", { ascending: false })).map(activityFromRow); },
+    async list(familyId, { limit, byGuardians } = {}) {
+      let query = db.from("activity_log").select("*").eq("family_id", familyId).order("id", { ascending: false });
+      if (byGuardians) query = query.not("actor_guardian_id", "is", null);
+      if (limit !== undefined) query = query.limit(limit);
+      return required(await query).map(activityFromRow);
+    },
   };
   const invites: InviteCommands = {
     async list(familyId) { return required(await db.from("guardian_invites").select("*").eq("family_id", familyId).order("created_at", { ascending: false })).map(inviteFromRow); },
@@ -245,6 +254,13 @@ export function createSupabaseDeps(db: SupabaseClient) {
   };
 
   const schoolEvents: SchoolEventRepository = {
+    async findById(id) {
+      const row = check(await db.from("school_events").select("*").eq("id", id).maybeSingle());
+      return row ? schoolEventFromRow(row) : null;
+    },
+    async listByFamilyFrom(familyId, from) {
+      return required(await db.from("school_events").select("*").eq("family_id", familyId).gte("date", from).order("date")).map(schoolEventFromRow);
+    },
     async listByChildBetween(childId, from, to) {
       return required(
         await db.from("school_events").select("*").eq("child_id", childId).gte("date", from).lte("date", to).order("date"),
@@ -263,6 +279,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
         }),
       );
     },
+    async remove(id) { check(await db.from("school_events").delete().eq("id", id)); },
   };
 
   /** As RPCs persistem os alertas na mesma transação; não publicar em canal público. */

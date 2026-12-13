@@ -1,0 +1,27 @@
+.convite {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+
+.link {
+  margin: 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: 8px;
+  background: var(--cor-superficie-2);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.resultado {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+}

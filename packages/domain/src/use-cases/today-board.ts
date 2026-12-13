@@ -1,4 +1,4 @@
-import { ageOn, interfaceModeForAge, masteryIndicator, pieceLevel, reachedLevel, SKILLS, type ChildId, type DaySituation, type DayPeriod, type DoneTaskFacts, type FamilyId, type InterfaceMode, type OccurrenceException, type PieceLevel, type Skill, type Task, type TaskChoice, type TaskOccurrence } from "../entities";
+import { ageOn, interfaceModeForAge, masteryIndicator, pieceLevel, reachedLevel, SKILLS, type ChildId, type DaySituation, type DayPeriod, type DoneTaskFacts, type FamilyId, type InterfaceMode, type OccurrenceException, type PieceLevel, type RobotColor, type Skill, type Task, type TaskChoice, type TaskOccurrence } from "../entities";
 import { DomainError } from "../errors";
 import type { AchievementRepository } from "../ports";
 import { effectiveDateOf, skillXpOf } from "./approve-completion";
@@ -134,6 +134,8 @@ export interface RobotPiece {
 }
 
 export interface RobotPanel {
+  name: string;
+  color: RobotColor;
   mode: InterfaceMode;
   /** O responsável fixou a interface; senão, ela segue a idade. */
   fixed: boolean;
@@ -153,6 +155,8 @@ export async function getRobotPanel(
   const xp = skillXpOf(occurrences);
   const earned = achievements.map((a) => a.key);
   return {
+    name: child.robotName,
+    color: child.robotColor,
     mode: child.interfaceOverride ?? interfaceModeForAge(ageOn(child.birthDate, fromIsoDate(today))),
     fixed: child.interfaceOverride !== undefined,
     pieces: SKILLS.map((skill) => ({

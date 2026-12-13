@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { acceptInvite, createChild, DomainError, inviteGuardian, setChildPin } from "@taskbot/domain";
 import * as conta from "@/infra/conta";
-import { getSessao } from "@/infra/container";
+import { getSessao, type Sessao } from "@/infra/container";
+import { codigoValido, enderecoDoConvite, ehMotivo, type EstadoDoConvite, type MotivoDoConvite } from "./convite";
 import { destinoSeguro } from "./destino";
-import { lerEntrada, lerFamilia, lerNovaConta, TEXTO_DO_CONSENTIMENTO, type CampoDeAcesso, type EstadoDoFormulario } from "./formularios";
+import { lerEntrada, lerFamilia, lerNovaConta, TEXTO_DO_CONSENTIMENTO, type EstadoDaFamilia, type EstadoDoFormulario, type FamiliaNova } from "./formularios";
 
 /** Cada falha vira uma mensagem: a Server Action nunca deixa o erro chegar como 500. */
 const MENSAGENS: Record<conta.FalhaDaConta, string> = {
@@ -21,7 +23,7 @@ const MENSAGENS: Record<conta.FalhaDaConta, string> = {
 };
 
 /** Campos que o `create_family` recusa (`dados_invalidos`) → campos do formulário. */
-const CAMPOS_DA_RPC: Record<string, CampoDeAcesso> = { family_name: "familia", guardian_name: "nome" };
+const CAMPOS_DA_RPC: Record<string, "familia" | "nome"> = { family_name: "familia", guardian_name: "nome" };
 
 export async function entrar(_: EstadoDoFormulario, form: FormData): Promise<EstadoDoFormulario> {
   const lido = lerEntrada(form);
@@ -44,28 +46,86 @@ export async function criarConta(_: EstadoDoFormulario, form: FormData): Promise
     if (r.falha === "email_invalido") return { erros: { email: mensagem }, valores };
     return { erro: mensagem, valores };
   }
-  // Projeto com confirmação de e-mail: a família é criada no primeiro login, pelo mesmo /criar-familia
-  if (!r.sessao) return { aviso: "Conta criada. Abra o link que enviamos para o seu e-mail e depois entre para criar a família." };
-  redirect("/criar-familia");
+  const convite = form.get("convite");
+  const codigo = typeof convite === "string" && codigoValido(convite) ? convite : null;
+  if (!r.sessao) {
+    // Projeto com confirmação de e-mail: o próximo passo fica para o primeiro login
+    const depois = codigo ? "volte ao link do convite" : "entre para criar a família";
+    return { aviso: `Conta criada. Abra o link que enviamos para o seu e-mail e depois ${depois}.` };
+  }
+  if (!codigo) redirect("/criar-familia");
+  const recusa = await aceitar(await getSessao(), codigo, nome);
+  redirect(recusa ? enderecoDoConvite(codigo, recusa) : "/painel?aviso=convite_aceito");
 }
 
-export async function criarFamilia(_: EstadoDoFormulario, form: FormData): Promise<EstadoDoFormulario> {
+async function aceitar({ conta, deps }: Sessao, code: string, name: string): Promise<MotivoDoConvite | null> {
+  if (!conta) return "indisponivel";
+  try {
+    await acceptInvite(deps, { guardianId: conta.id, email: conta.email, name, code });
+    return null;
+  } catch (e) {
+    if (e instanceof DomainError) {
+      const motivo = e.code === "nao_encontrado" ? e.code : e.details?.motivo;
+      if (ehMotivo(motivo)) return motivo;
+    }
+    console.error(e);
+    return "indisponivel";
+  }
+}
+
+export async function aceitarConvite(_: EstadoDoConvite, form: FormData): Promise<EstadoDoConvite> {
+  const codigo = String(form.get("convite") ?? "");
+  const sessao = await getSessao();
+  if (!sessao.conta) redirect(`/entrar?voltar=${encodeURIComponent(enderecoDoConvite(codigo))}`);
+  const nome = String(form.get("nome") ?? "").trim() || sessao.conta.nome;
+  if (!nome || nome.length > 60) return { erroNoNome: "Informe seu nome, com até 60 caracteres." };
+  const recusa = await aceitar(sessao, codigo, nome);
+  if (recusa) return { motivo: recusa };
+  redirect("/painel?aviso=convite_aceito");
+}
+
+/** A família já existe: o que falhar daqui para frente fica para a tela Família, sem perder o resto. */
+async function completarFamilia({ deps }: Sessao, guardianId: string, { criancas, convite }: FamiliaNova): Promise<boolean> {
+  let completa = true;
+  for (const { campos, pin } of criancas) {
+    try {
+      const crianca = await createChild(deps, { guardianId, ...campos });
+      await setChildPin(deps, { guardianId, childId: crianca.id, pin });
+    } catch (e) {
+      console.error(e);
+      completa = false;
+    }
+  }
+  if (convite) {
+    try {
+      await inviteGuardian(deps, { guardianId, email: convite });
+    } catch (e) {
+      console.error(e);
+      completa = false;
+    }
+  }
+  return completa;
+}
+
+export async function criarFamilia(_: EstadoDaFamilia, form: FormData): Promise<EstadoDaFamilia> {
   const sessao = await getSessao();
   if (!sessao.conta) redirect("/entrar?voltar=/criar-familia");
   if (sessao.responsavel && !sessao.demo) redirect("/painel");
-  const lido = lerFamilia(form, sessao.conta.nome);
+  const lido = lerFamilia(form, sessao.conta);
   if (!lido.ok) return lido.estado;
   const r = await conta.criarFamilia(lido.dados.familia, lido.dados.nome);
   if (!r.ok) {
     if (r.falha === "ja_tem_familia") redirect("/painel");
     if (r.falha === "sem_sessao") redirect("/entrar?voltar=/criar-familia");
     const erros = Object.fromEntries((r.campos ?? []).flatMap((c) => (CAMPOS_DA_RPC[c] ? [[CAMPOS_DA_RPC[c], "Confira este campo."]] : [])));
-    return { erro: MENSAGENS[r.falha], erros, valores: lido.dados };
+    return { erro: MENSAGENS[r.falha], erros };
   }
-  redirect("/painel");
+  const completa = await completarFamilia(sessao, sessao.conta.id, lido.dados);
+  redirect(`/criar-familia?pronto=${completa ? "1" : "parcial"}`);
 }
 
-export async function sair() {
+export async function sair(form: FormData) {
   await conta.sair();
-  redirect("/entrar");
+  const voltar = form.get("voltar");
+  redirect(typeof voltar === "string" ? `/entrar?voltar=${encodeURIComponent(destinoSeguro(voltar))}` : "/entrar");
 }

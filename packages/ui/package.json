@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ilustracoes": "./src/ilustracoes.ts",
+    "./mascote": "./src/mascote.ts",
     "./rotina": "./src/rotina.ts"
   },
   "scripts": {

@@ -40,7 +40,7 @@ export interface Sessao {
   demo: boolean;
   deps: Deps;
   /** Conta de responsável (e-mail e senha). null sem sessão ou na sessão anônima da criança. */
-  conta: { id: string; nome: string } | null;
+  conta: { id: string; nome: string; email: string } | null;
   /** O responsável da família. null enquanto a conta ainda não criou a família. */
   responsavel: Responsavel | null;
 }
@@ -68,7 +68,7 @@ export const getSessao = cache(async (): Promise<Sessao> => {
   const cliente = await clienteDaRequisicao();
   if (!cliente) {
     const r = responsavelDaDemonstracao;
-    return { demo: true, deps, conta: { id: r.id, nome: r.name }, responsavel: { id: r.id, familyId: r.familyId, nome: r.name } };
+    return { demo: true, deps, conta: { id: r.id, nome: r.name, email: r.email }, responsavel: { id: r.id, familyId: r.familyId, nome: r.name } };
   }
   const { data } = await cliente.auth.getClaims();
   const claims = data?.claims;
@@ -78,7 +78,7 @@ export const getSessao = cache(async (): Promise<Sessao> => {
   return {
     demo: false,
     deps,
-    conta: { id: claims.sub, nome: nomeDaConta(claims) },
+    conta: { id: claims.sub, nome: nomeDaConta(claims), email: claims.email ?? "" },
     responsavel: guardian ? { id: guardian.id, familyId: guardian.familyId, nome: guardian.name } : null,
   };
 });

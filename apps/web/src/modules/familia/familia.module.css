@@ -1,0 +1,185 @@
+/* Figma: Web · Desktop › Pais · Família */
+.pagina {
+  display: grid;
+  gap: var(--espaco-6);
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    padding: 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pagina {
+    padding-inline: 36px;
+  }
+}
+
+.sobrelinha {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.duasColunas {
+  display: grid;
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .duasColunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cartao {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: calc(var(--espaco-4) + var(--espaco-1));
+}
+
+.tituloDoCartao {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.explicacao {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista > li {
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.crianca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: center;
+  padding: var(--espaco-3) 0;
+}
+
+.interface,
+.acoes {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .interface {
+    grid-column: 2;
+  }
+
+  .acoes {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1200px) {
+  .crianca {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .interface,
+  .acoes {
+    grid-column: auto;
+  }
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.textos {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.nome {
+  display: block;
+  margin: 0;
+  font-family: var(--fonte-corpo);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  display: block;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.pessoa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3) 0;
+}
+
+.largo {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--fonte-corpo);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espaco-4);
+  padding-top: var(--espaco-2);
+}
+
+.inicio {
+  justify-self: start;
+}
+
+.convidar {
+  display: grid;
+  gap: var(--espaco-3);
+  justify-items: start;
+  padding-top: var(--espaco-2);
+}
+
+.convidar > :first-child {
+  justify-self: stretch;
+}
+
+.falha {
+  margin: 0;
+  color: var(--cor-erro);
+}

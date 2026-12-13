@@ -1,9 +1,9 @@
 import { cx } from "./cx";
-import { ICONES, MASCOTE } from "./ilustracoes";
+import { ICONES } from "./ilustracoes";
+import { desenhoDoMascote, type MascoteProps } from "./mascote";
 import s from "./icone.module.css";
 
 export type NomeIcone = keyof typeof ICONES;
-export type ExpressaoMascote = keyof typeof MASCOTE;
 
 /**
  * Ícone Duotone do Figma. Há um desenho para o Ateliê e outro para o Laboratório (usado também
@@ -19,24 +19,13 @@ export function Icone({ nome, tamanho = 24, className }: { nome: NomeIcone; tama
   );
 }
 
-const DESCRICOES: Record<ExpressaoMascote, string> = {
-  feliz: "Faísca, o robô, feliz",
-  incentivo: "Faísca, o robô, piscando para incentivar",
-  foco: "Faísca, o robô, concentrado",
-  pediuAjuda: "Faísca, o robô, chamando ajuda",
-  esperando: "Faísca, o robô, esperando",
-  comemora: "Faísca, o robô, comemorando",
-  felizComCheck: "Faísca, o robô, feliz com o ✓ do peito aceso",
-  comemoraComFaiscas: "Faísca, o robô, comemorando entre faíscas",
-};
-
-/** Faísca, o mascote, nas expressões do Figma. Tem texto alternativo; `descricao` troca o padrão (ex.: citar as peças). */
-export function Mascote({ expressao, tamanho = 120, descricao }: { expressao: ExpressaoMascote; tamanho?: number; descricao?: string }) {
-  const mascote = MASCOTE[expressao];
+/** O robô nas expressões e nas cores do Figma, com texto alternativo. */
+export function Mascote({ tamanho = 120, ...props }: MascoteProps) {
+  const mascote = desenhoDoMascote(props);
   return (
     <svg
       role="img"
-      aria-label={descricao ?? DESCRICOES[expressao]}
+      aria-label={mascote.descricao}
       viewBox={mascote.viewBox}
       fill="none"
       width={tamanho}

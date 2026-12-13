@@ -137,7 +137,8 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     free_order: t.freeOrder, series_id: t.seriesId, starts_on: t.startsOn, ends_on: t.endsOn ?? null,
     archived_at: t.archivedAt?.toISOString() ?? null, duration_minutes: t.durationMinutes ?? null, choices: t.choices ?? null });
   const childRow = (c: Child): Row => ({ id: c.id, family_id: c.familyId, name: c.name,
-    birth_date: toIsoDate(c.birthDate), interface_override: c.interfaceOverride ?? null, preferences: c.preferences });
+    birth_date: toIsoDate(c.birthDate), interface_override: c.interfaceOverride ?? null, preferences: c.preferences,
+    robot_name: c.robotName, robot_color: c.robotColor, school_year: c.schoolYear ?? null });
   const rewardRow = (r: Reward): Row => ({ id: r.id, family_id: r.familyId, title: r.title, icon: r.icon,
     cost: r.cost, family_seal: r.familySeal, archived_at: r.archivedAt?.toISOString() ?? null });
   const schoolEventRow = (e: SchoolEvent): Row => ({ id: e.id, family_id: e.familyId, child_id: e.childId,
@@ -160,7 +161,10 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     },
   };
   const familyRepo: FamilyRepository = { findById: (id) => families.findById(id) };
-  const guardianRepo: GuardianRepository = { findById: (id) => guardians.findById(id) };
+  const guardianRepo: GuardianRepository = {
+    findById: (id) => guardians.findById(id),
+    listByFamily: async (familyId) => guardians.all().filter((g) => g.familyId === familyId),
+  };
   const taskV2Repo: TaskRepository = {
     findById: (id) => tasksV2.findById(id),
     listByChild: async (childId) => tasksV2.all().filter((t) => t.childId === childId),
@@ -366,8 +370,9 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   };
 
   const history: HistoryRepository = {
-    list: async familyId => historyStore.all().filter(e => e.familyId === familyId).reverse()
+    list: async (familyId, { limit, byGuardians } = {}) => historyStore.all().filter(e => e.familyId === familyId && (!byGuardians || e.guardianId)).reverse()
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, limit)
       .map(entry => ({ ...entry, data: copyHistoryData(entry.data), createdAt: new Date(entry.createdAt) })),
   };
   const invites: InviteCommands = {
@@ -549,12 +554,21 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     },
   };
   const schoolEventRepo: SchoolEventRepository = {
+    findById: (id) => schoolEvents.findById(id),
+    listByFamilyFrom: async (familyId, from) => schoolEvents.all().filter((e) => e.familyId === familyId && e.date >= from),
     listByChildBetween: async (childId, from, to) =>
       schoolEvents.all().filter((e) => e.childId === childId && e.date >= from && e.date <= to),
     save: async (e, guardianId) => {
       const previous = schoolEvents.items.get(e.id);
       schoolEvents.items.set(e.id, e);
       logDirectWrite("school_events", e.familyId, e.id, schoolEventRow(e), previous ? schoolEventRow(previous) : undefined, guardianId, e.childId);
+    },
+    remove: async (id, guardianId) => {
+      const event = schoolEvents.items.get(id);
+      if (!event) return;
+      schoolEvents.items.delete(id);
+      logActivity({ familyId: event.familyId, childId: event.childId, ...(guardianId ? { guardianId } : {}),
+        action: "apagar", entity: "school_events", entityId: id, data: { antes: schoolEventRow(event) } });
     },
   };
   const alertRepo: AlertRepository = {

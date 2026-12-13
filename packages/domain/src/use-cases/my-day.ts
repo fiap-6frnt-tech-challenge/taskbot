@@ -12,6 +12,7 @@ export interface MyDay {
   periods: Record<DayPeriod, MyDayItem[]>;
   /** Uma atividade em destaque: a primeira ainda não feita. */
   highlight?: MyDayItem;
+  /** Os próximos 7 dias, a partir de hoje. */
   schoolEvents: SchoolEvent[];
 }
 

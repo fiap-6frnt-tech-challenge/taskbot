@@ -26,7 +26,7 @@ No celular, o responsável continua acessando as telas P2 do app pela web respon
 | PIN da criança | P0 · [S3-08](./planejamento/sprint-3-gamificacao-e-preferencias/08-web-area-da-crianca.md) | P0 · [S2-03](./planejamento/sprint-2-rotina-e-confirmacao/03-app-acesso-e-perfis.md) | [Desktop](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System?node-id=80-2401) · [Tablet](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System?node-id=93-3009) · [Mobile](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System?node-id=101-2603) · [App](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System?node-id=106-1855) |
 
 - **Esqueci minha senha** (tela Entrar) é P2, porque precisa de SMTP próprio. Até lá, o link não aparece.
-- **Aceitar convite** não tem tela própria. A rota `/convite/<codigo>` abre o Criar conta com o convite já preenchido.
+- **Aceitar convite** não tem desenho próprio. Sem conta, a rota `/convite/<codigo>` abre o Criar conta com o convite já preenchido; com a conta aberta, ela usa o layout do Acesso para aceitar ou dizer por que o convite não vale.
 - O responsável entra com a senha e a criança com o PIN ([ADR-003](./adr/0003-acesso-da-crianca.md)).
 
 ## Criança

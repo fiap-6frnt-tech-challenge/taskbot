@@ -14,6 +14,9 @@ export const lia: Child = {
   name: "Lia",
   birthDate: new Date(2018, 3, 12),
   preferences: DEFAULT_PREFERENCES,
+  robotName: "Faísca",
+  robotColor: "rosa",
+  schoolYear: "3º ano · Fund. I",
 };
 
 export const theo: Child = {
@@ -22,6 +25,9 @@ export const theo: Child = {
   name: "Theo",
   birthDate: new Date(2013, 8, 2),
   preferences: DEFAULT_PREFERENCES,
+  robotName: "T-14",
+  robotColor: "aqua",
+  schoolYear: "8º ano · Fund. II",
 };
 
 export const tarefasDemo: Task[] = [
