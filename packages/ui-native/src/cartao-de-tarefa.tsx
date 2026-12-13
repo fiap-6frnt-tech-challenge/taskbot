@@ -28,8 +28,9 @@ export function CartaoDeTarefa({
   detalhe,
   nivel,
   onAcao,
+  acaoDesabilitada = false,
   grande = false,
-}: CartaoDeTarefaProps) {
+}: CartaoDeTarefaProps & { acaoDesabilitada?: boolean }) {
   const cores = useTokens();
   const { modo } = usePreferencias();
   const forte = useCoresDeHabilidade()[habilidade].forte;
@@ -136,6 +137,7 @@ export function CartaoDeTarefa({
           tamanho={atelie || grande ? "grande" : "padrao"}
           icone={<Icone nome="check" />}
           onPress={onAcao}
+          disabled={acaoDesabilitada}
           style={atelie || grande ? styles.largo : undefined}
         >
           {acao.rotulo}
