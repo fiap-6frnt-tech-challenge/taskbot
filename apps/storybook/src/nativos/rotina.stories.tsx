@@ -13,6 +13,7 @@ import {
   type Autonomia,
   type CartaoDeTarefaProps,
   type EstadoDoCartao,
+  type LinhaDeAprovacaoProps,
 } from "@taskbot/ui-native";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -143,8 +144,8 @@ export const Missoes: Story = {
   ),
 };
 
-function Aprovacao() {
-  const [autonomia, setAutonomia] = useState<Autonomia>("sozinho");
+function Aprovacao(props: Partial<LinhaDeAprovacaoProps>) {
+  const [autonomia, setAutonomia] = useState<Autonomia>(props.pediuAjuda ? "com_ajuda" : "sozinho");
   const [selecionada, setSelecionada] = useState(false);
   return (
     <LinhaDeAprovacao
@@ -157,6 +158,7 @@ function Aprovacao() {
       onSelecionar={setSelecionada}
       onRevisar={() => {}}
       onAprovar={() => {}}
+      {...props}
     />
   );
 }
@@ -191,6 +193,9 @@ export const AreaDosPais: Story = {
       />
       <LinhaDeTarefa titulo="Escovar os dentes" icone="escovaDeDentes" detalhe="07:10 · Manhã · Automática" status="feita" />
       <Aprovacao />
+      <Aprovacao titulo="Lição de matemática · Lia" icone="livro" detalhe="Enviada às 15:40 · 3 peças · Estudos" pediuAjuda />
+      <Aprovacao titulo="Lavar a louça do almoço · Theo" icone="louca" detalhe="Enviada ontem às 20:10 · 4 peças · Ajudar em casa" onRevisar={undefined} />
+      <Aprovacao titulo="Arrumar a cama · Theo" detalhe="Enviada às 08:02 · 2 peças · Organização" acao="aprovando" />
     </Coluna>
   ),
 };

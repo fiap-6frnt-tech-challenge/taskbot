@@ -10,7 +10,7 @@ import {
   type LinhaDeMissaoProps,
   type LinhaDeTarefaProps,
 } from "./rotina";
-import { Carimbo, corDaHabilidade, SeloStatus } from "./selos";
+import { Carimbo, corDaHabilidade, SeloDeAjuda, SeloStatus } from "./selos";
 import s from "./linhas.module.css";
 
 /** Figma: Item da linha do tempo (Meu dia do Ateliê). Feito ganha o carimbo Concluído. */
@@ -85,36 +85,55 @@ export function LinhaDeAprovacao({
   detalhe,
   autonomia,
   onAutonomia,
+  pediuAjuda,
   selecionada,
   onSelecionar,
   onRevisar,
   onAprovar,
+  acao,
 }: LinhaDeAprovacaoProps) {
   const id = useId();
   return (
     <div className={s.aprovacao}>
-      <input
-        type="checkbox"
-        className={s.caixa}
-        checked={selecionada}
-        onChange={(e) => onSelecionar(e.target.checked)}
-        aria-label={`Selecionar ${titulo}`}
-      />
-      <Icone nome={icone} tamanho={42} />
-      <div className={s.texto}>
-        <p id={id} className={s.nomePais}>
-          {titulo}
-        </p>
-        <p className={s.legenda}>{detalhe}</p>
-        <AlternadorSegmentado legenda={`Como foi feita: ${titulo}`} ocultarLegenda opcoes={AUTONOMIAS} valor={autonomia} onMudar={onAutonomia} />
-      </div>
-      <div className={s.acoes}>
-        <Botao estilo="fantasma" tamanho="mini" onClick={onRevisar} aria-describedby={id}>
-          Revisar juntos
-        </Botao>
-        <Botao tamanho="mini" onClick={onAprovar} aria-describedby={id}>
-          Aprovar
-        </Botao>
+      <div className={s.gradeDaAprovacao}>
+        <input
+          type="checkbox"
+          className={s.caixa}
+          checked={selecionada}
+          onChange={(e) => onSelecionar(e.target.checked)}
+          aria-label={`Selecionar ${titulo}`}
+        />
+        <Icone nome={icone} tamanho={42} className={s.iconeDaAprovacao} />
+        <div className={s.textoDaAprovacao}>
+          <div className={s.nomeComSelo}>
+            <p id={id} className={s.nomePais}>
+              {titulo}
+            </p>
+            {pediuAjuda && <SeloDeAjuda />}
+          </div>
+          <p className={s.legenda}>{detalhe}</p>
+        </div>
+        <div className={s.autonomia}>
+          <AlternadorSegmentado legenda={`Como foi feita: ${titulo}`} ocultarLegenda compacto opcoes={AUTONOMIAS} valor={autonomia} onMudar={onAutonomia} />
+        </div>
+        <div className={s.acoesDaAprovacao}>
+          {onRevisar && (
+            <Botao estilo="fantasma" tamanho="mini" carregando={acao === "revisando"} disabled={acao === "aprovando"} onClick={onRevisar} aria-describedby={id}>
+              {acao === "revisando" ? "Devolvendo…" : "Revisar juntos"}
+            </Botao>
+          )}
+          <Botao
+            tamanho="mini"
+            icone={<Icone nome="check" />}
+            carregando={acao === "aprovando"}
+            disabled={acao === "revisando"}
+            // Aprovada, a linha sai e a de baixo sobe: o segundo clique de um duplo cairia nela
+            onClick={(e) => e.detail < 2 && onAprovar()}
+            aria-describedby={id}
+          >
+            {acao === "aprovando" ? "Aprovando…" : "Aprovar"}
+          </Botao>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 /* Figma: Formulários e feedback › Aviso */
 .area {
   position: fixed;
-  inset: auto var(--espaco-4) var(--espaco-4) auto;
+  inset: auto var(--espaco-4) calc(var(--espaco-4) + var(--rodape-fixo, 0px)) auto;
   z-index: 10;
   display: grid;
   gap: var(--espaco-3);

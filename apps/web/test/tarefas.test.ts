@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createTask, DomainError, type Task } from "@taskbot/domain";
 import { createInMemoryDeps, familiaSouza, lia, responsaveis, tarefasDemo } from "@taskbot/domain/testing";
-import { detalheDaTarefa, ERROS_DOS_CAMPOS, horaCurta, lerTarefa, resumoDaRecorrencia } from "../src/modules/tarefas/formulario";
+import { detalheDaTarefa, ERROS_DOS_CAMPOS, lerTarefa, resumoDaRecorrencia } from "../src/modules/tarefas/formulario";
+import { horaCurta } from "../src/shared/textos";
 
 function formulario(campos: Record<string, string | string[]>) {
   const form = new FormData();

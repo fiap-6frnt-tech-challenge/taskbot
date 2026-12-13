@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import type { RobotPanel } from "@taskbot/domain";
 import { Mascote } from "@taskbot/ui";
-import { HABILIDADES, INTERFACES, NIVEIS, ORDEM_DAS_HABILIDADES, PECAS, textoDoDominio } from "./textos";
+import { HABILIDADES, PECAS } from "@/shared/textos";
+import { INTERFACES, NIVEIS, ORDEM_DAS_HABILIDADES, textoDoDominio } from "./textos";
 import s from "./painel.module.css";
 
 export function CartaoDoRobo({ nome, robo }: { nome: string; robo: RobotPanel }) {

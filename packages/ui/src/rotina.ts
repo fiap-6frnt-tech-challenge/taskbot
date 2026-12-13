@@ -176,10 +176,13 @@ export interface LinhaDeAprovacaoProps {
   detalhe: string;
   autonomia: Autonomia;
   onAutonomia: (autonomia: Autonomia) => void;
+  pediuAjuda?: boolean;
   selecionada: boolean;
   onSelecionar: (selecionada: boolean) => void;
-  onRevisar: () => void;
+  /** Sem ela, o botão não aparece: nos dias que passaram, a tarefa só pode ser aprovada (ADR-001). */
+  onRevisar?: () => void;
   onAprovar: () => void;
+  acao?: "aprovando" | "revisando";
 }
 
 /** Número de resumo. Na área dos pais, `tom` pinta o valor com a cor de status. */

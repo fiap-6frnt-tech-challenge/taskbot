@@ -31,7 +31,6 @@ export function Aviso({ tipo = "informacao", children, onFechar, acao, duracao =
 
   return (
     <div
-      role="status"
       className={cx(s.aviso, s[tipo])}
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
@@ -48,7 +47,14 @@ export function Aviso({ tipo = "informacao", children, onFechar, acao, duracao =
   );
 }
 
-/** Canto inferior da tela (web): empilha os avisos. */
-export function AreaDeAvisos({ children }: { children: ReactNode }) {
-  return <div className={s.area}>{children}</div>;
+/**
+ * Canto inferior da tela (web): empilha os avisos. Deixe-a sempre montada, mesmo vazia: o leitor de tela só
+ * anuncia o que entra numa região viva que já existia.
+ */
+export function AreaDeAvisos({ children }: { children?: ReactNode }) {
+  return (
+    <div aria-live="polite" className={s.area}>
+      {children}
+    </div>
+  );
 }

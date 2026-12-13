@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import type { DayStatus, SchoolEvent } from "@taskbot/domain";
 import { Icone } from "@taskbot/ui";
-import { diaPorExtenso, plural, resumoDoDia, rotuloDoDia, totalDoDia } from "./textos";
+import { plural } from "@/shared/textos";
+import { diaPorExtenso, resumoDoDia, rotuloDoDia, totalDoDia } from "./textos";
 import s from "./painel.module.css";
 
 function Barra({ dia, maior }: { dia: DayStatus; maior: number }) {

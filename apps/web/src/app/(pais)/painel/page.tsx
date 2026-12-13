@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getRobotPanel, getTodayBoard, getWeekBoard } from "@taskbot/domain";
 import { classesDoBotao, EstadoDaTela } from "@taskbot/ui";
 import { exigirResponsavel } from "@/infra/container";
-import { AtualizarComAlertas } from "@/infra/tempo-real";
+import { AtualizarEmTempoReal } from "@/infra/tempo-real";
 import { ehAviso, PainelSemana } from "@/modules/painel";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +40,7 @@ export default async function PainelPage({ searchParams }: PageProps<"/painel">)
       hoje={hoje}
       robo={robo}
       aviso={ehAviso(busca.aviso) ? busca.aviso : undefined}
-      tempoReal={<AtualizarComAlertas familyId={familyId} />}
+      tempoReal={<AtualizarEmTempoReal familyId={familyId} />}
     />
   );
 }

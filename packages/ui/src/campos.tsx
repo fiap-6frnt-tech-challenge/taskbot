@@ -116,10 +116,11 @@ export interface AlternadorSegmentadoProps<T extends string> {
   descricao?: string;
   /** Esconde a legenda na tela quando o texto ao lado já explica; o leitor de tela continua lendo. */
   ocultarLegenda?: boolean;
+  compacto?: boolean;
 }
 
 /** Grupo de rádio com cara de segmentos (Figma: Preferências). Tab entra no grupo e as setas trocam a opção. */
-export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda }: AlternadorSegmentadoProps<T>) {
+export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda, compacto }: AlternadorSegmentadoProps<T>) {
   const nome = useId();
   return (
     <fieldset className={s.grupo}>
@@ -127,7 +128,7 @@ export function AlternadorSegmentado<T extends string>({ legenda, descricao, opc
         {legenda}
         {descricao && <span className={s.descricao}>{descricao}</span>}
       </legend>
-      <div className={s.segmentos}>
+      <div className={cx(s.segmentos, compacto && s.compactos)}>
         {opcoes.map((opcao) => (
           <label key={opcao.valor} className={s.segmento}>
             <input

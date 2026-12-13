@@ -9,6 +9,7 @@ import {
   LinhaDeMissao,
   LinhaDeTarefa,
   type Autonomia,
+  type LinhaDeAprovacaoProps,
 } from "@taskbot/ui";
 import { useState } from "react";
 import "./componentes.css";
@@ -108,8 +109,8 @@ export const LinhasDosPais: Story = {
   ),
 };
 
-function Aprovacao() {
-  const [autonomia, setAutonomia] = useState<Autonomia>("sozinho");
+function Aprovacao(props: Partial<LinhaDeAprovacaoProps>) {
+  const [autonomia, setAutonomia] = useState<Autonomia>(props.pediuAjuda ? "com_ajuda" : "sozinho");
   const [selecionada, setSelecionada] = useState(false);
   return (
     <LinhaDeAprovacao
@@ -122,17 +123,24 @@ function Aprovacao() {
       onSelecionar={setSelecionada}
       onRevisar={() => {}}
       onAprovar={() => {}}
+      {...props}
     />
   );
 }
 
-/** Linha de aprovação: a caixa marca para aprovar em lote; a autonomia vai junto com o Aprovar. */
+/**
+ * Linha de aprovação: a caixa marca para aprovar em lote; a autonomia vai junto com o Aprovar.
+ * Comum, com pedido de ajuda, de um dia que passou (sem Revisar juntos) e enquanto aprova.
+ */
 export const LinhaDeAprovacaoDosPais: Story = {
   name: "Linha de aprovação",
   globals: { modo: "pais" },
   render: () => (
-    <div className="historia-larga">
+    <div className="historia-larga historia-painel">
       <Aprovacao />
+      <Aprovacao titulo="Lição de matemática · Lia" icone="livro" detalhe="Enviada às 15:40 · 3 peças · Estudos" pediuAjuda />
+      <Aprovacao titulo="Lavar a louça do almoço · Theo" icone="louca" detalhe="Enviada ontem às 20:10 · 4 peças · Ajudar em casa" onRevisar={undefined} />
+      <Aprovacao titulo="Arrumar a cama · Theo" detalhe="Enviada às 08:02 · 2 peças · Organização" acao="aprovando" />
     </div>
   ),
 };

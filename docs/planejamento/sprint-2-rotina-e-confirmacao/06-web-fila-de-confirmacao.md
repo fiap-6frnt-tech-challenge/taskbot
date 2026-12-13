@@ -25,7 +25,17 @@
 
 ## Validação
 
-- [ ] Clique duplo em "Aprovar" gera um crédito só
-- [ ] "Aprovar" e "Revisar juntos" ao mesmo tempo: vale o primeiro, e o outro responsável vê quem fez e quando (cenário E4 das [regras de tarefas](../../regras-de-tarefas.md#19-cenários-de-teste))
-- [ ] "Revisar juntos" não aparece nas ocorrências de dias passados
-- [ ] Toda a fila operável por teclado; resultado anunciado por `aria-live`
+- [x] Clique duplo em "Aprovar" gera um crédito só
+- [x] "Aprovar" e "Revisar juntos" ao mesmo tempo: vale o primeiro, e o outro responsável vê quem fez e quando (cenário E4 das [regras de tarefas](../../regras-de-tarefas.md#19-cenários-de-teste))
+- [x] "Revisar juntos" não aparece nas ocorrências de dias passados
+- [x] Toda a fila operável por teclado; resultado anunciado por `aria-live`
+
+## Cuidados
+
+- **Domínio:** a tela usa `getConfirmationQueue` e `approveEach`, criados no S2-04 para a fila do app. No lote, cada tarefa vai com a autonomia marcada na linha dela.
+- **Tempo real:** a web assinava o canal antes de ler a sessão dos cookies, entrava como anônima e o banco recusava. `subscribeToFamilyChanges` agora espera `realtime.setAuth()`. A correção vale também para o Painel (S2-05) e para o app.
+- **Clique duplo:** a linha aprovada sai e a de baixo sobe para o lugar dela. A linha ignora o segundo clique, para ele não aprovar a tarefa seguinte.
+- **Foco:** quando a linha com foco sai da fila, o foco vai para a linha vizinha ou para o título. Ele não vai para o "Aprovar" da vizinha, pelo mesmo motivo.
+- **No celular, diferente do Figma:** a caixa de seleção e "Selecionar todas" continuam aparecendo, porque sem elas não dá para aprovar em lote pelo celular. Falta confirmar com o design.
+- **Modo demonstração:** a fila da web abre vazia, porque os dados de exemplo não têm tarefa enviada e a criança só entra na web no S3-08.
+- **Falta testar** com leitor de tela (NVDA). O `aria-live` foi conferido no DOM e com o axe.
