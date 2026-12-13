@@ -29,6 +29,23 @@ O briefing pede gestão de vários filhos, convite com aceite para outro respons
 
 ## Validação
 
-- [ ] Cenário "Família" do briefing: criar responsável, dois filhos e convidar outro responsável, que aceita pelo código
-- [ ] Convite vencido, já usado ou aberto com outro e-mail mostra mensagem clara
-- [ ] Evento escolar criado aparece no Meu dia da criança no app
+- [x] Cenário "Família" do briefing: criar responsável, dois filhos e convidar outro responsável, que aceita pelo código
+- [x] Convite vencido, já usado ou aberto com outro e-mail mostra mensagem clara
+- [x] Evento escolar criado aparece no Meu dia da criança no app
+
+## Cuidados
+
+- **Banco:** a migração `20261213000000_robo_da_crianca.sql` cria a cor do robô (`robot_color`) e torna o nome obrigatório. Aplicar no projeto hospedado antes de publicar a web e o app.
+- **Convite:** quem não tem conta vai para o Criar conta com o convite. Quem já entrou vê a tela `/convite/<codigo>`, que aceita ou diz o motivo da recusa. O banco confere o e-mail antes do resto: quem abre o link com outra conta vê "Este convite é para outro e-mail", mesmo se ele venceu ou já foi usado.
+- **Convidar de novo** o mesmo e-mail devolve o convite que ainda vale. Se ele venceu, sai um código novo.
+- **Criar família** grava a família, depois cada criança, o PIN e o convite. Se uma parte falhar, a etapa "Pronto" avisa e o resto se completa em Família.
+- **Meu dia** traz os compromissos de hoje e dos 6 dias seguintes, como no Figma ("Da escola").
+- **App:** "Quem vai usar?" guarda o nome e a cor do robô no aparelho. A lista é refeita a cada entrega para a criança, para incluir quem foi cadastrado na web depois do login.
+- **Diferente do Figma, a confirmar com o design:**
+  - data de nascimento no lugar de "Idade", porque a interface muda sozinha no aniversário;
+  - horário no lugar de "Detalhes" na agenda;
+  - cor do robô, "Editar" da criança e "Editar" do compromisso não têm desenho;
+  - responsáveis sem parentesco ("Mãe", "Avó"), que não é guardado;
+  - "Criar convite" no lugar de "Enviar convite", porque nenhum e-mail sai;
+  - "Abrir área de…" fica para o S3-08 e "Ver histórico completo", para o S3-06.
+- **Falta testar** com leitor de tela (NVDA na web, TalkBack no app) e o app em aparelho: a validação do app foi no Expo web.
