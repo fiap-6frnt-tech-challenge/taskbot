@@ -19,8 +19,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Coluna, comPreferencias, Linha } from "./nativo";
 
-const estados: EstadoDoCartao[] = ["a_fazer", "em_andamento", "pausada_ajuda", "aguardando", "em_revisao", "feita"];
-const FEITAS: Record<EstadoDoCartao, number> = { a_fazer: 0, em_andamento: 2, pausada_ajuda: 2, aguardando: 5, em_revisao: 5, feita: 5 };
+const estados: EstadoDoCartao[] = ["a_fazer", "em_andamento", "pausada", "pausada_ajuda", "aguardando", "em_revisao", "feita"];
+const FEITAS: Record<EstadoDoCartao, number> = { a_fazer: 0, em_andamento: 2, pausada: 2, pausada_ajuda: 2, aguardando: 5, em_revisao: 5, feita: 5 };
 
 const atelie: Omit<CartaoDeTarefaProps, "estado" | "feitas"> = {
   titulo: "Escovar os dentes",
@@ -64,7 +64,7 @@ export const Padrao: Story = {
   ),
 };
 
-/** Os seis estados do Figma; o mascote e a fala ficam fora do TalkBack (o selo diz o estado). */
+/** Os estados do cartão; o mascote e a fala ficam fora do TalkBack (o selo diz o estado). */
 export const CartoesAtelie: Story = {
   globals: { modo: "atelie" },
   render: () => (

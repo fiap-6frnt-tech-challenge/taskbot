@@ -2,10 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CartaoDeTarefa, type CartaoDeTarefaProps, type EstadoDoCartao } from "@taskbot/ui";
 import "./componentes.css";
 
-const estados: EstadoDoCartao[] = ["a_fazer", "em_andamento", "pausada_ajuda", "aguardando", "em_revisao", "feita"];
+const estados: EstadoDoCartao[] = ["a_fazer", "em_andamento", "pausada", "pausada_ajuda", "aguardando", "em_revisao", "feita"];
 
 /** Etapas feitas em cada estado, como no Figma. */
-const FEITAS: Record<EstadoDoCartao, number> = { a_fazer: 0, em_andamento: 2, pausada_ajuda: 2, aguardando: 5, em_revisao: 5, feita: 5 };
+const FEITAS: Record<EstadoDoCartao, number> = { a_fazer: 0, em_andamento: 2, pausada: 2, pausada_ajuda: 2, aguardando: 5, em_revisao: 5, feita: 5 };
 
 const atelie: Omit<CartaoDeTarefaProps, "estado" | "feitas"> = {
   titulo: "Escovar os dentes",
@@ -48,7 +48,7 @@ type Story = StoryObj<typeof meta>;
 export const Padrao: Story = { globals: { modo: "atelie" } };
 
 /**
- * A fazer, Em andamento, Pediu ajuda, Aguardando (Enviado), Em revisão e Aprovado. O selo diz o
+ * A fazer, Em andamento, Pausada, Pediu ajuda, Aguardando (Enviado), Em revisão e Aprovado. O selo diz o
  * estado com símbolo e texto; o mascote e a fala são enfeite e ficam fora do leitor de tela.
  */
 export const EstadosAtelie: Story = {
