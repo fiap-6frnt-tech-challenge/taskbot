@@ -25,6 +25,6 @@
 
 ## Validação
 
-- [ ] Ordem de leitura no TalkBack: saudação → destaque → manhã → tarde → noite → escola
-- [ ] Mudar a tarefa na web reflete no app ao voltar à tela
-- [ ] Lia (8) abre no Ateliê e Theo (13) no Laboratório; a interface fixa pelo responsável prevalece
+- [X] Ordem de leitura no TalkBack: saudação → destaque → manhã → tarde → noite → escola
+- [X] Mudar a tarefa na web reflete no app ao voltar à tela
+- [X] Lia (8) abre no Ateliê e Theo (13) no Laboratório; a interface fixa pelo responsável prevalece

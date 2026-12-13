@@ -138,7 +138,7 @@ export interface ItemDaLinhaDoTempoProps {
   habilidade: SkillColorKey;
   /** "07:10 · 3 min · 2 peças". */
   detalhe: string;
-  status: "a_fazer" | "feita" | "aguardando";
+  status: StatusTarefa;
 }
 
 /** Linha de missão do Laboratório. */
