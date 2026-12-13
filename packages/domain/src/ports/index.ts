@@ -15,6 +15,7 @@ import type {
   Reward,
   RewardId,
   SchoolEvent,
+  SchoolEventId,
   TaskId,
   Task,
   TaskOccurrence,
@@ -49,6 +50,8 @@ export interface AlertRepository {
 
 export interface GuardianRepository {
   findById(id: GuardianId): Promise<Guardian | null>;
+  /** Em ordem de entrada na família. */
+  listByFamily(familyId: FamilyId): Promise<Guardian[]>;
 }
 
 export interface RewardRepository {
@@ -81,8 +84,11 @@ export interface AchievementRepository {
 }
 
 export interface SchoolEventRepository {
+  findById(id: SchoolEventId): Promise<SchoolEvent | null>;
+  listByFamilyFrom(familyId: FamilyId, from: string): Promise<SchoolEvent[]>;
   listByChildBetween(childId: ChildId, from: string, to: string): Promise<SchoolEvent[]>;
   save(event: SchoolEvent, guardianId?: GuardianId): Promise<void>;
+  remove(id: SchoolEventId, guardianId?: GuardianId): Promise<void>;
 }
 
 /** Avisos em tempo real para os responsáveis (ex.: Supabase Realtime, push). */
@@ -194,7 +200,8 @@ export interface ActivityEntry {
   createdAt: Date;
 }
 export interface HistoryRepository {
-  list(familyId: FamilyId): Promise<ActivityEntry[]>;
+  /** Da mais recente para a mais antiga. */
+  list(familyId: FamilyId, filter?: { limit?: number; byGuardians?: boolean }): Promise<ActivityEntry[]>;
 }
 export interface GuardianInvite {
   id: string;

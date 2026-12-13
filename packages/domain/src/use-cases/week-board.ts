@@ -1,4 +1,4 @@
-import type { ChildId, FamilyId, SchoolEvent } from "../entities";
+import type { ChildId, FamilyId, RobotColor, SchoolEvent } from "../entities";
 import { getWeekBoardV2, type ViewDeps } from "./occurrence-views";
 
 export type WeekBoardDeps = ViewDeps;
@@ -14,6 +14,7 @@ export interface DayStatus {
 export interface ChildWeek {
   childId: ChildId;
   name: string;
+  robotColor: RobotColor;
   days: DayStatus[];
   schoolEvents: SchoolEvent[];
   /** No fuso da família. */

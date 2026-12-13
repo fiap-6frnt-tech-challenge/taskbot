@@ -17,6 +17,11 @@ export function fromIsoDate(iso: string): Date {
   return new Date(y ?? 0, (m ?? 1) - 1, d ?? 1);
 }
 
+/** Só datas que existem: 2026-02-30 não passa. */
+export function isIsoDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && toIsoDate(fromIsoDate(value)) === value;
+}
+
 export function addDays(iso: string, days: number): string {
   const [year, month, day] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, (day ?? 1) + days));

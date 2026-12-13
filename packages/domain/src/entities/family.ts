@@ -16,6 +16,11 @@ export interface Guardian {
   email: string;
 }
 
+export const ROBOT_COLORS = ["lavanda", "aqua", "rosa", "pessego"] as const;
+export type RobotColor = (typeof ROBOT_COLORS)[number];
+
+export const CHILD_LIMITS = { nameMax: 60, robotNameMax: 20, schoolYearMax: 40, ageMax: 18 } as const;
+
 /** Criança: perfil com PIN criado pelo responsável, sem conta própria. */
 export interface Child {
   id: ChildId;
@@ -25,5 +30,8 @@ export interface Child {
   /** Quando definido, o responsável fixou a interface e ela não segue a idade. */
   interfaceOverride?: InterfaceMode;
   preferences: AccessibilityPreferences;
+  robotName: string;
+  robotColor: RobotColor;
+  schoolYear?: string;
   // O saldo vem do extrato (getBalance) e os pontos, das ocorrências (getSkillXp)
 }
