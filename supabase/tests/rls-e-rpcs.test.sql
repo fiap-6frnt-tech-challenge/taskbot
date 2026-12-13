@@ -15,7 +15,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(157);
+select plan(158);
 
 -- ---------------------------------------------------------------------------
 -- Apoio dos testes (some no rollback)
@@ -378,8 +378,17 @@ select request_help(teste.u('d5'), teste.hoje(), 1);
 select request_help();
 select request_help();
 reset role;
-select is((select count(*)::integer from alerts where kind = 'ajuda'), 2,
-  'pedir ajuda várias vezes: um alerta aberto por ocorrência e um geral (C15)');
+-- Um alerta de outra família não participa da contagem desta criança.
+insert into alerts (family_id, child_id, kind, ref_id)
+values (teste.u('0b'), teste.u('c3'), 'ajuda', teste.u('e1')::text);
+select is((select count(*)::integer from alerts
+           where kind = 'ajuda' and family_id = teste.u('0a') and child_id = teste.u('c1')
+             and ref_id = teste.occ('d5')::text and read_at is null), 1,
+  'pedir ajuda várias vezes: um alerta aberto para a ocorrência (C15)');
+select is((select count(*)::integer from alerts
+           where kind = 'ajuda' and family_id = teste.u('0a') and child_id = teste.u('c1')
+             and ref_id = teste.u('c1')::text and read_at is null), 1,
+  'pedir ajuda várias vezes: um alerta geral aberto para a criança (C15)');
 update alerts set read_at = now() where kind = 'ajuda' and ref_id = teste.u('c1')::text;
 select teste.como('91', true);
 select request_help();
