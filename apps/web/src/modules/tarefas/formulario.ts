@@ -1,4 +1,5 @@
 import type { DayPeriod, Recurrence, Skill, Task, TaskFields, TaskStep, Weekday } from "@taskbot/domain";
+import { HABILIDADES } from "@/shared/textos";
 
 /**
  * Textos e leitura do formulário "Editar tarefa". Sem Next nem React: a Server Action lê com
@@ -30,12 +31,6 @@ export const ICONES_DE_TAREFA = [
   { nome: "estrela", rotulo: "Estrela" },
 ] as const;
 
-export const HABILIDADES: Record<Skill, string> = {
-  estudos: "Estudos",
-  organizacao: "Organização",
-  autocuidado: "Autocuidado",
-  casa: "Ajudar em casa",
-};
 
 export const PERIODOS: Record<DayPeriod, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 
@@ -170,9 +165,4 @@ export function detalheDaTarefa(t: Task): string {
   ]
     .filter(Boolean)
     .join(" · ");
-}
-
-/** "18h05", no fuso da família. */
-export function horaCurta(quando: Date, fuso: string): string {
-  return new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: fuso }).format(quando).replace(":", "h");
 }

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { onlyTodayChanges, type EditScope, type Task, type TaskFields } from "@taskbot/domain";
 import { AreaDeTexto, Botao, CaixaDeSelecao, CampoTexto, classesDoBotao, Dialogo, Opcao, Selecao } from "@taskbot/ui";
+import { HABILIDADES } from "@/shared/textos";
 import { arquivarTarefa, salvarTarefa } from "./acoes";
-import { DIAS, HABILIDADES, ICONES_DE_TAREFA, lerTarefa, PERIODOS, type EstadoDoEditor } from "./formulario";
+import { DIAS, ICONES_DE_TAREFA, lerTarefa, PERIODOS, type EstadoDoEditor } from "./formulario";
 import s from "./tarefas.module.css";
 
 export interface EditorDeTarefaProps {

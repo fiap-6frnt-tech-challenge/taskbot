@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { getConfirmationQueue } from "@taskbot/domain";
 import { exigirResponsavel } from "@/infra/container";
+import { AtualizarEmTempoReal } from "@/infra/tempo-real";
 import { FilaDeConfirmacao } from "@/modules/fila";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +9,6 @@ export const metadata: Metadata = { title: "Fila de confirmação · TaskBot" };
 
 export default async function FilaPage() {
   const { deps, responsavel } = await exigirResponsavel("/fila");
-  const fila = await deps.occurrences.listAwaitingByFamily(responsavel.familyId);
-  // TODO: aprovar com 1 toque (approveCompletion) e em lote (approveInBatch) via Server Actions (S2-06)
-  return <FilaDeConfirmacao fila={fila} />;
+  const fila = await getConfirmationQueue(deps, { familyId: responsavel.familyId });
+  return <FilaDeConfirmacao fila={fila} agora={deps.clock.now()} tempoReal={<AtualizarEmTempoReal familyId={responsavel.familyId} />} />;
 }

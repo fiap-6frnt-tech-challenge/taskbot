@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { archiveTask, createTask, DomainError, latestTaskVersion, updateTask, type TaskFields } from "@taskbot/domain";
 import { exigirResponsavel, type Deps } from "@/infra/container";
-import { ERROS_DOS_CAMPOS, HORARIO_DO_PERIODO, horaCurta, lerTarefa, type EstadoDoEditor } from "./formulario";
+import { horaCurta } from "@/shared/textos";
+import { ERROS_DOS_CAMPOS, HORARIO_DO_PERIODO, lerTarefa, type EstadoDoEditor } from "./formulario";
 
 const INDISPONIVEL = "Não conseguimos salvar agora. Tente de novo daqui a pouco.";
 const SO_HOJE_FECHOU = "“Só hoje” não vale mais para esta tarefa: a de hoje já começou ou mudou. Recarregue a página e escolha de novo.";

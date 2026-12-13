@@ -1,6 +1,6 @@
 import type { DayStatus, InterfaceMode, PieceLevel, Skill, TodayItem } from "@taskbot/domain";
 import type { NomeIcone, StatusTarefa } from "@taskbot/ui";
-import { ICONES } from "@taskbot/ui/ilustracoes";
+import { iconeOuPadrao, plural } from "@/shared/textos";
 
 const DIAS_DA_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const DIAS_POR_EXTENSO = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -12,7 +12,6 @@ const diaDaSemana = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay();
 const diasEntre = (de: string, ate: string) => Math.round((Date.parse(`${ate}T12:00:00Z`) - Date.parse(`${de}T12:00:00Z`)) / 86_400_000);
 const doisDigitos = (n: number) => String(n).padStart(2, "0");
 
-export const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios);
 
 export const rotuloDoDia = (iso: string) => `${DIAS_DA_SEMANA[diaDaSemana(iso)]} ${partes(iso).dia}`;
 
@@ -58,21 +57,9 @@ export function resumoDoDia(d: DayStatus) {
 
 export const PERIODOS = { manha: "Manhã", tarde: "Tarde", noite: "Noite" } as const;
 
-export const HABILIDADES: Record<Skill, string> = {
-  estudos: "Estudos",
-  organizacao: "Organização",
-  autocuidado: "Autocuidado",
-  casa: "Ajudar em casa",
-};
 
 export const ORDEM_DAS_HABILIDADES: readonly Skill[] = ["autocuidado", "organizacao", "estudos", "casa"];
 
-export const PECAS: Record<Skill, string> = {
-  organizacao: "Hélice",
-  autocuidado: "Braços",
-  estudos: "Antena",
-  casa: "Coração do peito",
-};
 
 export const NIVEIS: Record<InterfaceMode, Record<PieceLevel, string>> = {
   atelie: { 1: "Rascunho", 2: "Montado", 3: "Funcionando", 4: "Turbo" },
@@ -93,10 +80,7 @@ export function statusDaLinha(item: TodayItem): StatusTarefa {
   return item.situation === "pausada" && item.helpRequested ? "pausada_ajuda" : item.situation;
 }
 
-export function iconeDaLinha(item: TodayItem): NomeIcone {
-  const nome = item.choice?.icon ?? item.task.icon;
-  return nome in ICONES ? (nome as NomeIcone) : "estrela";
-}
+export const iconeDaLinha = (item: TodayItem): NomeIcone => iconeOuPadrao(item.choice?.icon ?? item.task.icon);
 
 export function detalheDaLinha(item: TodayItem, hoje: string) {
   const { task } = item;

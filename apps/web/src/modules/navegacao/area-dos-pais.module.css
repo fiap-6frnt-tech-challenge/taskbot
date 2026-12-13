@@ -1,5 +1,6 @@
 /* Pontos de quebra do Mapa de navegação: < 768 px cabeçalho e abas, 768–1199 px barra compacta, ≥ 1200 px barra lateral */
 .area {
+  --rodape-fixo: calc(max(64px, 4rem) + env(safe-area-inset-bottom));
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
@@ -39,6 +40,13 @@
   outline: none;
 }
 
+/* O foco do teclado não para atrás do cabeçalho nem das abas, que ficam fixos no celular */
+@media (max-width: 767px) {
+  html:has(.area) {
+    scroll-padding-block: max(72px, 4.5rem) calc(max(80px, 5rem) + env(safe-area-inset-bottom));
+  }
+}
+
 .lateral,
 .compacta {
   display: none;
@@ -60,6 +68,7 @@
 
 @media (min-width: 768px) {
   .area {
+    --rodape-fixo: 0px;
     grid-template-columns: auto 1fr;
     grid-template-rows: none;
   }

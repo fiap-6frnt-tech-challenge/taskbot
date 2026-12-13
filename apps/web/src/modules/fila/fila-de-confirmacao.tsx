@@ -1,11 +1,13 @@
-import type { TaskOccurrence } from "@taskbot/domain";
+import type { ReactNode } from "react";
+import type { ConfirmationQueue } from "@taskbot/domain";
+import { Fila } from "./fila";
+import { visaoDaFila } from "./textos";
 
-/** Fila de confirmação: conclusões que esperam um responsável. */
-export function FilaDeConfirmacao({ fila }: { fila: TaskOccurrence[] }) {
+export function FilaDeConfirmacao({ fila, agora, tempoReal }: { fila: ConfirmationQueue; agora: Date; tempoReal?: ReactNode }) {
   return (
-    <main className="pagina">
-      <h1>{fila.length} para confirmar</h1>
-      {fila.length === 0 && <p>Tudo confirmado por aqui.</p>}
-    </main>
+    <>
+      {tempoReal}
+      <Fila {...visaoDaFila(fila, agora)} />
+    </>
   );
 }
