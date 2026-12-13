@@ -57,6 +57,10 @@ export function SeloStatus({ status, texto }: { status: StatusTarefa; texto?: st
   return <Selo tom={selo.tom} simbolo={selo.simbolo} texto={texto ?? selo.texto} />;
 }
 
+export function SeloDeAjuda() {
+  return <Selo tom="ajuda" texto="Pediu ajuda" />;
+}
+
 /** Peças ganhas ("+1 peça"). */
 export function SeloPeca({ quantidade }: { quantidade: number }) {
   return <Selo tom="peca" texto={`+${quantidade} ${quantidade === 1 ? "peça" : "peças"}`} />;

@@ -3,10 +3,17 @@ import { AlternadorSegmentado } from "@taskbot/ui";
 import { useState } from "react";
 import "./componentes.css";
 
-function Exemplo({ legenda, descricao, opcoes }: { legenda: string; descricao?: string; opcoes: string[] }) {
+function Exemplo({ legenda, descricao, opcoes, compacto }: { legenda: string; descricao?: string; opcoes: string[]; compacto?: boolean }) {
   const [valor, setValor] = useState(opcoes[0] ?? "");
   return (
-    <AlternadorSegmentado legenda={legenda} descricao={descricao} opcoes={opcoes.map((o) => ({ valor: o, rotulo: o }))} valor={valor} onMudar={setValor} />
+    <AlternadorSegmentado
+      legenda={legenda}
+      descricao={descricao}
+      opcoes={opcoes.map((o) => ({ valor: o, rotulo: o }))}
+      valor={valor}
+      onMudar={setValor}
+      compacto={compacto}
+    />
   );
 }
 
@@ -26,3 +33,9 @@ export const QuatroOpcoes: Story = {};
 export const TresOpcoes: Story = { args: { legenda: "Tema", descricao: undefined, opcoes: ["Sistema", "Claro", "Escuro"] } };
 
 export const DuasOpcoes: Story = { args: { legenda: "Contraste", descricao: undefined, opcoes: ["Padrão", "Alto"] } };
+
+/** Segmentos iguais na largura toda e rótulo menor, como a autonomia na fila de confirmação. */
+export const Compacto: Story = {
+  globals: { modo: "pais" },
+  args: { legenda: "Como foi feita", descricao: undefined, opcoes: ["Fez sozinho", "Com lembrete", "Com ajuda"], compacto: true },
+};

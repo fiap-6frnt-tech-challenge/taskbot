@@ -35,6 +35,10 @@ export function SeloStatus({ status, texto }: { status: StatusTarefa; texto?: st
   );
 }
 
+export function SeloDeAjuda() {
+  return <span className={cx(s.selo, s.ajuda)}>Pediu ajuda</span>;
+}
+
 /** Peças ganhas ("+1 peça"). */
 export function SeloPeca({ quantidade }: { quantidade: number }) {
   return (

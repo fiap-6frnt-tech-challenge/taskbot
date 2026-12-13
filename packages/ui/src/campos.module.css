@@ -243,6 +243,22 @@
   color: var(--cor-sobre-marca);
 }
 
+.compactos {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  justify-self: stretch;
+}
+
+.compactos .segmentoRotulo {
+  justify-content: center;
+  width: 100%;
+  padding-inline: var(--espaco-1);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
 /* O rádio fica escondido: o anel aparece no segmento, por dentro para não ser cortado */
 .segmento input:focus-visible + .segmentoRotulo {
   outline: var(--foco-largura) solid var(--cor-foco);

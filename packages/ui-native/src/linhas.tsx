@@ -13,7 +13,7 @@ import { Nivel } from "./cartao-de-tarefa";
 import { comAlfa, sombra, useAnelDeFoco } from "./estilos";
 import { Icone } from "./icone";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
-import { Carimbo, SeloStatus } from "./selos";
+import { Carimbo, SeloDeAjuda, SeloStatus } from "./selos";
 import { Texto } from "./texto";
 
 /** Mesmo nome e props do `ItemDaLinhaDoTempo` de @taskbot/ui. Feito ganha o carimbo Concluído. */
@@ -142,10 +142,12 @@ export function LinhaDeAprovacao({
   detalhe,
   autonomia,
   onAutonomia,
+  pediuAjuda,
   selecionada,
   onSelecionar,
   onRevisar,
   onAprovar,
+  acao,
 }: LinhaDeAprovacaoProps) {
   return (
     <View style={styles.aprovacao}>
@@ -156,14 +158,33 @@ export function LinhaDeAprovacao({
         <Texto papel="legenda" cor="textoSuave">
           {detalhe}
         </Texto>
-        <AlternadorSegmentado legenda={`Como foi feita: ${titulo}`} ocultarLegenda opcoes={AUTONOMIAS} valor={autonomia} onMudar={onAutonomia} />
+        {pediuAjuda && <SeloDeAjuda />}
+        <View style={styles.autonomia}>
+          <AlternadorSegmentado legenda={`Como foi feita: ${titulo}`} ocultarLegenda compacto opcoes={AUTONOMIAS} valor={autonomia} onMudar={onAutonomia} />
+        </View>
       </View>
       <View style={styles.acoes}>
-        <Botao estilo="fantasma" tamanho="mini" onPress={onRevisar} accessibilityLabel={`Revisar juntos: ${titulo}`}>
-          Revisar juntos
-        </Botao>
-        <Botao tamanho="mini" onPress={onAprovar} accessibilityLabel={`Aprovar: ${titulo}`}>
-          Aprovar
+        {onRevisar && (
+          <Botao
+            estilo="fantasma"
+            tamanho="mini"
+            carregando={acao === "revisando"}
+            disabled={acao === "aprovando"}
+            onPress={onRevisar}
+            accessibilityLabel={`Revisar juntos: ${titulo}`}
+          >
+            {acao === "revisando" ? "Devolvendo…" : "Revisar juntos"}
+          </Botao>
+        )}
+        <Botao
+          tamanho="mini"
+          icone={<Icone nome="check" />}
+          carregando={acao === "aprovando"}
+          disabled={acao === "revisando"}
+          onPress={onAprovar}
+          accessibilityLabel={`Aprovar: ${titulo}`}
+        >
+          {acao === "aprovando" ? "Aprovando…" : "Aprovar"}
         </Botao>
       </View>
     </View>
@@ -194,5 +215,6 @@ const styles = StyleSheet.create({
   linha: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing[3], paddingVertical: spacing[3], borderBottomWidth: 1 },
   acoes: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end", gap: spacing[2], marginLeft: "auto" },
   aprovacao: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 14, paddingVertical: 14 },
+  autonomia: { width: 336, maxWidth: "100%" },
   caixa: { width: 24, height: 24, alignItems: "center", justifyContent: "center", borderWidth: 2, borderRadius: 5 },
 });

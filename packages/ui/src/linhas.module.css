@@ -152,21 +152,86 @@
 
 /* Linha de aprovação */
 .aprovacao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 0;
+  container-type: inline-size;
   color: var(--cor-texto);
 }
 
-.aprovacao .texto {
-  gap: 6px;
+.gradeDaAprovacao {
+  display: grid;
+  grid-template:
+    "caixa icone texto acoes"
+    "caixa icone autonomia acoes"
+    / auto auto minmax(0, 1fr) auto;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 14px 0;
+}
+
+.iconeDaAprovacao {
+  grid-area: icone;
+}
+
+.textoDaAprovacao {
+  display: grid;
+  grid-area: texto;
+  gap: 2px;
+}
+
+.nomeComSelo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--espaco-2);
+}
+
+.autonomia {
+  grid-area: autonomia;
+  width: min(100%, 21rem);
+}
+
+.acoesDaAprovacao {
+  display: flex;
+  grid-area: acoes;
+  gap: 10px;
+}
+
+/* A largura é a da linha, em rem: a fonte maior também passa para o arranjo seguinte */
+@container (max-width: 44rem) {
+  .gradeDaAprovacao {
+    grid-template-areas:
+      "caixa icone texto acoes"
+      "caixa icone autonomia autonomia";
+  }
+}
+
+/* Figma: Aprovação (mobile) */
+@container (max-width: 34rem) {
+  .gradeDaAprovacao {
+    grid-template:
+      "caixa icone texto"
+      "autonomia autonomia autonomia"
+      "acoes acoes acoes"
+      / auto auto minmax(0, 1fr);
+    gap: 10px var(--espaco-3);
+  }
+
+  .autonomia {
+    width: 100%;
+  }
+
+  .acoesDaAprovacao {
+    flex-wrap: wrap;
+  }
+
+  .acoesDaAprovacao > * {
+    flex: 1;
+    min-height: var(--botao-padrao);
+  }
 }
 
 /* 24 px: o mínimo de alvo do WCAG 2.2; o Figma desenha 22 px */
 .caixa {
-  flex: none;
+  grid-area: caixa;
   width: 24px;
   height: 24px;
   margin: 0;
