@@ -6,7 +6,7 @@ O domínio expõe `listAlerts`, `markAlertRead`, `dailySummary`, `getAlertSettin
 
 Um job no banco verifica a agenda a cada hora, no fuso de cada família, e grava um alerta por evento e data. Repetir o job, inclusive após o alerta ter sido lido, não cria outro para o mesmo evento e data. Um evento cadastrado durante o dia pode levar até uma hora para gerar o alerta.
 
-Web e app podem compartilhar `subscribeToFamilyAlerts(clienteAutenticado, familyId, invalidar, onError)`, exportado por `@taskbot/supabase-adapter`. A função chama `invalidar` após a assinatura e a cada mudança; ao reconectar, invalida novamente. Ela retorna uma função para encerrar a assinatura. A RLS, e não apenas o filtro da assinatura, protege os dados entre famílias.
+Web e app podem compartilhar `subscribeToFamilyAlerts(clienteAutenticado, familyId, invalidar, onError)`, exportado por `@taskbot/supabase-adapter`. A função chama `invalidar` após a assinatura e a cada mudança; ao reconectar, invalida novamente. Ela retorna uma função para encerrar a assinatura. `subscribeToFamilyChanges` faz o mesmo para as tabelas escolhidas: a fila e o painel assinam também `task_completions`, porque aprovar não grava alerta. A RLS, e não apenas o filtro da assinatura, protege os dados entre famílias.
 
 O antigo `GuardianNotifier` do adaptador Supabase não envia mais broadcast: a criação do alerta é responsabilidade das RPCs. Os fluxos chamam essas RPCs desde o S1-03; as telas e suas consultas ficam nas S2-04 e S3-06. Em memória, o notificador continua criando alertas para o modo de demonstração.
 

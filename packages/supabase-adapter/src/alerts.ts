@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import { addDays, toIsoDate, type Alert, type AlertRepository } from "@taskbot/domain";
 import { schoolEventFromRow } from "./mappers";
 import { mapSupabaseError } from "./errors";
@@ -65,13 +65,23 @@ export function subscribeToFamilyAlerts(db: SupabaseClient, familyId: string, in
 // Invalida também após a subscrição (inclusive reconexões), fechando a janela de partida.
 // Com task_completions, a fila perde o item que outro responsável decidiu: aprovar não grava alerta.
 export function subscribeToFamilyChanges(db: SupabaseClient, familyId: string, tables: FamilyTable[], invalidate: () => void, onError?: (error: Error) => void): () => void {
-  let channel = db.channel(`familia:${familyId}:${++subscriptionSequence}`);
-  for (const table of tables) {
-    channel = channel.on("postgres_changes", { event: "*", schema: "public", table, filter: `family_id=eq.${familyId}` }, invalidate);
-  }
-  channel.subscribe((status, error) => {
-    if (status === "SUBSCRIBED") invalidate();
-    else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") onError?.(error ?? new Error(`Realtime: ${status}`));
+  let channel: RealtimeChannel | undefined;
+  let stopped = false;
+  // O canal entra com o token que o cliente já tem. Na web, a sessão ainda está sendo lida dos cookies:
+  // sem esperar, ele entraria como anon, e o banco recusaria a assinatura.
+  void db.realtime.setAuth().then(() => {
+    if (stopped) return;
+    channel = db.channel(`familia:${familyId}:${++subscriptionSequence}`);
+    for (const table of tables) {
+      channel = channel.on("postgres_changes", { event: "*", schema: "public", table, filter: `family_id=eq.${familyId}` }, invalidate);
+    }
+    channel.subscribe((status, error) => {
+      if (status === "SUBSCRIBED") invalidate();
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") onError?.(error ?? new Error(`Realtime: ${status}`));
+    });
   });
-  return () => { void db.removeChannel(channel); };
+  return () => {
+    stopped = true;
+    if (channel) void db.removeChannel(channel);
+  };
 }
