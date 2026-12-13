@@ -12,4 +12,5 @@ export * from "./occurrence-date";
 export * from "./today-board";
 export * from "./execution";
 export * from "./alerts";
+export * from "./confirmation-queue";
 export { completeTask } from "./complete-task";

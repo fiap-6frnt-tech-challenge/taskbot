@@ -13,11 +13,13 @@ export interface AlternadorSegmentadoProps<T extends string> {
   descricao?: string;
   /** Esconde a legenda na tela quando o texto ao lado já explica; o leitor de tela continua lendo. */
   ocultarLegenda?: boolean;
+  compacto?: boolean;
 }
 
 const rotuloDePreferencia = { family: "body", size: 16, weight: 600, lineHeight: 1.5 } as const;
+const rotuloCompacto = { family: "body", size: 14, weight: 600, lineHeight: 1.3 } as const;
 
-function Segmento({ rotulo, escolhido, primeiro, onPress }: { rotulo: string; escolhido: boolean; primeiro: boolean; onPress: () => void }) {
+function Segmento({ rotulo, escolhido, primeiro, compacto, onPress }: { rotulo: string; escolhido: boolean; primeiro: boolean; compacto?: boolean; onPress: () => void }) {
   const cores = useTokens();
   // O anel fica por dentro do segmento, para não ser cortado pela borda do grupo
   const foco = useAnelDeFoco(cores, -focusRing.width);
@@ -25,7 +27,7 @@ function Segmento({ rotulo, escolhido, primeiro, onPress }: { rotulo: string; es
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: escolhido }}
+      aria-checked={escolhido}
       onPress={onPress}
       onFocus={foco.onFocus}
       onBlur={foco.onBlur}
@@ -33,10 +35,11 @@ function Segmento({ rotulo, escolhido, primeiro, onPress }: { rotulo: string; es
         styles.segmento,
         { backgroundColor: pressed && !escolhido ? fundoPressionado(fundo, cores) : fundo, borderColor: cores.borda },
         !primeiro && styles.separado,
+        compacto && styles.segmentoCompacto,
         foco.estilo,
       ]}
     >
-      <Texto papel={rotuloDePreferencia} cor={escolhido ? "sobreMarca" : "texto"} style={styles.encolhe}>
+      <Texto papel={compacto ? rotuloCompacto : rotuloDePreferencia} cor={escolhido ? "sobreMarca" : "texto"} style={[styles.encolhe, compacto && styles.centro]}>
         {rotulo}
       </Texto>
     </Pressable>
@@ -44,7 +47,7 @@ function Segmento({ rotulo, escolhido, primeiro, onPress }: { rotulo: string; es
 }
 
 /** Grupo de rádio com cara de segmentos (Figma: Preferências). O escolhido fica cheio da marca. */
-export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda }: AlternadorSegmentadoProps<T>) {
+export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda, compacto }: AlternadorSegmentadoProps<T>) {
   const cores = useTokens();
   return (
     <View style={styles.grupo}>
@@ -61,10 +64,10 @@ export function AlternadorSegmentado<T extends string>({ legenda, descricao, opc
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={descricao ? `${legenda}. ${descricao}` : legenda}
-        style={[styles.segmentos, { borderColor: cores.borda }]}
+        style={[styles.segmentos, compacto && styles.segmentosCompactos, { borderColor: cores.borda }]}
       >
         {opcoes.map((opcao, i) => (
-          <Segmento key={opcao.valor} rotulo={opcao.rotulo} escolhido={opcao.valor === valor} primeiro={i === 0} onPress={() => onMudar(opcao.valor)} />
+          <Segmento key={opcao.valor} rotulo={opcao.rotulo} escolhido={opcao.valor === valor} primeiro={i === 0} compacto={compacto} onPress={() => onMudar(opcao.valor)} />
         ))}
       </View>
     </View>
@@ -89,6 +92,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[2],
     paddingHorizontal: spacing[3] + 2,
   },
+  segmentosCompactos: { alignSelf: "stretch" },
+  segmentoCompacto: { flex: 1, alignItems: "center", paddingHorizontal: spacing[1] },
   separado: { borderLeftWidth: 1 },
   encolhe: { flexShrink: 1 },
+  centro: { textAlign: "center" },
 });

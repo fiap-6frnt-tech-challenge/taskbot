@@ -56,13 +56,22 @@ export function createAlertRepository(db: SupabaseClient): AlertRepository {
 
 let subscriptionSequence = 0;
 
-/** Invalida também após a subscrição (inclusive reconexões), fechando a janela de partida. */
+export type FamilyTable = "alerts" | "task_completions";
+
 export function subscribeToFamilyAlerts(db: SupabaseClient, familyId: string, invalidate: () => void, onError?: (error: Error) => void): () => void {
-  const channel = db.channel(`alertas:${familyId}:${++subscriptionSequence}`)
-    .on("postgres_changes", { event: "*", schema: "public", table: "alerts", filter: `family_id=eq.${familyId}` }, invalidate)
-    .subscribe((status, error) => {
-      if (status === "SUBSCRIBED") invalidate();
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") onError?.(error ?? new Error(`Realtime: ${status}`));
-    });
+  return subscribeToFamilyChanges(db, familyId, ["alerts"], invalidate, onError);
+}
+
+// Invalida também após a subscrição (inclusive reconexões), fechando a janela de partida.
+// Com task_completions, a fila perde o item que outro responsável decidiu: aprovar não grava alerta.
+export function subscribeToFamilyChanges(db: SupabaseClient, familyId: string, tables: FamilyTable[], invalidate: () => void, onError?: (error: Error) => void): () => void {
+  let channel = db.channel(`familia:${familyId}:${++subscriptionSequence}`);
+  for (const table of tables) {
+    channel = channel.on("postgres_changes", { event: "*", schema: "public", table, filter: `family_id=eq.${familyId}` }, invalidate);
+  }
+  channel.subscribe((status, error) => {
+    if (status === "SUBSCRIBED") invalidate();
+    else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") onError?.(error ?? new Error(`Realtime: ${status}`));
+  });
   return () => { void db.removeChannel(channel); };
 }

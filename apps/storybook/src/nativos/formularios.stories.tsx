@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { AlternadorSegmentado, CampoDePin, CampoTexto, Cartao, TecladoNumerico, Texto, type EstadoPin } from "@taskbot/ui-native";
+import { AlternadorSegmentado, AUTONOMIAS, CampoDePin, CampoTexto, Cartao, TecladoNumerico, Texto, type EstadoPin } from "@taskbot/ui-native";
 import { useState } from "react";
 import { View } from "react-native";
 import { Coluna, comPreferencias, Linha } from "./nativo";
@@ -92,6 +92,18 @@ function Alternador() {
 
 /** Grupo de rádio (2 a 4 opções): o TalkBack lê "opção, selecionada" em cada segmento. */
 export const AlternadorDePreferencias: Story = { globals: { modo: "pais" }, render: () => <Alternador /> };
+
+function AlternadorDaFila() {
+  const [autonomia, setAutonomia] = useState<"sozinho" | "com_lembrete" | "com_ajuda">("sozinho");
+  return (
+    <Cartao style={{ maxWidth: 358 }}>
+      <AlternadorSegmentado legenda="Como foi: Arrumar a mochila · Lia" ocultarLegenda compacto opcoes={AUTONOMIAS} valor={autonomia} onMudar={setAutonomia} />
+    </Cartao>
+  );
+}
+
+/** `compacto`: segmentos iguais na largura toda e rótulo de 14 px, para a autonomia na fila do app (390 px). */
+export const AlternadorCompacto: Story = { globals: { modo: "pais" }, render: () => <AlternadorDaFila /> };
 
 const cartao = () => (
   <Cartao style={{ maxWidth: 358, gap: 8 }}>

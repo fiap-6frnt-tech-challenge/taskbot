@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { subscribeToFamilyAlerts } from "../src/alerts";
+import { subscribeToFamilyAlerts, subscribeToFamilyChanges } from "../src/alerts";
 
 describe("assinatura de alertas", () => {
   it("filtra a família, invalida após conectar e reconectar e remove o canal", () => {
@@ -23,5 +23,16 @@ describe("assinatura de alertas", () => {
     expect(error).toHaveBeenCalledOnce();
     unsubscribe();
     expect(db.removeChannel).toHaveBeenCalledWith(channel);
+  });
+
+  it("assina alertas e ocorrências da família no mesmo canal", () => {
+    const channel = { on: vi.fn(() => channel), subscribe: vi.fn(() => channel) };
+    const db = { channel: vi.fn(() => channel), removeChannel: vi.fn() } as unknown as SupabaseClient;
+    subscribeToFamilyChanges(db, "family-a", ["alerts", "task_completions"], vi.fn());
+    expect(db.channel).toHaveBeenCalledOnce();
+    expect(channel.on.mock.calls.map((c: unknown[]) => c[1])).toEqual([
+      { event: "*", schema: "public", table: "alerts", filter: "family_id=eq.family-a" },
+      { event: "*", schema: "public", table: "task_completions", filter: "family_id=eq.family-a" },
+    ]);
   });
 });

@@ -316,7 +316,7 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       const payload = { familyId: child.familyId, childId, redemptionId: redemption.id };
       notifications.push({ type: "troca", payload });
       const alertId = `alerta-${++counter}`;
-      alertStore.items.set(alertId, { id: alertId, familyId: child.familyId, childId, kind: "troca", refId: redemption.id, data: {}, createdAt: now });
+      alertStore.items.set(alertId, { id: alertId, familyId: child.familyId, childId, kind: "troca", refId: redemption.id, data: { titulo: reward.title, custo: reward.cost }, createdAt: now });
       logActivity({ familyId: child.familyId, childId, actorChildId: childId, action: "pedir_troca", entity: "redemptions", entityId: redemption.id, data: { titulo: reward.title, custo: reward.cost } });
       return redemption;
     },
@@ -587,6 +587,11 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       };
     },
   };
+  // Os mesmos campos que as RPCs gravam em alerts.data
+  const helpAlertData = (payload: Parameters<GuardianNotifier["helpRequested"]>[0]): Record<string, unknown> => {
+    const occurrence = payload.occurrenceId ? occurrences.items.get(payload.occurrenceId) : undefined;
+    return occurrence ? { titulo: occurrence.title, etapa: payload.stepIndex ?? null, etapas: payload.stepCount ?? null } : { geral: true };
+  };
   const notifier: GuardianNotifier = {
     helpRequested: async (payload) => {
       const refId = payload.occurrenceId ?? payload.childId;
@@ -594,7 +599,7 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       const { historyStep, ...alertPayload } = payload;
       notifications.push({ type: "ajuda", payload: alertPayload });
       const alertId = `alerta-${++counter}`;
-      alertStore.items.set(alertId, { id: alertId, familyId: payload.familyId, childId: payload.childId, kind: "ajuda", refId, data: { ...alertPayload }, createdAt: now });
+      alertStore.items.set(alertId, { id: alertId, familyId: payload.familyId, childId: payload.childId, kind: "ajuda", refId, data: helpAlertData(payload), createdAt: now });
       logActivity({ familyId: payload.familyId, childId: payload.childId, actorChildId: payload.childId,
         action: "pedir_ajuda", entity: payload.occurrenceId ? "task_completions" : "children", entityId: refId,
         data: payload.occurrenceId ? { etapa: historyStep ?? null } : { geral: true } });
@@ -602,12 +607,20 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
     awaitingConfirmation: async (payload) => {
       notifications.push({ type: "fila", payload });
       if (!alertStore.all().some(a => a.kind === "aguardando" && a.refId === payload.completionId && !a.readAt)) {
-        await alertStore.save({ id: `alerta-${++counter}`, familyId: payload.familyId, kind: "aguardando", refId: payload.completionId, data: {}, createdAt: now });
+        const occurrence = occurrences.items.get(payload.completionId);
+        await alertStore.save({
+          id: `alerta-${++counter}`, familyId: payload.familyId, ...(occurrence ? { childId: occurrence.childId } : {}),
+          kind: "aguardando", refId: payload.completionId, data: occurrence ? { titulo: occurrence.title } : {}, createdAt: now,
+        });
       }
     },
     redemptionRequested: async (payload) => {
       notifications.push({ type: "troca", payload });
-      await alertStore.save({ id: `alerta-${++counter}`, familyId: payload.familyId, childId: payload.childId, kind: "troca", refId: payload.redemptionId, data: {}, createdAt: now });
+      const reward = rewards.items.get(redemptions.items.get(payload.redemptionId)?.rewardId ?? "");
+      await alertStore.save({
+        id: `alerta-${++counter}`, familyId: payload.familyId, childId: payload.childId, kind: "troca", refId: payload.redemptionId,
+        data: reward ? { titulo: reward.title, custo: reward.cost } : {}, createdAt: now,
+      });
     },
   };
   const clock: Clock = { now: () => now, today: (timezone) => toIsoDate(now, timezone) };
