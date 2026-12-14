@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fontFamilies, readingTypeScale, resolveColors, skillColors, typeScale, type ReadingFont, type UiMode } from "@taskbot/design-tokens";
 import { ICONES } from "@taskbot/ui/ilustracoes";
 import { comAlfa, misturar } from "../src/cores";
-import { estiloDaFonte, familiaDoPapel, nomeDoPeso, PESOS_DAS_FONTES } from "../src/fontes";
+import { centralizarNaLinha, estiloDaFonte, familiaDoPapel, nomeDoPeso, PESOS_DAS_FONTES } from "../src/fontes";
 import { estiloDaFonte as estiloDaFonteNaWeb } from "../src/fontes.web";
 import { descricaoDoPin, mensagemDoPin } from "../src/pin-mensagem";
 import { svgComCores } from "../src/svg";
@@ -23,6 +23,15 @@ describe("fontes por peso", () => {
     expect(estiloDaFonte("Outfit", 700)).toEqual({ fontFamily: "Outfit_700Bold" });
     expect(estiloDaFonteNaWeb("Outfit", 700)).toEqual({ fontFamily: '"Outfit", system-ui, sans-serif', fontWeight: "700" });
     expect(estiloDaFonteNaWeb("OpenDyslexic", 400).fontFamily).toContain('"Atkinson Hyperlegible"');
+  });
+
+  it("no iOS, centraliza a letra que é mais alta que a linha sem mudar o espaço do texto", () => {
+    const ajuste = centralizarNaLinha({ fontFamily: "Baloo2_800ExtraBold", fontSize: 30, lineHeight: 33 })!;
+    expect(ajuste.paddingTop).toBeCloseTo(15.06);
+    expect(ajuste.paddingTop + ajuste.marginTop + ajuste.marginBottom).toBeCloseTo(0);
+    expect(centralizarNaLinha({ fontFamily: "Baloo2_800ExtraBold", fontSize: 30, lineHeight: 33 }, 2)!.paddingTop).toBeCloseTo(30.12);
+    expect(centralizarNaLinha({ fontFamily: "Nunito_400Regular", fontSize: 16, lineHeight: 24 })).toBeUndefined();
+    expect(centralizarNaLinha({ fontFamily: "Outra", fontSize: 30, lineHeight: 33 })).toBeUndefined();
   });
 
   it("todo papel dos tokens cai numa família carregada, com o peso exato", () => {

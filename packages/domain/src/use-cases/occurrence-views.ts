@@ -1,4 +1,4 @@
-import { ageOn, compareSchoolEvents, interfaceModeForAge, type ChildId, type DayPeriod, type FamilyId } from "../entities";
+import { ageOn, compareSchoolEvents, interfaceModeForAge, type ChildId, type DayPeriod, type FamilyId, type Task, type TaskId } from "../entities";
 import { DomainError } from "../errors";
 import type { DayOrderRepository, SchoolEventRepository } from "../ports";
 import { addDays, fromIsoDate, weekdayOn } from "./dates";
@@ -7,6 +7,17 @@ import { occurrencesOn, type DayOccurrence, type TaskV2Deps } from "./task-v2";
 const SCHOOL_DAYS_AHEAD = 6;
 
 export type ViewDeps = Pick<TaskV2Deps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock"> & { schoolEvents: SchoolEventRepository; dayOrders: DayOrderRepository };
+
+/** Ordem escolhida pela criança: as tarefas de ordem livre trocam de lugar só entre si; as outras não saem do lugar. */
+export function applyDayOrder<T extends { task: Task }>(items: T[], order: TaskId[]): T[] {
+  const position = (item: T) => {
+    const index = order.indexOf(item.task.id);
+    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  const free = items.filter((item) => item.task.freeOrder).sort((a, b) => position(a) - position(b));
+  let index = 0;
+  return items.map((item) => (item.task.freeOrder ? free[index++]! : item));
+}
 
 export async function loadChildRoutine(deps: Pick<ViewDeps, "tasksV2" | "occurrences" | "exceptions">, childId: ChildId) {
   const assigned = await deps.tasksV2.listByChild(childId);
@@ -35,18 +46,9 @@ export async function getMyDayV2(deps: ViewDeps, input: { childId: ChildId }) {
     return a.task.time.localeCompare(b.task.time);
   });
   for (const period of ["manha", "tarde", "noite"] as const) {
-    const items = periods[period];
     const order = await deps.dayOrders.find(child.id, date, period);
-    if (order) {
-      const free = items.filter(item => item.task.freeOrder);
-      free.sort((a, b) => {
-        const ai = order.indexOf(a.task.id), bi = order.indexOf(b.task.id);
-        return (ai < 0 ? Number.MAX_SAFE_INTEGER : ai) - (bi < 0 ? Number.MAX_SAFE_INTEGER : bi);
-      });
-      let index = 0;
-      for (let i = 0; i < items.length; i++) if (items[i]!.task.freeOrder) items[i] = free[index++]!;
-    }
-    for (const item of items) {
+    if (order) periods[period] = applyDayOrder(periods[period], order);
+    for (const item of periods[period]) {
       if (item.task.choices) {
         const choice = item.occurrence?.choice;
         item.task = choice === undefined

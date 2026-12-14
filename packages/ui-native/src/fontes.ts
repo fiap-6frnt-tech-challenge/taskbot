@@ -1,7 +1,7 @@
 import type { TextStyle } from "react-native";
 import { nomeDoPeso } from "./fontes.shared";
 
-export { familiaDoPapel, nomeDoPeso, PESOS_DAS_FONTES, type NomeDeFonte } from "./fontes.shared";
+export { centralizarNaLinha, familiaDoPapel, nomeDoPeso, PESOS_DAS_FONTES, type NomeDeFonte } from "./fontes.shared";
 
 /**
  * Android e iOS: o nome registrado do peso, sem `fontWeight`, porque o arquivo já tem o peso.

@@ -3,6 +3,8 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { clienteDeConsultas } from '@/infra/consultas';
 import { AvisosDaSessao } from '@/infra/avisos-da-crianca';
@@ -14,15 +16,19 @@ SplashScreen.preventAutoHideAsync();
 
 export default function Layout() {
   return (
-    <QueryClientProvider client={clienteDeConsultas}>
-      <ProvedorDeSessao>
-        <AvisosDaSessao>
-          <Rotas />
-        </AvisosDaSessao>
-      </ProvedorDeSessao>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={styles.raiz}>
+      <QueryClientProvider client={clienteDeConsultas}>
+        <ProvedorDeSessao>
+          <AvisosDaSessao>
+            <Rotas />
+          </AvisosDaSessao>
+        </ProvedorDeSessao>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ raiz: { flex: 1 } });
 
 /**
  * Guarda de rota por papel (ADR-003): cada grupo só existe para o seu papel. O banco confere de
@@ -45,6 +51,7 @@ function Rotas() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={papel.tipo === 'crianca'}>
           <Stack.Screen name="(crianca)" />
+          <Stack.Screen name="escolher" />
           <Stack.Screen name="tarefa" />
         </Stack.Protected>
         <Stack.Protected guard={papel.tipo === 'responsavel'}>

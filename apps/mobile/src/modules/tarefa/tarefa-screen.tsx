@@ -23,6 +23,12 @@ import { LARGURA_MAXIMA } from '@/shared/layout';
 import { icone } from '@/shared/textos';
 import { carregarTarefa, type TarefaCarregada } from './consulta';
 
+// Medidas do Figma no formato App, que os papéis dos tokens não têm
+const TITULO = { family: 'title', size: 27, weight: 800, lineHeight: 1.1 } as const;
+const TITULO_DO_FOCO = { family: 'title', size: 35, weight: 800, lineHeight: 1.1 } as const;
+const RELOGIO = { family: 'title', size: 35, weight: 800, lineHeight: 1.1 } as const;
+const RELOGIO_DO_FOCO = { family: 'title', size: 40, weight: 800, lineHeight: 1.1 } as const;
+
 function estadoDoCartao(occurrence: TaskOccurrence | null): EstadoDoCartao {
   if (!occurrence || occurrence.status === 'a_fazer') return 'a_fazer';
   if (occurrence.status === 'pausada') return occurrence.helpRequested ? 'pausada_ajuda' : 'pausada';
@@ -31,7 +37,7 @@ function estadoDoCartao(occurrence: TaskOccurrence | null): EstadoDoCartao {
 
 /** A rota guarda a data prevista, que não muda quando a tarefa atravessa a meia-noite. */
 export function TarefaScreen() {
-  const params = useLocalSearchParams<{ taskId?: string; date?: string }>();
+  const params = useLocalSearchParams<{ taskId?: string; date?: string; escolhida?: string }>();
   const taskId = typeof params.taskId === 'string' ? params.taskId : '';
   const date = typeof params.date === 'string' ? params.date : '';
   const childId = useCriancaDaSessao();
@@ -302,8 +308,9 @@ export function TarefaScreen() {
             {!foco ? (
               <>
                 <Texto papel="sobrelinha" cor="textoSuave">TAREFA GUIADA</Texto>
-                <Texto papel="display" accessibilityRole="header">Um passo de cada vez</Texto>
+                <Texto papel={TITULO} accessibilityRole="header">Um passo de cada vez</Texto>
                 <Botao estilo="fantasma" onPress={() => void voltar()} disabled={ocupado}>← Voltar ao dia</Botao>
+                {params.escolhida === '1' && occurrence?.status === 'em_andamento' && <Texto papel="titulo2" accessibilityLiveRegion="polite">Boa escolha!</Texto>}
                 <View style={styles.destaque}>
                   <CartaoDeTarefa titulo={task.title} icone={icone(task.icon)} habilidade={task.skill}
                     estado={estadoDoCartao(occurrence)} feitas={totalFeitas} total={task.steps.length}
@@ -333,13 +340,13 @@ export function TarefaScreen() {
               <View style={styles.foco}>
                 <Mascote expressao="foco" tamanho={120} nome={dia?.child.robotName} cor={dia?.child.robotColor} />
                 <Texto papel="sobrelinha" cor="textoSuave">MODO FOCO · NOTIFICAÇÕES PAUSADAS</Texto>
-                <Texto papel="display" accessibilityRole="header" style={styles.centralizado}>{task.steps[passo]?.title ?? task.title}</Texto>
+                <Texto papel={TITULO_DO_FOCO} accessibilityRole="header" style={styles.centralizado}>{task.steps[passo]?.title ?? task.title}</Texto>
               </View>
             )}
             {duracao && !finalizada && (
               <Cartao style={styles.relogio}>
                 {!foco && <Texto papel="titulo2" accessibilityRole="header">Relógio</Texto>}
-                <Anel duracao={duracao} segundos={segundos} progresso={progresso} />
+                <Anel foco={foco} duracao={duracao} segundos={segundos} progresso={progresso} />
                 {segundos >= duracao && <Texto papel="corpoForte">O tempo acabou. Termine no seu ritmo.</Texto>}
                 {!foco && occurrence?.status === 'em_andamento' && segundos < duracao && (
                   <Botao estilo="fantasma" onPress={alternarRelogio} style={styles.largo}>{relogioPausado ? 'Continuar relógio' : 'Pausar relógio'}</Botao>
@@ -372,7 +379,7 @@ export function TarefaScreen() {
   );
 }
 
-function Anel({ duracao, segundos, progresso }: { duracao: number; segundos: number; progresso: number }) {
+function Anel({ foco, duracao, segundos, progresso }: { foco: boolean; duracao: number; segundos: number; progresso: number }) {
   const cores = useTokens();
   const restante = Math.ceil(Math.max(0, duracao - segundos));
   const circulo = 2 * Math.PI * 90;
@@ -385,7 +392,7 @@ function Anel({ duracao, segundos, progresso }: { duracao: number; segundos: num
           rotation={-90} origin="110, 110" />
       </Svg>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.anelTexto}>
-        <Texto papel="display">{`${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`}</Texto>
+        <Texto papel={foco ? RELOGIO_DO_FOCO : RELOGIO}>{`${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`}</Texto>
         <Texto papel="legenda" cor="textoSuave">minutos restantes</Texto>
       </View>
     </View>

@@ -1,5 +1,5 @@
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { pillRadius, radius, spacing } from "@taskbot/design-tokens";
+import { pillRadius, radius, spacing, type TypeRole, type TypeStyle } from "@taskbot/design-tokens";
 import { CARTAO_DE_TAREFA, tituloDoPasso, type CartaoDeTarefaProps, type NivelDaHabilidade } from "@taskbot/ui/rotina";
 import { Botao } from "./botao";
 import { comAlfa, sombra } from "./estilos";
@@ -40,6 +40,14 @@ export function CartaoDeTarefa({
   const larguraDaTela = useWindowDimensions().width;
   const estreita = larguraDaTela < 600;
   const atelie = modo === "atelie";
+  // Ficha do componente: 36 no Ateliê e 26 no Laboratório. Nas telas de celular do Figma: 28 e 21
+  const tituloDoCartao: TypeRole | TypeStyle = atelie
+    ? grande || estreita
+      ? { family: "title", size: grande ? 44 : 28, weight: 800, lineHeight: 1.05 }
+      : "tituloTarefa"
+    : grande || estreita
+      ? { family: "title", size: grande ? 32 : 21, weight: 700, lineHeight: 1.15 }
+      : "titulo1";
   const textos = CARTAO_DE_TAREFA[estado];
   const carimboEfetivo = carimbo ?? textos.carimbo;
   const acao = textos.acao?.[atelie ? "atelie" : "laboratorio"];
@@ -64,10 +72,12 @@ export function CartaoDeTarefa({
       <View style={[styles.faixa, atelie ? { top: 22, bottom: 28, width: 10 } : { top: spacing[4], bottom: spacing[4], width: 5 }, { backgroundColor: forte }]} />
       <View {...enfeite} style={[styles.mascote, { top: mascote.topo, right: mascote.direita }]}>
         {atelie && (
-          <View style={[styles.fala, { right: mascote.largura - 2, minWidth: Math.min(150, Math.max(100, larguraDaTela - 140)), maxWidth: Math.min(220, Math.max(100, larguraDaTela - 140)), backgroundColor: cores.texto }]}>
-            <Texto papel="etiqueta" cor="superficie">
-              {textos.fala}
-            </Texto>
+          <View style={[styles.areaDaFala, { right: mascote.largura - 2, width: Math.min(220, Math.max(100, larguraDaTela - 140)) }]}>
+            <View style={[styles.fala, { backgroundColor: cores.texto }]}>
+              <Texto papel="etiqueta" cor="superficie">
+                {textos.fala}
+              </Texto>
+            </View>
           </View>
         )}
         <Mascote expressao={textos.mascote} tamanho={mascote.largura} />
@@ -80,7 +90,7 @@ export function CartaoDeTarefa({
         <View style={[styles.texto, { gap: atelie ? 9 : spacing[1] }]}>
           <Texto
             accessibilityRole="header"
-            papel={atelie ? (grande ? { family: "title", size: 44, weight: 800, lineHeight: 1.05 } : "tituloTarefa") : grande ? { family: "title", size: 32, weight: 700, lineHeight: 1.15 } : "titulo1"}
+            papel={tituloDoCartao}
             style={!atelie && styles.longeDoMascote}
           >
             {titulo}
@@ -175,7 +185,9 @@ const styles = StyleSheet.create({
   cartao: { borderWidth: 1, alignItems: "flex-start" },
   faixa: { position: "absolute", left: 0, borderTopRightRadius: pillRadius, borderBottomRightRadius: pillRadius },
   mascote: { position: "absolute" },
-  fala: { position: "absolute", top: 23, paddingVertical: 6, paddingHorizontal: 13, borderRadius: 16, borderBottomRightRadius: 4 },
+  // A área tem largura própria para o balão abraçar a fala: dentro do mascote ele só teria a largura dele
+  areaDaFala: { position: "absolute", top: 23, alignItems: "flex-end" },
+  fala: { paddingVertical: 6, paddingHorizontal: 13, borderRadius: 16, borderBottomRightRadius: 4 },
   principal: { flexDirection: "row", alignItems: "center", alignSelf: "stretch" },
   texto: { flex: 1, minWidth: 0, alignItems: "flex-start" },
   longeDoMascote: { marginRight: 40 },

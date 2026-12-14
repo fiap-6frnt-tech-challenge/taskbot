@@ -6,6 +6,8 @@ import {
   getWeekBoard,
   postponeOccurrence,
   postponeTargets,
+  chooseOption,
+  reorderDay,
   restoreOccurrence,
   type Autonomy,
   type OccurrenceException,
@@ -70,6 +72,36 @@ const semana = () =>
   });
 
 const familia = { familyId: familiaSouza.id, childId: lia.id };
+
+describe("S2-12: o que a criança escolheu, no painel", () => {
+  it("segue a ordem que a criança trocou, sem mover as tarefas sem ordem livre", async () => {
+    const livre = (id: string, time: string) => serie(id, { title: id, period: "tarde", time, freeOrder: true });
+    const deps = createInMemoryDeps({
+      families: [familiaSouza], children: [lia], guardians: responsaveis,
+      tasksV2: [livre("a", "14:00"), serie("fixa", { title: "fixa", period: "tarde", time: "15:00" }), livre("b", "16:00"), livre("c", "17:00")],
+      now: new Date("2026-12-03T18:00:00Z"),
+    });
+    const ordem = async () => (await getTodayBoard(deps, familia)).items.map((i) => i.task.id);
+    expect(await ordem()).toEqual(["a", "fixa", "b", "c"]);
+    await reorderDay(deps, { childId: lia.id, date: "2026-12-03", period: "tarde", taskIds: ["c", "a", "b"] });
+    expect(await ordem()).toEqual(["c", "fixa", "a", "b"]);
+  });
+
+  it("o Eu escolho é uma tarefa só: as opções não escolhidas não contam nem como não realizadas", async () => {
+    const deps = createInMemoryDeps({
+      families: [familiaSouza], children: [lia], guardians: responsaveis, tasksV2: [{ ...atividade, startsOn: "2026-12-03" }],
+      now: new Date("2026-12-03T18:00:00Z"),
+    });
+    const escolher = (choice: 0 | 1 | 2) => chooseOption(deps, { childId: lia.id, taskId: atividade.id, date: "2026-12-03", choice });
+    await escolher(0);
+    await escolher(1);
+    const { items } = await getTodayBoard(deps, familia);
+    expect(items.map((i) => i.choice?.title)).toEqual([atividade.choices![1].title]);
+    deps.setNow(new Date("2026-12-04T18:00:00Z"));
+    const [semanaDaLia] = await getWeekBoard(deps, { familyId: familiaSouza.id });
+    expect(semanaDaLia!.days.find((d) => d.date === "2026-12-03")).toMatchObject({ pendente: 0, naoRealizada: 1 });
+  });
+});
 
 describe("S2-05: painel da semana", () => {
   it("conta feito, aguardando, pendente e não realizado por dia; a adiada conta na nova data e a cancelada fica fora", async () => {

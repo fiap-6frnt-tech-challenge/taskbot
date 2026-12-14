@@ -25,6 +25,19 @@ O briefing aceita uma ou as duas modalidades (p. 8); o TaskBot implementa as dua
 ## Validação
 
 - [ ] Reordenar funciona sem arrastar (TalkBack e botões)
-- [ ] "Escolher outra" troca a opção até Começar; depois, a escolha não muda
-- [ ] Escolher duas vezes não cria duas tarefas no dia
-- [ ] As opções não escolhidas não aparecem como não realizadas no painel
+- [x] "Escolher outra" troca a opção até Começar; depois, a escolha não muda
+- [x] Escolher duas vezes não cria duas tarefas no dia
+- [x] As opções não escolhidas não aparecem como não realizadas no painel
+
+## Cuidados
+
+- **Tela de escolha:** rota `/escolher`, aberta pelo Meu dia enquanto a tarefa está A fazer. Tocar grava a opção. "Começar" abre a tarefa guiada, que mostra "Boa escolha!".
+- **Ordem livre:** os botões Subir e Descer e a alça de arrastar aparecem quando o período tem duas ou mais tarefas de ordem livre. No modo simples, que mostra uma tarefa só, eles não aparecem.
+- **Painel dos responsáveis:** "Hoje" segue a ordem trocada (`applyDayOrder`, a mesma regra do Meu dia), na web e no app.
+- **Limite conhecido:** se o responsável mudar o período de uma tarefa de ordem livre com "Só hoje", `reorder_day` recusa a troca no período novo, porque confere o período original.
+- **Arrastar:** a alça usa o gesto do `react-native-gesture-handler`, para a lista não rolar junto. O cartão precisa de `collapsable={false}`: sem isso, o iOS cancela o toque no primeiro movimento.
+- **Medidas do Figma:** no formato App, título 27, apoio 18 e "Começar" 21. Os papéis dos tokens (`display` tem 38) não têm esses tamanhos, então a tela passa a medida no `papel`.
+- **Título do Cartão de tarefa:** 28 no Ateliê e 21 no Laboratório em tela estreita, como nas telas de celular do Figma. Os 36 e 26 da ficha do componente valem na tela larga.
+- **Letra cortada no iPhone:** o React Native não centraliza o texto quando a entrelinha é menor que a altura da fonte, e a Baloo 2 é bem alta. O `Texto` compensa isso (`centralizarNaLinha`). Fonte nova precisa entrar em `ALTURA_NATURAL`.
+- **Testado** em modo demonstração no simulador do iPhone 17 (iOS 26.5, Expo Go) e no Expo web: escolha, botões e arrastar.
+- **Falta testar** com TalkBack e VoiceOver, no Android e em aparelho de verdade.

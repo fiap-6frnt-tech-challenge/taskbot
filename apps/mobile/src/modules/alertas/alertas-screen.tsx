@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { chaveDaFamilia } from '@/infra/consultas';
 import { container } from '@/infra/container';
 import { useResponsavelDaSessao } from '@/infra/sessao';
-import { ALTURA_DAS_ABAS, LARGURA_MAXIMA } from '@/shared/layout';
+import { ALTURA_DAS_ABAS, APOIO_DOS_AVISOS, LARGURA_MAXIMA } from '@/shared/layout';
 import { useAlertas } from './consultas';
 import { linhasDoResumo, quando, textoDoAlerta } from './textos';
 
@@ -167,7 +167,7 @@ export function AlertasScreen() {
           })}
         </Cartao>
       </ScrollView>
-      <View pointerEvents="box-none" style={styles.avisos}>
+      <View pointerEvents="box-none" style={APOIO_DOS_AVISOS}>
         <AreaDeAvisos>
           {falhou && (
             <Aviso tipo="erro" onFechar={fecharFalha}>
@@ -194,5 +194,4 @@ const styles = StyleSheet.create({
   recente: { gap: spacing[2], paddingVertical: spacing[3] },
   lateral: { alignItems: 'flex-end', gap: spacing[1] },
   novo: { paddingHorizontal: spacing[2], paddingVertical: 2, borderRadius: pillRadius },
-  avisos: { ...StyleSheet.absoluteFill, bottom: ALTURA_DAS_ABAS },
 });

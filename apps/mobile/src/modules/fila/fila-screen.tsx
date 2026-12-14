@@ -9,11 +9,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { chaveDaFamilia } from '@/infra/consultas';
 import { container } from '@/infra/container';
 import { useResponsavelDaSessao } from '@/infra/sessao';
-import { ALTURA_DAS_ABAS, LARGURA_MAXIMA } from '@/shared/layout';
+import { ALTURA_DAS_ABAS, APOIO_DOS_AVISOS, LARGURA_MAXIMA } from '@/shared/layout';
 import { plural } from '@/shared/textos';
 import { Aprovada, Aprovacao } from './aprovacao';
 import { useFila } from './consultas';
 import { mensagemDoErro, textoDoConflito, type Mensagem } from './mensagens';
+
+// Figma, formato App (o papel `display` tem 32)
+const TITULO = { family: 'title', size: 30, weight: 700, lineHeight: 1.15 } as const;
 
 type Acao = { id: string; tipo: 'aprovando' | 'revisando' | 'desfazendo' } | { id: 'todas'; tipo: 'lote' };
 
@@ -109,7 +112,7 @@ export function FilaScreen() {
           <Texto papel="sobrelinha" cor="textoSuave">
             FILA DE CONFIRMAÇÃO
           </Texto>
-          <Texto papel="display" accessibilityRole="header">
+          <Texto papel={TITULO} accessibilityRole="header">
             {total === 0 ? 'Nada para confirmar' : `${total} para confirmar`}
           </Texto>
         </View>
@@ -173,7 +176,7 @@ export function FilaScreen() {
           )}
         </Cartao>
       </ScrollView>
-      <View pointerEvents="box-none" style={styles.avisos}>
+      <View pointerEvents="box-none" style={APOIO_DOS_AVISOS}>
         <AreaDeAvisos>
           {mensagem && (
             <Aviso tipo={mensagem.tipo} onFechar={fecharMensagem}>
@@ -194,5 +197,4 @@ const styles = StyleSheet.create({
   separador: { height: 1 },
   largo: { alignSelf: 'stretch' },
   aprovadas: { gap: spacing[2] },
-  avisos: { ...StyleSheet.absoluteFill, bottom: ALTURA_DAS_ABAS },
 });

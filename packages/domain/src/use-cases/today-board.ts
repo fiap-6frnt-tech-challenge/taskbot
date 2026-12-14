@@ -3,7 +3,7 @@ import { DomainError } from "../errors";
 import type { AchievementRepository } from "../ports";
 import { effectiveDateOf, skillXpOf } from "./approve-completion";
 import { addDays, fromIsoDate, occursOn } from "./dates";
-import { loadChildRoutine, type ViewDeps } from "./occurrence-views";
+import { applyDayOrder, loadChildRoutine, type ViewDeps } from "./occurrence-views";
 import { occurrencesOn } from "./task-v2";
 
 type BoardDeps = Pick<ViewDeps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock">;
@@ -61,7 +61,7 @@ function chosen(task: Task, occurrence?: TaskOccurrence): TaskChoice | undefined
   return occurrence?.choice !== undefined ? task.choices?.[occurrence.choice] : undefined;
 }
 
-export async function getTodayBoard(deps: BoardDeps, input: { familyId: FamilyId; childId: ChildId }): Promise<TodayBoard> {
+export async function getTodayBoard(deps: BoardDeps & Pick<ViewDeps, "dayOrders">, input: { familyId: FamilyId; childId: ChildId }): Promise<TodayBoard> {
   const { child, family } = await familyChild(deps, input.familyId, input.childId);
   const today = deps.clock.today(family.timezone);
   const { tasks, occurrences, exceptions } = await loadChildRoutine(deps, child.id);
@@ -112,10 +112,14 @@ export async function getTodayBoard(deps: BoardDeps, input: { familyId: FamilyId
       a.task.title.localeCompare(b.task.title, "pt-BR"),
   );
 
+  const periods = Object.keys(PERIOD_ORDER) as DayPeriod[];
+  const orders = await Promise.all(periods.map((period) => deps.dayOrders.find(child.id, today, period)));
+  const ordered = periods.flatMap((period, i) => applyDayOrder(items.filter((item) => item.task.period === period), orders[i] ?? []));
+
   const inDay = items.filter((i) => i.situation !== "adiada" && i.situation !== "cancelada");
   return {
     date: today,
-    items,
+    items: ordered,
     summary: {
       feito: inDay.filter((i) => i.situation === "feita").length,
       aguardando: inDay.filter((i) => i.situation === "aguardando").length,

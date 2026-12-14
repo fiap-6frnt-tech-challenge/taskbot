@@ -142,6 +142,17 @@
   line-height: 1.05;
 }
 
+/* Cartão estreito: medidas das telas de celular do Figma (Laboratório 21, Ateliê 28) */
+@container (max-width: 30rem) {
+  .titulo {
+    font-size: 1.3125rem;
+  }
+
+  :global([data-modo="atelie"]) .titulo {
+    font-size: 1.75rem;
+  }
+}
+
 .grande .titulo {
   font-size: 2rem;
 }
