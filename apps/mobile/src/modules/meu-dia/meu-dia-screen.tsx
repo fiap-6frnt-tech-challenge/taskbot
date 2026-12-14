@@ -117,7 +117,7 @@ export function MeuDiaScreen() {
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
       {laboratorio && !simples && preferencias.contraste !== 'alto' && !preferencias.baixoEstimulo && <Aurora />}
-      {/* O botão de ajuda é absoluto e ignora a área segura: dentro desta View, ele fica acima das abas */}
+      {/* O botão de ajuda e os avisos são absolutos e ignoram a área segura: dentro desta View, ficam acima das abas */}
       <View style={styles.tela}>
         <ScrollView
           refreshControl={<RefreshControl refreshing={atualizando} onRefresh={() => void atualizar()} />}
@@ -193,8 +193,8 @@ export function MeuDiaScreen() {
           )}
         </ScrollView>
         {dados && !simples && <PedidoDeAjuda childId={childId} />}
+        <AvisosDaCrianca />
       </View>
-      <AvisosDaCrianca />
     </SafeAreaView>
   );
 }

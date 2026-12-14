@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { chaveDaFamilia } from '@/infra/consultas';
 import { container } from '@/infra/container';
 import { useResponsavelDaSessao } from '@/infra/sessao';
-import { ALTURA_DAS_ABAS, LARGURA_MAXIMA } from '@/shared/layout';
+import { ALTURA_DAS_ABAS, APOIO_DOS_AVISOS, LARGURA_MAXIMA } from '@/shared/layout';
 import { plural } from '@/shared/textos';
 import { Aprovada, Aprovacao } from './aprovacao';
 import { useFila } from './consultas';
@@ -176,7 +176,7 @@ export function FilaScreen() {
           )}
         </Cartao>
       </ScrollView>
-      <View pointerEvents="box-none" style={styles.avisos}>
+      <View pointerEvents="box-none" style={APOIO_DOS_AVISOS}>
         <AreaDeAvisos>
           {mensagem && (
             <Aviso tipo={mensagem.tipo} onFechar={fecharMensagem}>
@@ -197,5 +197,4 @@ const styles = StyleSheet.create({
   separador: { height: 1 },
   largo: { alignSelf: 'stretch' },
   aprovadas: { gap: spacing[2] },
-  avisos: { ...StyleSheet.absoluteFill, bottom: ALTURA_DAS_ABAS },
 });
