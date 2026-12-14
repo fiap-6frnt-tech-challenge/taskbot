@@ -20,6 +20,10 @@ import { aindaEscolhe, PECA_CRESCE } from './eu-escolho';
 
 type Opcao = 0 | 1 | 2;
 const OPCOES: readonly Opcao[] = [0, 1, 2];
+// Medidas do Figma no formato App, que os papéis dos tokens não têm
+const TITULO = { family: 'title', size: 27, weight: 800, lineHeight: 1.1 } as const;
+const APOIO = { family: 'body', size: 18, weight: 400, lineHeight: 1.5 } as const;
+const COMECAR = { family: 'title', size: 21, weight: 800, lineHeight: 1.2 } as const;
 const PERIODOS = { manha: 'MANHÃ', tarde: 'TARDE', noite: 'NOITE' } as const;
 
 /** Eu escolho: 1 de 3. A escolha fica gravada ao tocar e só vale de vez em "Começar", que abre a tarefa. */
@@ -84,11 +88,11 @@ export function EscolherScreen() {
               <Texto papel="sobrelinha" cor="textoSuave">
                 {[PERIODOS[task.period], task.time, `${task.pieces} ${plural(task.pieces, 'PEÇA', 'PEÇAS')}`].filter(Boolean).join(' · ')}
               </Texto>
-              <Texto papel="display" accessibilityRole="header">Eu escolho! Qual você quer fazer?</Texto>
+              <Texto papel={TITULO} accessibilityRole="header">Eu escolho! Qual você quer fazer?</Texto>
               {!simples && saldo.data && <ContadorDePecas quantidade={saldo.data.available} />}
             </View>
             <Botao estilo="fantasma" onPress={voltar}>← Voltar ao dia</Botao>
-            <Texto cor="textoSuave">
+            <Texto papel={APOIO} cor="textoSuave">
               Seus responsáveis combinaram estas 3. Qualquer uma vale as mesmas peças e {PECA_CRESCE[task.skill]}.
             </Texto>
             <View accessibilityRole="radiogroup" accessibilityLabel="Opções" style={styles.opcoes}>
@@ -104,9 +108,9 @@ export function EscolherScreen() {
             {erro && <Texto accessibilityRole="alert" cor="erro">Não conseguimos guardar sua escolha agora. Tente de novo quando a internet voltar.</Texto>}
             {escolha !== undefined && (
               <View style={styles.acoes}>
-                <Botao tamanho="grande" carregando={salvando} style={styles.largo}
+                <Botao tamanho="grande" carregando={salvando} style={styles.comecar}
                   onPress={() => router.replace({ pathname: '/tarefa', params: { taskId: task.id, date: item.date, escolhida: '1' } })}>
-                  {`Começar: ${task.choices[escolha].title}`}
+                  <Texto papel={COMECAR} cor="sobreMarca" style={styles.rotulo}>{`Começar: ${task.choices[escolha].title}`}</Texto>
                 </Botao>
                 <Botao estilo="fantasma" disabled={salvando} onPress={() => setTocada(null)}>Escolher outra</Botao>
               </View>
@@ -153,14 +157,15 @@ function CartaoDeOpcao({ titulo, nomeDoIcone, detalhe, marcada, onPress }: {
 
 const styles = StyleSheet.create({
   tela: { flex: 1 },
-  conteudo: { gap: spacing[4], padding: spacing[4], paddingBottom: 100, width: '100%', maxWidth: LARGURA_MAXIMA, alignSelf: 'center' },
-  cabecalho: { gap: spacing[2] },
-  opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[4] },
+  conteudo: { gap: 18, paddingTop: 20, paddingHorizontal: spacing[4], paddingBottom: 100, width: '100%', maxWidth: LARGURA_MAXIMA, alignSelf: 'center' },
+  cabecalho: { alignItems: 'flex-start' },
+  opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
   opcao: { flexGrow: 1, flexBasis: 220, gap: spacing[3], padding: spacing[6], borderWidth: 4 },
   icone: { alignItems: 'center' },
   selo: { alignSelf: 'flex-start', paddingVertical: 3, paddingHorizontal: spacing[3], borderRadius: pillRadius },
-  acoes: { gap: spacing[2] },
-  largo: { alignSelf: 'stretch' },
-  mensagem: { flexDirection: 'row', alignItems: 'center', gap: spacing[4] },
+  acoes: { gap: spacing[3] },
+  comecar: { alignSelf: 'stretch', paddingHorizontal: spacing[3] },
+  rotulo: { flexShrink: 1, textAlign: 'center' },
+  mensagem: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 20 },
   flex: { flex: 1, minWidth: 0 },
 });

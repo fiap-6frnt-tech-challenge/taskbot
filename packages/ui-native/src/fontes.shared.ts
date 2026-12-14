@@ -1,3 +1,4 @@
+import type { TextStyle } from "react-native";
 import { accessibleFonts, fontFamilies, type ReadingFont, type TypeStyle, type UiMode } from "@taskbot/design-tokens";
 
 /**
@@ -15,6 +16,33 @@ export const PESOS_DAS_FONTES = {
   "Atkinson Hyperlegible": { 400: "AtkinsonHyperlegible_400Regular", 700: "AtkinsonHyperlegible_700Bold" },
   OpenDyslexic: { 400: "OpenDyslexic_400Regular", 700: "OpenDyslexic_700Bold" },
 } as const satisfies Record<string, Partial<Record<number, string>>>;
+
+/** Altura natural da linha em em (ascent + descent do arquivo), a mesma em todos os pesos da família. */
+const ALTURA_NATURAL: Record<keyof typeof PESOS_DAS_FONTES, number> = {
+  "Baloo 2": 1.602,
+  Nunito: 1.364,
+  "Space Grotesk": 1.276,
+  Outfit: 1.26,
+  Inter: 1.21,
+  "Atkinson Hyperlegible": 1.24,
+  OpenDyslexic: 1.82,
+};
+
+/**
+ * No iOS, quando a entrelinha é menor que a altura natural da fonte, o React Native encosta o texto
+ * no topo e corta o que passa (`RCTApplyBaselineOffset`). O respiro em cima devolve a parte cortada
+ * e as margens negativas centralizam a letra sem mudar o espaço que o texto ocupa.
+ * `escala` é a fonte do sistema: multiplica o texto, mas não as margens.
+ */
+export function centralizarNaLinha({ fontFamily, fontSize, lineHeight }: Pick<TextStyle, "fontFamily" | "fontSize" | "lineHeight">, escala = 1) {
+  const familia = (Object.keys(PESOS_DAS_FONTES) as (keyof typeof PESOS_DAS_FONTES)[]).find((f) =>
+    (Object.values(PESOS_DAS_FONTES[f]) as string[]).includes(fontFamily ?? ""),
+  );
+  if (!familia || !fontSize || !lineHeight) return undefined;
+  const sobra = (fontSize * ALTURA_NATURAL[familia] - lineHeight) * escala;
+  if (sobra <= 0) return undefined;
+  return { paddingTop: sobra, marginTop: -sobra / 2, marginBottom: -sobra / 2 };
+}
 
 type Pesos = typeof PESOS_DAS_FONTES;
 

@@ -1,7 +1,7 @@
 import type { ComponentRef, Ref } from "react";
-import { Text, type TextProps, type TextStyle } from "react-native";
+import { Platform, StyleSheet, Text, useWindowDimensions, type TextProps, type TextStyle } from "react-native";
 import { fontScaleSteps, readingSpacing, readingTypeScale, typeScale, type SemanticColors, type TypeRole, type TypeStyle } from "@taskbot/design-tokens";
-import { estiloDaFonte, familiaDoPapel } from "./fontes";
+import { centralizarNaLinha, estiloDaFonte, familiaDoPapel } from "./fontes";
 import { usePreferencias, useTokens } from "./preferencias";
 
 const reserva: TypeStyle = { family: "body", size: 16, weight: 400, lineHeight: 1.5 };
@@ -17,10 +17,14 @@ export function useEstiloDeTexto(tipografia: TypeRole | TypeStyle): TextStyle {
   const { modo, fonte, nivelFonte } = usePreferencias();
   let estilo: TypeStyle;
   let daLeitura = false;
+  let area = modo;
   if (typeof tipografia === "string") {
     const deLeitura = fonte !== "padrao" ? readingTypeScale[fonte][tipografia] : undefined;
     daLeitura = deLeitura !== undefined;
-    estilo = deLeitura ?? typeScale[modo][tipografia] ?? typeScale.atelie[tipografia] ?? reserva;
+    const daArea = typeScale[modo][tipografia] ?? typeScale.atelie[tipografia];
+    // A sobrelinha só existe nos pais, e o Figma usa essa mesma (com a Inter) nas telas da criança
+    if (!daArea && typeScale.pais[tipografia]) area = "pais";
+    estilo = deLeitura ?? daArea ?? typeScale.pais[tipografia] ?? reserva;
   } else {
     estilo = tipografia;
   }
@@ -28,7 +32,7 @@ export function useEstiloDeTexto(tipografia: TypeRole | TypeStyle): TextStyle {
   // Os estilos de leitura já trazem a entrelinha maior; os outros ganham o espaçamento da fonte
   const entrelinha = daLeitura ? estilo.lineHeight : estilo.lineHeight * readingSpacing[fonte];
   return {
-    ...estiloDaFonte(familiaDoPapel(modo, estilo, fonte), estilo.weight),
+    ...estiloDaFonte(familiaDoPapel(area, estilo, fonte), estilo.weight),
     fontSize,
     // O React Native aplica a escala do sistema ao fontSize e ao lineHeight (allowFontScaling)
     lineHeight: Math.round(fontSize * Math.min(entrelinha, ENTRELINHA_MAXIMA)),
@@ -52,5 +56,7 @@ export interface TextoProps extends TextProps {
 export function Texto({ papel = "corpo", cor = "texto", style, ...props }: TextoProps) {
   const cores = useTokens();
   const estilo = useEstiloDeTexto(papel);
-  return <Text {...props} allowFontScaling style={[{ color: cores[cor] }, estilo, style]} />;
+  const { fontScale } = useWindowDimensions();
+  const ajuste = Platform.OS === "ios" && centralizarNaLinha(StyleSheet.flatten([estilo, style]) ?? estilo, fontScale);
+  return <Text {...props} allowFontScaling style={[{ color: cores[cor] }, estilo, ajuste, style]} />;
 }

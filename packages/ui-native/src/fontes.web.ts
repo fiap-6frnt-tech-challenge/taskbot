@@ -1,6 +1,6 @@
 import type { TextStyle } from "react-native";
 
-export { familiaDoPapel, nomeDoPeso, PESOS_DAS_FONTES, type NomeDeFonte } from "./fontes.shared";
+export { centralizarNaLinha, familiaDoPapel, nomeDoPeso, PESOS_DAS_FONTES, type NomeDeFonte } from "./fontes.shared";
 
 /**
  * Web (Storybook com react-native-web): a família tem todos os pesos pelo `@font-face` do
