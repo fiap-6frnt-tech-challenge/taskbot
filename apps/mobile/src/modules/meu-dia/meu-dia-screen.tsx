@@ -21,6 +21,12 @@ import { PedidoDeAjuda } from '@/shared/components/pedido-de-ajuda';
 import { LARGURA_MAXIMA } from '@/shared/layout';
 import { diaCurto, icone, TIPOS_DE_COMPROMISSO } from '@/shared/textos';
 
+// Figma, formato App: 30 nos dois modos (o papel `display` tem 38 e 32)
+const TITULO = {
+  atelie: { family: 'title', size: 30, weight: 800, lineHeight: 1.1 },
+  laboratorio: { family: 'title', size: 30, weight: 700, lineHeight: 1.15 },
+} as const;
+
 const PERIODOS: { id: DayPeriod; nome: string }[] = [
   { id: 'manha', nome: 'Manhã' },
   { id: 'tarde', nome: 'Tarde' },
@@ -111,80 +117,83 @@ export function MeuDiaScreen() {
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
       {laboratorio && !simples && preferencias.contraste !== 'alto' && !preferencias.baixoEstimulo && <Aurora />}
-      <ScrollView
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={() => void atualizar()} />}
-        contentContainerStyle={[styles.conteudo, !simples && styles.comAjuda]}>
-        {!dados && dia.isError && <EstadoDaTela tipo="erro" onTentarDeNovo={() => void dia.refetch()} />}
-        {!dados && !dia.isError && <Esqueleto variante="cartao" />}
-        {dados && (
-          <>
-            {!simples && (
-              <>
-                <View style={styles.topo}>
-                  <Texto papel="sobrelinha" cor="textoSuave" style={styles.data}>{dataPorExtenso(dados.date)}</Texto>
-                  {saldo.data && <ContadorDePecas quantidade={saldo.data.available} />}
-                  <Pressable
-                    onLongPress={() => void trocarDePerfil()}
-                    accessibilityRole="button"
-                    accessibilityLabel="Trocar de perfil"
-                    accessibilityHint="Volta para Quem vai usar"
-                    accessibilityActions={[{ name: 'activate' }]}
-                    onAccessibilityAction={() => void trocarDePerfil()}
-                    style={[styles.avatar, { backgroundColor: cores.marcaSuave }]}>
-                    <Mascote expressao="feliz" tamanho={36} nome={dados.child.robotName} cor={dados.child.robotColor} />
-                  </Pressable>
-                </View>
-                <Texto papel="display" accessibilityRole="header">
-                  {laboratorio ? 'Missões de hoje' : `Oi, ${dados.child.name}! O que vamos montar hoje?`}
-                </Texto>
-                {laboratorio && (
-                  <View style={styles.estatisticas}>
-                    <CartaoDeEstatistica valor={`${concluidas}/${itens.length}`} rotulo="missões concluídas" style={styles.estatistica} />
-                    <CartaoDeEstatistica valor={propria} rotulo="por conta própria" style={styles.estatistica} />
-                    <CartaoDeEstatistica valor={saldo.data ? String(saldo.data.available) : '—'} rotulo="peças disponíveis" style={styles.estatistica} />
+      {/* O botão de ajuda é absoluto e ignora a área segura: dentro desta View, ele fica acima das abas */}
+      <View style={styles.tela}>
+        <ScrollView
+          refreshControl={<RefreshControl refreshing={atualizando} onRefresh={() => void atualizar()} />}
+          contentContainerStyle={[styles.conteudo, !simples && styles.comAjuda]}>
+          {!dados && dia.isError && <EstadoDaTela tipo="erro" onTentarDeNovo={() => void dia.refetch()} />}
+          {!dados && !dia.isError && <Esqueleto variante="cartao" />}
+          {dados && (
+            <>
+              {!simples && (
+                <>
+                  <View style={styles.topo}>
+                    <Texto papel="sobrelinha" cor="textoSuave" style={styles.data}>{dataPorExtenso(dados.date)}</Texto>
+                    {saldo.data && <ContadorDePecas quantidade={saldo.data.available} />}
+                    <Pressable
+                      onLongPress={() => void trocarDePerfil()}
+                      accessibilityRole="button"
+                      accessibilityLabel="Trocar de perfil"
+                      accessibilityHint="Volta para Quem vai usar"
+                      accessibilityActions={[{ name: 'activate' }]}
+                      onAccessibilityAction={() => void trocarDePerfil()}
+                      style={[styles.avatar, { backgroundColor: cores.marcaSuave }]}>
+                      <Mascote expressao="feliz" tamanho={36} nome={dados.child.robotName} cor={dados.child.robotColor} />
+                    </Pressable>
                   </View>
-                )}
-              </>
-            )}
-            {dados.highlight ? (
-              simples ? <DestaqueSimples item={dados.highlight} onAbrir={() => abrir(dados.highlight!)} /> : <Destaque item={dados.highlight} modo={dados.mode} onAbrir={() => abrir(dados.highlight!)} />
-            ) : itens.length === 0 ? (
-              <EstadoDaTela tipo="vazio" titulo="Dia livre!" texto="Que tal escolher algo da oficina?" />
-            ) : (
-              <EstadoDaTela tipo="vazio" titulo="Tudo em dia!" texto="As tarefas de hoje já foram feitas ou enviadas." />
-            )}
-            {!simples && (
-              <>
-                {!laboratorio && (
-                  <Cartao style={styles.mensagem}>
-                    <Mascote expressao="incentivo" tamanho={52} nome={dados.child.robotName} cor={dados.child.robotColor} />
-                    <Texto papel="corpoForte" style={styles.flex}>{dados.child.robotName}: vamos montar nosso dia juntos!</Texto>
-                  </Cartao>
-                )}
-                {PERIODOS.filter((periodo) => dados.periods[periodo.id].length > 0).map((periodo) => (
-                  <View key={periodo.id} style={styles.periodo}>
-                    <View style={styles.periodoTopo}>
-                      <Texto papel="titulo2" accessibilityRole="header">{periodo.nome}</Texto>
-                      {agora === periodo.id && <Texto papel="legenda" cor="textoSuave">Agora</Texto>}
+                  <Texto papel={laboratorio ? TITULO.laboratorio : TITULO.atelie} accessibilityRole="header">
+                    {laboratorio ? 'Missões de hoje' : `Oi, ${dados.child.name}! O que vamos montar hoje?`}
+                  </Texto>
+                  {laboratorio && (
+                    <View style={styles.estatisticas}>
+                      <CartaoDeEstatistica valor={`${concluidas}/${itens.length}`} rotulo="missões concluídas" style={styles.estatistica} />
+                      <CartaoDeEstatistica valor={propria} rotulo="por conta própria" style={styles.estatistica} />
+                      <CartaoDeEstatistica valor={saldo.data ? String(saldo.data.available) : '—'} rotulo="peças disponíveis" style={styles.estatistica} />
                     </View>
-                    <ListaDoPeriodo childId={childId} date={dados.date} periodo={periodo.id} itens={dados.periods[periodo.id]}
-                      renderItem={(item) => laboratorio ? (
-                        <Missao item={item} onAbrir={() => abrir(item)} />
-                      ) : (
-                        <Pressable accessibilityRole="button" onPress={() => abrir(item)}>
-                          <ItemDaLinhaDoTempo titulo={titulo(item)} icone={icone(item.task.icon)}
-                            habilidade={item.task.skill} detalhe={detalhe(item)} status={estado(item)} />
-                        </Pressable>
-                      )} />
-                  </View>
-                ))}
-                {dados.schoolEvents.length > 0 && <DaEscola compromissos={dados.schoolEvents} hoje={dados.date} />}
-              </>
-            )}
-          </>
-        )}
-      </ScrollView>
-      {dados && !simples && <PedidoDeAjuda childId={childId} />}
+                  )}
+                </>
+              )}
+              {dados.highlight ? (
+                simples ? <DestaqueSimples item={dados.highlight} onAbrir={() => abrir(dados.highlight!)} /> : <Destaque item={dados.highlight} modo={dados.mode} onAbrir={() => abrir(dados.highlight!)} />
+              ) : itens.length === 0 ? (
+                <EstadoDaTela tipo="vazio" titulo="Dia livre!" texto="Que tal escolher algo da oficina?" />
+              ) : (
+                <EstadoDaTela tipo="vazio" titulo="Tudo em dia!" texto="As tarefas de hoje já foram feitas ou enviadas." />
+              )}
+              {!simples && (
+                <>
+                  {!laboratorio && (
+                    <Cartao style={styles.mensagem}>
+                      <Mascote expressao="incentivo" tamanho={52} nome={dados.child.robotName} cor={dados.child.robotColor} />
+                      <Texto papel="corpoForte" style={styles.flex}>{dados.child.robotName}: vamos montar nosso dia juntos!</Texto>
+                    </Cartao>
+                  )}
+                  {PERIODOS.filter((periodo) => dados.periods[periodo.id].length > 0).map((periodo) => (
+                    <View key={periodo.id} style={styles.periodo}>
+                      <View style={styles.periodoTopo}>
+                        <Texto papel="titulo2" accessibilityRole="header">{periodo.nome}</Texto>
+                        {agora === periodo.id && <Texto papel="legenda" cor="textoSuave">Agora</Texto>}
+                      </View>
+                      <ListaDoPeriodo childId={childId} date={dados.date} periodo={periodo.id} itens={dados.periods[periodo.id]}
+                        renderItem={(item) => laboratorio ? (
+                          <Missao item={item} onAbrir={() => abrir(item)} />
+                        ) : (
+                          <Pressable accessibilityRole="button" onPress={() => abrir(item)}>
+                            <ItemDaLinhaDoTempo titulo={titulo(item)} icone={icone(item.task.icon)}
+                              habilidade={item.task.skill} detalhe={detalhe(item)} status={estado(item)} />
+                          </Pressable>
+                        )} />
+                    </View>
+                  ))}
+                  {dados.schoolEvents.length > 0 && <DaEscola compromissos={dados.schoolEvents} hoje={dados.date} />}
+                </>
+              )}
+            </>
+          )}
+        </ScrollView>
+        {dados && !simples && <PedidoDeAjuda childId={childId} />}
+      </View>
       <AvisosDaCrianca />
     </SafeAreaView>
   );

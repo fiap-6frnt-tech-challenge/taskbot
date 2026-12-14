@@ -29,6 +29,9 @@ import { ALTURA_DAS_ABAS, LARGURA_MAXIMA } from '@/shared/layout';
 import { HABILIDADES, icone, INTERFACES, NIVEIS, ORDEM_DAS_HABILIDADES, PECAS, periodoDaSemana } from '@/shared/textos';
 import { detalheDaLinha, statusDaLinha, textoDoDominio, textoDoStatus } from './textos';
 
+// Figma, formato App (o papel `display` tem 32)
+const TITULO = { family: 'title', size: 30, weight: 700, lineHeight: 1.15 } as const;
+
 // Versão compacta do painel da web (S2-05): sem as barras da semana e sem as ações das linhas, como no Figma App
 export function PainelScreen() {
   const { familyId } = useResponsavelDaSessao();
@@ -73,7 +76,7 @@ function Semana({ semana, crianca, onEscolher }: { semana: ChildWeek[]; crianca:
             {`SEMANA · ${periodoDaSemana(inicio, fim)}`.toUpperCase()}
           </Texto>
         )}
-        <Texto papel="display" accessibilityRole="header">
+        <Texto papel={TITULO} accessibilityRole="header">
           Semana de {crianca.name}
         </Texto>
         {semana.length > 1 && (

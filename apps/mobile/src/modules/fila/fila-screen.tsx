@@ -15,6 +15,9 @@ import { Aprovada, Aprovacao } from './aprovacao';
 import { useFila } from './consultas';
 import { mensagemDoErro, textoDoConflito, type Mensagem } from './mensagens';
 
+// Figma, formato App (o papel `display` tem 32)
+const TITULO = { family: 'title', size: 30, weight: 700, lineHeight: 1.15 } as const;
+
 type Acao = { id: string; tipo: 'aprovando' | 'revisando' | 'desfazendo' } | { id: 'todas'; tipo: 'lote' };
 
 function useAgora(limites: Date[]) {
@@ -109,7 +112,7 @@ export function FilaScreen() {
           <Texto papel="sobrelinha" cor="textoSuave">
             FILA DE CONFIRMAÇÃO
           </Texto>
-          <Texto papel="display" accessibilityRole="header">
+          <Texto papel={TITULO} accessibilityRole="header">
             {total === 0 ? 'Nada para confirmar' : `${total} para confirmar`}
           </Texto>
         </View>
