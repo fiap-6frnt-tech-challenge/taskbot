@@ -72,6 +72,7 @@ Com o Supabase local rodando:
 ```bash
 pnpm dlx supabase test db   # pgTAP: migrações, políticas e RPCs (transacionais, o banco não muda)
 pnpm test:integracao        # adaptador real com clientes separados: isolamento, papéis, repetição, concorrência, PIN e Realtime
+pnpm test:e2e               # Playwright na web contra o Supabase local: build com o banco local, entrar, painel e tarefa
 ```
 
 Os testes de integração ficam em `packages/supabase-adapter/test/integracao/`. Eles leem a URL e a chave com `supabase status`, só rodam contra o Supabase local, criam famílias e contas próprias e as apagam no fim. Cada teste traz o código do ADR que ele cobre (P01 a P15 no [ADR-003](docs/adr/0003-acesso-da-crianca.md), C01 a C18 no [ADR-004](docs/adr/0004-consistencia.md)). Na CI, o job `Integração com o Supabase` roda os dois em todo PR.

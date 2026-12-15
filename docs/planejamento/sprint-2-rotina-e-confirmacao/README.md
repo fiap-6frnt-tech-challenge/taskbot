@@ -22,7 +22,7 @@
 | 10 | ⏳ | App: Meu dia | Dev 3 | 1.5 dia | P0 | ⬅ 03, 09 | [10-app-meu-dia.md](./10-app-meu-dia.md) |
 | 11 | ⏳ | App: tarefa guiada, temporizador, foco e ajuda, com envio depois sem internet | Dev 3 | 2.5 dias | P0 (0.5 P1) | ⬅ 10 | [11-app-tarefa-guiada-e-foco.md](./11-app-tarefa-guiada-e-foco.md) |
 | 12 | 🟢 | App: Eu escolho | Dev 3 | 0.5 dia | P0 | ⬅ 10 | [12-app-eu-escolho.md](./12-app-eu-escolho.md) |
-| 13 | ⏳ | E2E: esqueleto na CI | Dev 1 | 0.5 dia | P0 | ⬅ 01 | [13-e2e-esqueleto.md](./13-e2e-esqueleto.md) |
+| 13 | 🟢 | E2E: esqueleto na CI | Dev 1 | 0.5 dia | P0 | ⬅ 01 | [13-e2e-esqueleto.md](./13-e2e-esqueleto.md) |
 
 ## Dependências
 

@@ -90,6 +90,49 @@ jobs:
       - name: Testes de integração
         run: pnpm test:integracao
 
+  e2e:
+    name: E2E da web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar a CLI do Supabase
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+
+      - name: Subir o Supabase local
+        run: supabase start -x storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Instalar o Chromium
+        run: pnpm --filter @taskbot/web exec playwright install --with-deps chromium
+
+      # O Playwright faz o build da web com as variáveis do Supabase local e cria o responsável de teste
+      - name: E2E
+        run: pnpm test:e2e
+
+      - name: Enviar o relatório do Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-e2e
+          path: apps/web/playwright-report/
+          retention-days: 14
+
   build:
     name: Build ${{ matrix.app }}
     runs-on: ubuntu-latest
