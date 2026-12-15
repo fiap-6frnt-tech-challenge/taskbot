@@ -23,7 +23,7 @@ O E2E da jornada principal é obrigatório (briefing p. 29) e vale 2 pontos. Se 
 
 ## Validação
 
-- [ ] Job `e2e` verde em todo PR, em menos de 5 minutos
+- [x] Job `e2e` verde em todo PR, em menos de 5 minutos
 - [x] Quebrar a tela de entrar de propósito faz o job falhar
 
 ## Cuidados
@@ -33,4 +33,5 @@ O E2E da jornada principal é obrigatório (briefing p. 29) e vale 2 pontos. Se 
 - **Dados de teste:** cada teste cria a própria família (responsável Ana e criança Lia) pela API, com e-mail aleatório em `@e2e.test`. Nada é apagado no fim: o banco da CI é descartado, e o local pode ser limpo com `supabase db reset`.
 - **Acessibilidade:** `semViolacoesGraves` roda o axe (WCAG 2.2 A e AA) e falha com violação séria ou crítica. Hoje passa em entrar, painel e tarefas.
 - **Na CI:** uma nova tentativa em caso de falha, com trace e print, e o relatório HTML no artefato `relatorio-e2e`.
-- **Quebra de propósito:** trocar o texto do botão "Entrar" fez o teste falhar na máquina.
+- **Quebra de propósito:** trocar o texto do botão "Entrar" fez o teste falhar na máquina e na CI (numa branch temporária, já apagada). Só o job `e2e` ficou vermelho.
+- **Tempo na CI:** de 2 a 4 minutos. Quem manda é a subida do Supabase local, que variou de 36 s a 177 s. O teste em si leva uns 20 s, com o build da web.
