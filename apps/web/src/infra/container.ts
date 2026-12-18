@@ -15,6 +15,8 @@ import { clienteDaRequisicao, configDoSupabase } from "./supabase";
  *
  * Telas e ações nunca criam cliente: família e responsável vêm de `getSessao()`.
  */
+export const PIN_DA_DEMONSTRACAO = "1234";
+
 const demonstracao = createInMemoryDeps({
   families: [familiaSouza],
   children: [lia, theo],
@@ -25,6 +27,8 @@ const demonstracao = createInMemoryDeps({
   // Saldo e pontos de partida do roteiro (12 e 30 peças; 90 e 40 pontos)
   ledger: lancamentosDemo,
   occurrences: ocorrenciasDemo,
+  // PIN de Lia e Theo no modo demonstração, o mesmo do app
+  pins: { [lia.id]: PIN_DA_DEMONSTRACAO, [theo.id]: PIN_DA_DEMONSTRACAO },
 });
 const responsavelDaDemonstracao = responsaveis[0]!;
 
@@ -95,5 +99,3 @@ export async function exigirResponsavel(voltar: string) {
   return { demo: sessao.demo, deps: sessao.deps, responsavel: sessao.responsavel };
 }
 
-/** Área da criança na web: continua com a Lia de demonstração até o acesso da criança (S3-08). */
-export const DEMO_CHILD_ID = lia.id;

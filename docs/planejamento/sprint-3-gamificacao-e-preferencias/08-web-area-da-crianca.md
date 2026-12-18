@@ -22,5 +22,19 @@ A área da criança na web é opcional (briefing p. 6), mas o E2E automatizado p
 
 ## Validação
 
-- [ ] Fluxo completo pelo teclado
-- [ ] Usado pelo E2E do S4-01
+- [x] Fluxo completo pelo teclado
+- [ ] Usado pelo E2E do S4-01 (o S4-01 ainda não existe; `e2e/crianca.e2e.ts` já percorre a jornada contra o Supabase local)
+
+## Cuidados
+
+- **Entrega do aparelho (ADR-003):** "Entregar para a criança" fica nas ações do perfil, na área dos pais. Os perfis vão para o cookie httpOnly `taskbot-perfis`, porque a sessão anônima não lê a lista de crianças. A sessão do responsável sai e a anônima entra; o PIN vincula a criança. "Trocar perfil" desfaz o vínculo e volta a "Quem vai usar?". "Sair deste aparelho" esquece os perfis e pede a senha de novo.
+- **PIN:** campo e teclado da tela aceitam digitação e clique. Durante o envio, nada é desabilitado, para o foco não sair do lugar; a digitação só é ignorada. PIN errado limpa o campo e mantém o foco.
+- **Tarefa guiada:** rota `/tarefa/[id]?data=`, com os rótulos do app ("Fiz este passo", "Terminei", "Voltar à tarefa", "Continuar"). Depois de "Terminei", o foco vai para "Voltar ao dia". "Pedir ajuda" pausa a tarefa em andamento; com a tarefa enviada ou a escolha pendente, vira ajuda geral. "Eu escolho" mostra as opções antes da tarefa.
+- **Cartão de tarefa na web:** sem etapas (como no "Eu escolho"), não mostra passo nem barra, como no app. No celular o carimbo não sobe sobre a legenda.
+- **Mascote decorativo:** `descricao=""` tira o mascote do leitor de tela (antes ficava uma imagem sem nome).
+- **Preferências:** o layout da criança aplica `data-modo`, `data-tema`, `data-contraste`, `data-fonte`, `data-baixo-estimulo` e a escala da fonte, os mesmos atributos dos tokens.
+- **Fora do escopo:** Oficina, Loja e conquistas (P2), relógio da tarefa com tempo e foco.
+- **Medidas do Figma (1440 e 390 px):** títulos 44/48 e 32/35 (Quem vai usar), 38/42 e 27/30 (PIN e Tarefa), 38/42 e 26/29 (Meu dia), 32/37 e 26/30 (Missões); nomes 28/32 (Lia) e 26/30 (Theo); sobrelinha Inter 700 12/16; período 20/23; "Todos os passos" 20/23. As teclas do PIN têm 30/36, e o Figma pede 30/34: a altura da tecla é fixa, então não muda nada na tela.
+- **E2E:** `e2e/crianca.e2e.ts` faz a jornada só com Tab e Enter e roda o axe em cada tela. O `semViolacoesGraves` agora espera o título da página, que o Next troca um instante depois do conteúdo.
+- **Testado** em modo demonstração no navegador, em 1440 e 390 px (Lia no Ateliê, Theo no Laboratório), e no E2E contra o Supabase local.
+- **Falta testar** as preferências com valores diferentes do padrão (tema escuro, alto contraste, fonte maior), leitor de tela de verdade e o Supabase hospedado.

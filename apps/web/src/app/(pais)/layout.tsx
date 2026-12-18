@@ -1,6 +1,6 @@
 import { Botao } from "@taskbot/ui";
 import { getSessao } from "@/infra/container";
-import { sair } from "@/modules/acesso";
+import { entregarParaCrianca, sair } from "@/modules/acesso";
 import { AreaDosPais, contarPendencias } from "@/modules/navegacao";
 
 export default async function PaisLayout({ children }: LayoutProps<"/">) {
@@ -13,11 +13,18 @@ export default async function PaisLayout({ children }: LayoutProps<"/">) {
     nome: responsavel.nome,
     detalhe: familia?.name,
     acoes: (
-      <form action={sair}>
-        <Botao type="submit" estilo="fantasma" tamanho="mini">
-          Sair
-        </Botao>
-      </form>
+      <>
+        <form action={entregarParaCrianca}>
+          <Botao type="submit" estilo="fantasma" tamanho="mini">
+            Entregar para a criança
+          </Botao>
+        </form>
+        <form action={sair}>
+          <Botao type="submit" estilo="fantasma" tamanho="mini">
+            Sair
+          </Botao>
+        </form>
+      </>
     ),
   };
   return (

@@ -195,6 +195,10 @@
   white-space: nowrap;
 }
 
+.passo:empty {
+  display: none;
+}
+
 .passo {
   display: flex;
   align-self: stretch;
@@ -208,6 +212,13 @@
 .carimboTorto {
   margin: -12px 36px 0 auto;
   transform: rotate(12deg);
+}
+
+/* No celular o carimbo costuma ir para a linha de baixo: subindo, ele cobriria a legenda */
+@media (max-width: 480px) {
+  .carimboTorto {
+    margin-block: var(--espaco-4);
+  }
 }
 
 .tituloDoPasso {
