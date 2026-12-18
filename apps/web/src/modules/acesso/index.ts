@@ -9,4 +9,7 @@ export { TelaConvite } from "./tela-convite";
 export { codigoNoEndereco, codigoValido, ehMotivo, enderecoDoConvite } from "./convite";
 export { hojeParaCadastro } from "./formularios";
 export { sair } from "./acoes";
+export { entregarParaCrianca, trocarDePerfil } from "./acoes-da-crianca";
+export { SemPerfis, TelaQuemVaiUsar } from "./quem-vai-usar";
+export { TelaPin } from "./pin";
 export { destinoSeguro } from "./destino";

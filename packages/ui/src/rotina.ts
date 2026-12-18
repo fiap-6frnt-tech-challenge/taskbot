@@ -58,6 +58,10 @@ export interface CartaoDeTarefaProps {
   nivel?: NivelDaHabilidade;
   /** Começar, Fiz este passo, Continuar ou Voltar à tarefa, conforme o estado. */
   onAcao?: () => void;
+  /** Troca o texto do botão do estado, ex.: "Terminei" no último passo. */
+  rotuloAcao?: string;
+  /** Giro no botão enquanto a ação anterior não termina. */
+  carregando?: boolean;
   /** Modo simples: título e botão maiores. */
   grande?: boolean;
 }

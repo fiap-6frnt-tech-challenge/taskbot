@@ -1,0 +1,136 @@
+/* Figma: Criança · Tarefa guiada (Desktop 1440 e Mobile 390) */
+.pagina {
+  display: grid;
+  gap: var(--espaco-5);
+  max-width: 1200px;
+  padding: var(--espaco-5) var(--espaco-4) calc(var(--espaco-10) + 64px);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    padding-inline: var(--espaco-6);
+  }
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+/* Inter 700 12/16 em caixa alta, nos dois modos */
+.sobrelinha {
+  margin: 0 0 var(--espaco-1);
+  color: var(--cor-texto-suave);
+  font-family: var(--f-inter), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.33;
+  text-transform: uppercase;
+}
+
+/* 27/30 no celular, 38/42 no desktop */
+.titulo {
+  margin: 0;
+  font-size: 1.6875rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .titulo {
+    font-size: 2.375rem;
+  }
+}
+
+.grade {
+  display: grid;
+  gap: var(--espaco-5);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .grade {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.passos h2,
+.escolha h2 {
+  margin: 0 0 var(--espaco-3);
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+.passos ol {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passos li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 48px;
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-item);
+  font-weight: 700;
+}
+
+.passos .atual {
+  background: var(--cor-marca-suave);
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+}
+
+.marca,
+.marcaFeita {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cor-superficie-2);
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-corpo);
+  font-size: 1rem;
+}
+
+.marcaFeita {
+  background: var(--cor-feito);
+  color: var(--cor-sobre-marca);
+}
+
+.atual .marca {
+  background: var(--cor-marca);
+  color: var(--cor-sobre-marca);
+}
+
+.opcoes {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fixo no canto, acima do rodapé do celular */
+.ajuda {
+  position: fixed;
+  right: var(--espaco-4);
+  bottom: calc(var(--espaco-4) + env(safe-area-inset-bottom));
+  z-index: 3;
+}
