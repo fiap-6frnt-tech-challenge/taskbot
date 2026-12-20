@@ -181,6 +181,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
     async cancel({ redemptionId }) { return redemptionFromRow(required(await db.rpc("cancel_redemption", { redemption: redemptionId }))); },
     async decide({ redemptionId, approve, scheduledFor }) { return redemptionFromRow(required(await db.rpc("decide_redemption", { redemption: redemptionId, approve, scheduled: scheduledFor ?? null }))); },
     async complete({ redemptionId }) { return redemptionFromRow(required(await db.rpc("complete_redemption", { redemption: redemptionId }))); },
+    async reschedule({ redemptionId, scheduledFor }) { return redemptionFromRow(required(await db.rpc("reschedule_redemption", { redemption: redemptionId, scheduled: scheduledFor ?? null }))); },
   };
 
   const history: HistoryRepository = {

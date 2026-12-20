@@ -148,6 +148,20 @@ export async function completeRedemption(
   return completed;
 }
 
+/** Na troca combinada, o responsável muda o dia combinado (ou tira o dia) sem mudar o estado. */
+export async function rescheduleRedemption(
+  deps: RedemptionDeps,
+  input: { guardianId: GuardianId; redemptionId: RedemptionId; scheduledFor?: string },
+): Promise<Redemption> {
+  if (deps.redemptionCommands) return deps.redemptionCommands.reschedule(input);
+  const { redemption } = await loadForGuardian(deps, input.redemptionId, input.guardianId);
+  if (redemption.status !== "combinada") throw invalidStatus(redemption);
+  const { scheduledFor: _antes, ...rest } = redemption;
+  const rescheduled: Redemption = { ...rest, ...(input.scheduledFor ? { scheduledFor: input.scheduledFor } : {}) };
+  await deps.redemptions.save(rescheduled);
+  return rescheduled;
+}
+
 async function grantFamilySeal(deps: RedemptionDeps, child: Child, rewardId: RewardId, at: Date) {
   const family = await deps.children.listByFamily(child.familyId);
   const seals: Achievement[] = family.map((c) => ({ childId: c.id, key: `selo:${rewardId}`, earnedAt: at }));

@@ -1,6 +1,6 @@
-import type { DayStatus, InterfaceMode, PieceLevel, Skill, TodayItem } from "@taskbot/domain";
+import type { AchievementKey, DayStatus, InterfaceMode, PieceLevel, Skill, TodayItem } from "@taskbot/domain";
 import type { NomeIcone, StatusTarefa } from "@taskbot/ui";
-import { diaDaSemana, DIAS_DA_SEMANA, iconeOuPadrao, MESES, plural } from "@/shared/textos";
+import { diaDaSemana, DIAS_DA_SEMANA, HABILIDADES, iconeOuPadrao, MESES, PECAS, plural } from "@/shared/textos";
 
 const DIAS_POR_EXTENSO = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
@@ -61,6 +61,23 @@ export const NIVEIS: Record<InterfaceMode, Record<PieceLevel, string>> = {
   atelie: { 1: "Rascunho", 2: "Montado", 3: "Funcionando", 4: "Turbo" },
   laboratorio: { 1: "Protótipo", 2: "Beta", 3: "Estável", 4: "Avançado" },
 };
+
+const RARAS: Record<string, string> = { adesivo_estrela: "Adesivo estrela", antena_dourada: "Antena dourada", oculos_aurora: "Óculos aurora" };
+
+/** Patente (Ateliê) ou página do manual (Laboratório), peça rara e selo de família, como a criança vê. */
+export function nomeDaConquista(chave: AchievementKey, modo: InterfaceMode, experiencias: Readonly<Record<string, string>>) {
+  const [tipo, a, b] = chave.split(":");
+  if (tipo === "nivel") {
+    const skill = a as Skill;
+    const nivel = Number(b) as PieceLevel;
+    return modo === "atelie"
+      ? `Patente · ${PECAS[skill]} ${NIVEIS.atelie[nivel]}`
+      : `Página do manual · ${HABILIDADES[skill]} Nv ${nivel}`;
+  }
+  if (tipo === "rara") return `Peça rara · ${RARAS[a!] ?? a}`;
+  if (chave === "selo:familia_em_equipe") return "Selo de família · Família em equipe";
+  return `Selo de família · ${experiencias[a!] ?? "Experiência em família"}`;
+}
 
 export function textoDoDominio(dominio: { own: number; total: number } | null) {
   if (!dominio) return "Ainda sem tarefas nas últimas 4 semanas";

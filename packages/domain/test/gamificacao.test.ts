@@ -6,6 +6,7 @@ import {
   completeRedemption,
   createReward,
   decideRedemption,
+  rescheduleRedemption,
   earnsConstancyBonus,
   evaluateAchievements,
   getBalance,
@@ -252,6 +253,18 @@ describe("trocas", () => {
     expect(await getBalance(deps, { childId: lia.id })).toEqual({ pieces: 2, reserved: 0, available: 2 });
   });
 
+  it("mudar o dia combinado não muda o estado nem o saldo; só vale na troca combinada", async () => {
+    const deps = setup();
+    const pedido = await requestRedemption(deps, { childId: lia.id, rewardId: "rec-filme" });
+    expect((await codigo(rescheduleRedemption(deps, { guardianId: "resp-ana", redemptionId: pedido.id, scheduledFor: "2026-12-05" }))).code).toBe("status_invalido");
+    await decideRedemption(deps, { guardianId: "resp-caio", redemptionId: pedido.id, approve: true, scheduledFor: "2026-12-04" });
+    const mudado = await rescheduleRedemption(deps, { guardianId: "resp-ana", redemptionId: pedido.id, scheduledFor: "2026-12-05" });
+    expect(mudado).toMatchObject({ status: "combinada", decidedBy: "resp-caio", scheduledFor: "2026-12-05" });
+    expect((await rescheduleRedemption(deps, { guardianId: "resp-ana", redemptionId: pedido.id })).scheduledFor).toBeUndefined();
+    expect(await getBalance(deps, { childId: lia.id })).toEqual({ pieces: 2, reserved: 0, available: 2 });
+    expect((await codigo(rescheduleRedemption(deps, { guardianId: outraFamilia.id, redemptionId: pedido.id }))).code).toBe("fora_da_familia");
+  });
+
   it("recusar libera a reserva", async () => {
     const deps = setup();
     const pedido = await requestRedemption(deps, { childId: lia.id, rewardId: "rec-filme" });
@@ -413,6 +426,15 @@ describe("extrato", () => {
       ["tarefa", 3, 9],
       ["tarefa", 3, 12],
     ]);
+  });
+
+  it("o período segue o fuso da família, não o do servidor", async () => {
+    // 23h30 de domingo em São Paulo já é segunda-feira em UTC
+    const domingoANoite = new Date("2026-12-07T02:30:00Z");
+    const deps = setup([{ ...saldo(lia.id, 4), createdAt: domingoANoite }]);
+    const domingo = { childId: lia.id, from: "2026-12-06", to: "2026-12-06", timezone: "America/Sao_Paulo" };
+    expect(await getStatement(deps, domingo)).toHaveLength(1);
+    expect(await getStatement(deps, { ...domingo, timezone: "UTC" })).toHaveLength(0);
   });
 });
 

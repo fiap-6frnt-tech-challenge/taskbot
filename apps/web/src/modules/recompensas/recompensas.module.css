@@ -1,0 +1,178 @@
+/* Figma: Web · Desktop › Pais · Recompensas */
+.pagina {
+  display: grid;
+  gap: var(--espaco-6);
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    padding: 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pagina {
+    padding-inline: 36px;
+  }
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.sobrelinha {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Figma: Pais/Display 32/115% */
+.titulo {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.duasColunas {
+  display: grid;
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .duasColunas {
+    grid-template-columns: minmax(0, 1fr) 27.5rem;
+  }
+}
+
+.cartao {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: calc(var(--espaco-4) + var(--espaco-1));
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experiencia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.experiencia[aria-current="true"] {
+  background: var(--cor-marca-suave);
+  outline: 2px solid var(--cor-marca);
+}
+
+.icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--raio-item);
+  background: var(--cor-marca-suave);
+}
+
+.nome {
+  flex: 1 1 10rem;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.selos,
+.acoesDaLinha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  align-items: center;
+}
+
+/* A partir do tablet, ícone, nome, selos e botões numa linha só; o nome quebra se precisar */
+@media (min-width: 768px) {
+  .experiencia {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .selos {
+    justify-content: flex-end;
+  }
+
+  .selos,
+  .acoesDaLinha {
+    flex-wrap: nowrap;
+  }
+}
+
+/* No celular, o custo e os botões descem para baixo do nome, como no Figma */
+@media (max-width: 767px) {
+  .selos {
+    flex-basis: calc(100% - 3.25rem);
+    margin-inline-start: 3.25rem;
+  }
+
+  .acoesDaLinha {
+    margin-inline-start: 3.25rem;
+  }
+}
+
+.tituloDoCartao {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.titulo:focus,
+.tituloDoCartao:focus {
+  outline: none;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  align-items: start;
+}
+
+.nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.falha {
+  margin: 0;
+  color: var(--cor-erro);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}

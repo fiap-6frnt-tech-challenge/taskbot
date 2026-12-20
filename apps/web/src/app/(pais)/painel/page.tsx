@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getRobotPanel, getTodayBoard, getWeekBoard } from "@taskbot/domain";
+import { getRobotPanel, getTodayBoard, getWeekBoard, listAchievements } from "@taskbot/domain";
 import { classesDoBotao, EstadoDaTela } from "@taskbot/ui";
 import { exigirResponsavel } from "@/infra/container";
 import { AtualizarEmTempoReal } from "@/infra/tempo-real";
@@ -32,13 +32,22 @@ export default async function PainelPage({ searchParams }: PageProps<"/painel">)
     );
   }
   const alvo = { familyId, childId: crianca.childId };
-  const [hoje, robo] = await Promise.all([getTodayBoard(deps, alvo), getRobotPanel(deps, alvo)]);
+  const [hoje, robo, conquistas, experiencias] = await Promise.all([
+    getTodayBoard(deps, alvo),
+    getRobotPanel(deps, alvo),
+    listAchievements(deps, { childId: crianca.childId }),
+    deps.rewards.listByFamily(familyId),
+  ]);
   return (
     <PainelSemana
       semana={semana}
       crianca={crianca}
       hoje={hoje}
       robo={robo}
+      conquistas={{
+        chaves: conquistas.map((c) => c.key),
+        experiencias: Object.fromEntries(experiencias.map((e) => [e.id, e.title])),
+      }}
       aviso={ehAviso(busca.aviso) ? busca.aviso : undefined}
       tempoReal={<AtualizarEmTempoReal familyId={familyId} />}
     />

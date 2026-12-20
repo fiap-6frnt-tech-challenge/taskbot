@@ -27,10 +27,10 @@ export interface StatementLine {
   balanceAfter: number;
 }
 
-/** Extrato da criança no período (datas AAAA-MM-DD, inclusive), com o saldo depois de cada linha. */
+/** Extrato da criança no período (datas AAAA-MM-DD, inclusive, no fuso da família), com o saldo depois de cada linha. */
 export async function getStatement(
   deps: BalanceDeps,
-  input: { childId: ChildId; from: string; to: string },
+  input: { childId: ChildId; from: string; to: string; timezone?: string },
 ): Promise<StatementLine[]> {
   const [entries, redemptions] = await Promise.all([deps.ledger.listByChild(input.childId), deps.redemptions.listByChild(input.childId)]);
   const events = [
@@ -44,7 +44,7 @@ export async function getStatement(
   const lines: StatementLine[] = [];
   for (const event of events) {
     if (event.kind !== "reserva") balance += event.amount;
-    const day = toIsoDate(event.at);
+    const day = toIsoDate(event.at, input.timezone);
     if (day < input.from || day > input.to) continue;
     lines.push({ kind: event.kind, amount: event.amount, refId: event.refId, at: event.at, ...(event.by ? { by: event.by } : {}), balanceAfter: balance });
   }

@@ -447,3 +447,10 @@
     width: 100%;
   }
 }
+
+.conquistas {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-inline-start: var(--espaco-5);
+}

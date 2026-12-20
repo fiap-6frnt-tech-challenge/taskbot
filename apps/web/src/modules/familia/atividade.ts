@@ -83,6 +83,8 @@ function descrever(a: ActivityEntry, titulo: string | undefined, crianca: string
       return ["combinou a troca", alvo];
     case "redemptions.recusar_troca":
       return ["deixou a troca para depois", alvo];
+    case "redemptions.mudar_dia_troca":
+      return ["mudou o dia da troca", alvo];
     case "redemptions.realizar_troca":
       return ["realizou a troca", alvo];
     case "school_events.criar":
