@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./ilustracoes": "./src/ilustracoes.ts",
     "./mascote": "./src/mascote.ts",
+    "./conquistas": "./src/conquistas.ts",
     "./rotina": "./src/rotina.ts"
   },
   "scripts": {

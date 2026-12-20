@@ -17,6 +17,7 @@ import { AvisosDaCrianca } from '@/infra/avisos-da-crianca';
 import { chaveDoMeuDia, useMeuDia } from '@/infra/preferencias-da-crianca';
 import { useCriancaDaSessao, useSessao } from '@/infra/sessao';
 import { aindaEscolhe, ListaDoPeriodo } from '@/modules/escolhas';
+import { Celebracao } from '@/modules/oficina';
 import { PedidoDeAjuda } from '@/shared/components/pedido-de-ajuda';
 import { LARGURA_MAXIMA } from '@/shared/layout';
 import { diaCurto, icone, TIPOS_DE_COMPROMISSO } from '@/shared/textos';
@@ -195,6 +196,7 @@ export function MeuDiaScreen() {
         {dados && !simples && <PedidoDeAjuda childId={childId} />}
         <AvisosDaCrianca />
       </View>
+      {dados && <Celebracao childId={childId} />}
     </SafeAreaView>
   );
 }

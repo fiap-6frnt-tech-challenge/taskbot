@@ -58,6 +58,7 @@ const carimbos = () => (
     <Carimbo tipo="aprovado" />
     <Carimbo tipo="concluido" />
     <Carimbo tipo="enviado" />
+    <Carimbo tipo="desbloqueado" />
   </Linha>
 );
 

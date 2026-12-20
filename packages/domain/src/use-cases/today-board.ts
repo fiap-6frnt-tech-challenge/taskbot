@@ -6,7 +6,7 @@ import { addDays, fromIsoDate, occursOn } from "./dates";
 import { applyDayOrder, loadChildRoutine, type ViewDeps } from "./occurrence-views";
 import { occurrencesOn } from "./task-v2";
 
-type BoardDeps = Pick<ViewDeps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock">;
+export type BoardDeps = Pick<ViewDeps, "children" | "families" | "tasksV2" | "occurrences" | "exceptions" | "clock">;
 
 export const POSTPONE_WINDOW_DAYS = 7;
 

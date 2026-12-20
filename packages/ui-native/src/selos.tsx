@@ -96,12 +96,13 @@ export function EtiquetaHabilidade({ habilidade }: { habilidade: SkillColorKey }
   );
 }
 
-export type TipoCarimbo = "enviado" | "concluido" | "aprovado";
+export type TipoCarimbo = "enviado" | "concluido" | "aprovado" | "desbloqueado";
 
 const CARIMBOS: Record<TipoCarimbo, { texto: string; contorno: keyof SemanticColors; cor: keyof SemanticColors }> = {
   enviado: { texto: "Enviado", contorno: "aguardando", cor: "texto" },
   concluido: { texto: "Concluído", contorno: "feito", cor: "feito" },
   aprovado: { texto: "Aprovado", contorno: "feito", cor: "feito" },
+  desbloqueado: { texto: "Desbloqueado", contorno: "feito", cor: "feito" },
 };
 
 const duracaoDoCarimbo = animations.carimbo.durationMs as { atelie: number; laboratorio: number };

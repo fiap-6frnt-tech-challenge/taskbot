@@ -2,7 +2,7 @@ import { subscribeToFamilyChanges, type FamilyTable } from '@taskbot/supabase-ad
 import type { QueryKey } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { chaveDaFamilia, chaveDaLoja, clienteDeConsultas } from './consultas';
+import { chaveDaFamilia, chaveDaLoja, chaveDaOficina, clienteDeConsultas } from './consultas';
 import { container } from './container';
 
 // No modo demonstração não há tempo real: as ações da própria tela invalidam o cache
@@ -30,6 +30,14 @@ export function useTempoRealDaFamilia(familyId: string) {
 export function useTempoRealDaLoja(familyId: string | undefined, childId: string) {
   useEffect(
     () => (familyId ? assinar(familyId, ['redemptions', 'task_completions'], chaveDaLoja(childId)) : undefined),
+    [familyId, childId],
+  );
+}
+
+/** Conquistas chegam com a aprovação de uma tarefa ou com uma troca realizada. */
+export function useTempoRealDaOficina(familyId: string | undefined, childId: string) {
+  useEffect(
+    () => (familyId ? assinar(familyId, ['task_completions', 'redemptions'], chaveDaOficina(childId)) : undefined),
     [familyId, childId],
   );
 }

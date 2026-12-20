@@ -118,7 +118,8 @@
 }
 
 .carimbo_aprovado,
-.carimbo_concluido {
+.carimbo_concluido,
+.carimbo_desbloqueado {
   --carimbo-cor: var(--cor-feito);
   --carimbo-texto: var(--cor-feito);
 }

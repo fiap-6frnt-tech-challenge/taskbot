@@ -4,6 +4,7 @@ export * from "./redemptions";
 export * from "./rewards";
 export * from "./balance";
 export * from "./shop";
+export * from "./workshop";
 export * from "./achievements";
 export * from "./my-day";
 export * from "./week-board";

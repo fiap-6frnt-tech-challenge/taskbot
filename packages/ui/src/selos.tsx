@@ -70,9 +70,9 @@ export function EtiquetaHabilidade({ habilidade }: { habilidade: SkillColorKey }
   );
 }
 
-export type TipoCarimbo = "enviado" | "concluido" | "aprovado";
+export type TipoCarimbo = "enviado" | "concluido" | "aprovado" | "desbloqueado";
 
-const CARIMBOS: Record<TipoCarimbo, string> = { enviado: "Enviado", concluido: "Concluído", aprovado: "Aprovado" };
+const CARIMBOS: Record<TipoCarimbo, string> = { enviado: "Enviado", concluido: "Concluído", aprovado: "Aprovado", desbloqueado: "Desbloqueado" };
 
 /** Cai e assenta ao aparecer; parado no baixo estímulo. */
 export function Carimbo({ tipo }: { tipo: TipoCarimbo }) {

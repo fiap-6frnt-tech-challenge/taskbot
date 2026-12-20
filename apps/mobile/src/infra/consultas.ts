@@ -11,3 +11,5 @@ if (Platform.OS !== 'web') {
 export const chaveDaFamilia = (familyId: string) => ['familia', familyId] as const;
 
 export const chaveDaLoja = (childId: string) => ['loja', childId] as const;
+
+export const chaveDaOficina = (childId: string) => ['oficina', childId] as const;
