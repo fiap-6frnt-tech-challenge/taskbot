@@ -1,0 +1,173 @@
+/* Figma: Criança · Meu dia (Ateliê) e Missões de hoje (Laboratório), Desktop 1440 e Mobile 390 */
+.pagina {
+  display: grid;
+  gap: var(--espaco-5);
+  max-width: 1200px;
+  padding: var(--espaco-5) var(--espaco-4) calc(var(--espaco-10) + 64px);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    padding-inline: var(--espaco-6);
+  }
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+
+/* Inter 700 12/16 em caixa alta, nos dois modos */
+.sobrelinha {
+  margin: 0 0 var(--espaco-1);
+  color: var(--cor-texto-suave);
+  font-family: var(--f-inter), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.33;
+}
+
+/* Ateliê 26/29 no celular e 38/42 no desktop; Laboratório 26/30 e 32/37 */
+.titulo {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+:global([data-modo="laboratorio"]) .titulo {
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+@media (min-width: 768px) {
+  .titulo {
+    font-size: 2.375rem;
+  }
+
+  :global([data-modo="laboratorio"]) .titulo {
+    font-size: 2rem;
+  }
+}
+
+.estatisticas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+  width: 100%;
+}
+
+/* No celular os três cabem lado a lado; a largura mínima do cartão é para o painel */
+.estatisticas > * {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .estatisticas {
+    width: auto;
+  }
+}
+
+.mensagem {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  font-weight: 700;
+}
+
+.mensagem p {
+  margin: 0;
+}
+
+.escola {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.escola h2 {
+  margin: 0;
+  font-family: var(--fonte-corpo);
+  font-size: 1rem;
+}
+
+.escola ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.escola li {
+  padding: 2px 10px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-marca-suave);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.periodos {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+@media (min-width: 1200px) {
+  .periodos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.missoes {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.periodo {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+}
+
+/* Ateliê: Baloo 2 800 20/23; Laboratório: Space Grotesk 500 15/18 */
+.nomeDoPeriodo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+:global([data-modo="laboratorio"]) .nomeDoPeriodo {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.horas {
+  margin-left: var(--espaco-1);
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-corpo);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lista {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: block;
+  border-radius: var(--raio-item);
+  color: inherit;
+  text-decoration: none;
+}

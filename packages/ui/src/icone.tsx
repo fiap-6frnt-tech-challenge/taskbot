@@ -22,10 +22,12 @@ export function Icone({ nome, tamanho = 24, className }: { nome: NomeIcone; tama
 /** O robô nas expressões e nas cores do Figma, com texto alternativo. */
 export function Mascote({ tamanho = 120, ...props }: MascoteProps) {
   const mascote = desenhoDoMascote(props);
+  const decorativo = mascote.descricao === "";
   return (
     <svg
-      role="img"
-      aria-label={mascote.descricao}
+      role={decorativo ? undefined : "img"}
+      aria-label={decorativo ? undefined : mascote.descricao}
+      aria-hidden={decorativo || undefined}
       viewBox={mascote.viewBox}
       fill="none"
       width={tamanho}

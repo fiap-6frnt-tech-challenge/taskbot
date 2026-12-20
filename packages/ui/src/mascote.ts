@@ -23,7 +23,7 @@ export interface MascoteProps {
   cor?: CorDoRobo;
   /** Nome que a criança deu ao robô; entra no texto alternativo. */
   nome?: string;
-  /** Troca o texto alternativo inteiro. */
+  /** Troca o texto alternativo inteiro. Vazio: decorativo, fora do leitor de tela. */
   descricao?: string;
 }
 

@@ -24,6 +24,8 @@ export function CartaoDeTarefa({
   detalhe,
   nivel,
   onAcao,
+  rotuloAcao,
+  carregando,
   grande = false,
 }: CartaoDeTarefaProps) {
   const id = useId();
@@ -77,12 +79,15 @@ export function CartaoDeTarefa({
         </div>
       </div>
 
+      {/* Sem etapas (ex.: "Eu escolho"), não há passo nem barra; o carimbo fica, como no nativo */}
       <div className={s.soAtelie}>
         <div className={s.passo}>
-          <div>
-            <p className={s.tituloDoPasso}>{tituloDoPasso(feitas, total)}</p>
-            {legenda && <p className={s.legenda}>{legenda}</p>}
-          </div>
+          {total > 0 && (
+            <div>
+              <p className={s.tituloDoPasso}>{tituloDoPasso(feitas, total)}</p>
+              {legenda && <p className={s.legenda}>{legenda}</p>}
+            </div>
+          )}
           {textos.carimbo && (
             <span className={s.carimboTorto}>
               <Carimbo tipo={textos.carimbo} />
@@ -91,9 +96,11 @@ export function CartaoDeTarefa({
         </div>
       </div>
 
-      <div className={s.barra}>
-        <BarraDeEtapas feitas={feitas} total={total} habilidade={habilidade} />
-      </div>
+      {total > 0 && (
+        <div className={s.barra}>
+          <BarraDeEtapas feitas={feitas} total={total} habilidade={habilidade} />
+        </div>
+      )}
 
       {textos.carimbo && (
         <span className={s.soLab}>
@@ -111,8 +118,8 @@ export function CartaoDeTarefa({
       {textos.acao && (
         <>
           <span className={s.soAtelie}>
-            <Botao estilo={textos.acao.atelie.estilo} tamanho="grande" icone={<Icone nome="check" />} onClick={onAcao} className={s.largo}>
-              {textos.acao.atelie.rotulo}
+            <Botao estilo={textos.acao.atelie.estilo} tamanho="grande" icone={<Icone nome="check" />} onClick={onAcao} carregando={carregando} className={s.largo}>
+              {rotuloAcao ?? textos.acao.atelie.rotulo}
             </Botao>
           </span>
           <span className={s.soLab}>
@@ -121,9 +128,10 @@ export function CartaoDeTarefa({
               tamanho={grande ? "grande" : "padrao"}
               icone={<Icone nome="check" />}
               onClick={onAcao}
+              carregando={carregando}
               className={cx(s.acaoLab, grande && s.largo)}
             >
-              {textos.acao.laboratorio.rotulo}
+              {rotuloAcao ?? textos.acao.laboratorio.rotulo}
             </Botao>
           </span>
         </>
