@@ -3,6 +3,7 @@ export * from "./approve-completion";
 export * from "./redemptions";
 export * from "./rewards";
 export * from "./balance";
+export * from "./shop";
 export * from "./achievements";
 export * from "./my-day";
 export * from "./week-board";
