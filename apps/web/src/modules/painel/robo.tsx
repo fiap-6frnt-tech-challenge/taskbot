@@ -1,11 +1,17 @@
 import type { CSSProperties } from "react";
-import type { RobotPanel } from "@taskbot/domain";
+import type { AchievementKey, RobotPanel } from "@taskbot/domain";
 import { Mascote } from "@taskbot/ui";
 import { HABILIDADES, INTERFACES, PECAS } from "@/shared/textos";
-import { NIVEIS, ORDEM_DAS_HABILIDADES, textoDoDominio } from "./textos";
+import { NIVEIS, nomeDaConquista, ORDEM_DAS_HABILIDADES, textoDoDominio } from "./textos";
 import s from "./painel.module.css";
 
-export function CartaoDoRobo({ nome, robo }: { nome: string; robo: RobotPanel }) {
+export interface ConquistasDoRobo {
+  chaves: AchievementKey[];
+  /** Título de cada experiência, para os selos de família. */
+  experiencias: Readonly<Record<string, string>>;
+}
+
+export function CartaoDoRobo({ nome, robo, conquistas }: { nome: string; robo: RobotPanel; conquistas: ConquistasDoRobo }) {
   const pecas = ORDEM_DAS_HABILIDADES.map((skill) => robo.pieces.find((p) => p.skill === skill)).filter((p) => p !== undefined);
   return (
     <div className={s.colunaDoRobo}>
@@ -41,6 +47,21 @@ export function CartaoDoRobo({ nome, robo }: { nome: string; robo: RobotPanel })
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className={`cartao ${s.cartao}`} aria-labelledby="conquistas-titulo">
+        <h2 id="conquistas-titulo" className={s.tituloDoCartao}>
+          Conquistas de {nome}
+        </h2>
+        {conquistas.chaves.length === 0 ? (
+          <p className={s.explicacao}>Ainda nenhuma. A primeira chega quando uma peça subir de nível ou numa troca que vira selo de família.</p>
+        ) : (
+          <ul className={s.conquistas}>
+            {conquistas.chaves.map((chave) => (
+              <li key={chave}>{nomeDaConquista(chave, robo.mode, conquistas.experiencias)}</li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

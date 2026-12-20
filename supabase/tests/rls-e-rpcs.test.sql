@@ -15,7 +15,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(158);
+select plan(161);
 
 -- ---------------------------------------------------------------------------
 -- Apoio dos testes (some no rollback)
@@ -67,6 +67,7 @@ create function teste.rpcs_do_responsavel() returns text[] language sql immutabl
     'save_today_exception_if_absent(null::uuid, null::date, null::integer, null::jsonb)',
     'update_task(null::uuid, null::integer, null::jsonb)', 'archive_task(null::uuid, null::integer)',
     'decide_redemption(null::uuid, null::boolean)', 'complete_redemption(null::uuid)',
+    'reschedule_redemption(null::uuid, null::date)',
     'set_child_pin(null::uuid, null::text)', 'create_invite(null::text)', 'revoke_invite(null::uuid)']
 $$;
 create function teste.rpcs_da_crianca() returns text[] language sql immutable as $$
@@ -633,6 +634,13 @@ select is(teste.erro($$ select decide_redemption(teste.pedido('f1'), false) $$) 
   'Caio recusa depois de Ana aprovar: status_invalido (G9)');
 reset role;
 select is((select count(*)::integer from piece_ledger where kind = 'troca'), 1, 'um débito (C11)');
+select teste.como('a2');
+select is((reschedule_redemption(teste.pedido('f1'), teste.hoje() + 3)).scheduled_for, teste.hoje() + 3,
+  'Caio muda o dia combinado');
+select is((reschedule_redemption(teste.pedido('f1'), null)).status::text, 'combinada',
+  'tirar o dia não muda o estado');
+reset role;
+select is((select count(*)::integer from piece_ledger where kind = 'troca'), 1, 'mudar o dia não debita de novo');
 select is(teste.saldo('c1'), 19, 'o débito substitui a reserva');
 
 select teste.como('b1');

@@ -185,6 +185,7 @@ export interface RedemptionCommands {
   cancel(input: { childId: ChildId; redemptionId: RedemptionId }): Promise<Redemption>;
   decide(input: { guardianId: GuardianId; redemptionId: RedemptionId; approve: boolean; scheduledFor?: string }): Promise<Redemption>;
   complete(input: { guardianId: GuardianId; redemptionId: RedemptionId }): Promise<Redemption>;
+  reschedule(input: { guardianId: GuardianId; redemptionId: RedemptionId; scheduledFor?: string }): Promise<Redemption>;
 }
 
 export interface ActivityEntry {

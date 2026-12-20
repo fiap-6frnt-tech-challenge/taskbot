@@ -367,6 +367,15 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       }
       return completed;
     },
+    async reschedule({ guardianId, redemptionId, scheduledFor }) {
+      const { redemption: r, child } = guardianRedemption(guardianId, redemptionId);
+      if (r.status !== "combinada") throw redemptionConflict(r);
+      const { scheduledFor: _antes, ...rest } = r;
+      const rescheduled: Redemption = { ...rest, ...(scheduledFor ? { scheduledFor } : {}) };
+      redemptions.items.set(r.id, rescheduled);
+      logActivity({ familyId: child.familyId, childId: child.id, guardianId, action: "mudar_dia_troca", entity: "redemptions", entityId: r.id, data: { dia: scheduledFor ?? null } });
+      return rescheduled;
+    },
   };
 
   const history: HistoryRepository = {

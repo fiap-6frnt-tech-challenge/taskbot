@@ -4,7 +4,7 @@ import type { ChildWeek, RobotPanel, TodayBoard } from "@taskbot/domain";
 import { CartaoDeEstatistica, Mascote } from "@taskbot/ui";
 import { AVISOS, type AvisoDoPainel } from "./avisos";
 import { HojeDaCrianca } from "./hoje";
-import { CartaoDoRobo } from "./robo";
+import { CartaoDoRobo, type ConquistasDoRobo } from "./robo";
 import { SemanaComAgenda } from "./semana";
 import { periodoDaSemana } from "./textos";
 import s from "./painel.module.css";
@@ -14,11 +14,12 @@ export interface PainelSemanaProps {
   crianca: ChildWeek;
   hoje: TodayBoard;
   robo: RobotPanel;
+  conquistas: ConquistasDoRobo;
   aviso?: AvisoDoPainel;
   tempoReal?: ReactNode;
 }
 
-export function PainelSemana({ semana, crianca, hoje, robo, aviso, tempoReal }: PainelSemanaProps) {
+export function PainelSemana({ semana, crianca, hoje, robo, conquistas, aviso, tempoReal }: PainelSemanaProps) {
   const dia = crianca.days.find((d) => d.date === crianca.today);
   const inicio = crianca.days[0]?.date;
   const fim = crianca.days.at(-1)?.date;
@@ -69,7 +70,7 @@ export function PainelSemana({ semana, crianca, hoje, robo, aviso, tempoReal }: 
 
       <div className={s.duasColunas}>
         <HojeDaCrianca nome={crianca.name} crianca={crianca.childId} hoje={hoje} />
-        <CartaoDoRobo nome={crianca.name} robo={robo} />
+        <CartaoDoRobo nome={crianca.name} robo={robo} conquistas={conquistas} />
       </div>
     </main>
   );

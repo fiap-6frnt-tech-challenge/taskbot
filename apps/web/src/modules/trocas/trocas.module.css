@@ -1,0 +1,277 @@
+/* Figma: Web · Desktop › Pais · Trocas e extrato */
+.pagina {
+  display: grid;
+  gap: var(--espaco-6);
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    padding: 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pagina {
+    padding-inline: 36px;
+  }
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.sobrelinha {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Figma: Pais/Display 32/115% */
+.titulo {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+.criancas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.crianca {
+  display: inline-flex;
+  gap: var(--espaco-2);
+  align-items: center;
+  min-height: 48px;
+  padding: var(--espaco-1) var(--espaco-4) var(--espaco-1) var(--espaco-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.crianca[aria-current="page"] {
+  border: 2px solid var(--cor-marca);
+  background: var(--cor-marca-suave);
+}
+
+.crianca:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.aguardando {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: calc(var(--espaco-4) + var(--espaco-1));
+  border-radius: var(--raio-cartao);
+  background: var(--cor-aguardando-suave);
+}
+
+.topoDoCartao,
+.topoDoExtrato {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topoDoExtrato {
+  align-items: flex-end;
+}
+
+.periodo {
+  flex: 0 1 15rem;
+}
+
+/* Pedido: ícone, textos e selo na mesma linha, como no Figma; as ações embaixo dos textos */
+.pedido {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--espaco-2) var(--espaco-3);
+  align-items: center;
+}
+
+.pedido > .textos {
+  grid-column: 2;
+}
+
+/* Lançamento: quando, o quê e quanto na mesma linha, também no celular */
+.linha {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  gap: var(--espaco-3);
+  align-items: center;
+}
+
+.pedidoAguardando {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-3);
+  align-items: center;
+}
+
+.pedido,
+.linha {
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.pedido:last-child,
+.linha:last-child {
+  border-bottom: 0;
+}
+
+.duasColunas {
+  display: grid;
+  gap: var(--espaco-6);
+  align-items: start;
+}
+
+@media (min-width: 1200px) {
+  .duasColunas {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+.coluna {
+  display: grid;
+  gap: var(--espaco-6);
+  min-width: 0;
+}
+
+.cartao {
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: calc(var(--espaco-4) + var(--espaco-1));
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--raio-item);
+  background: var(--cor-superficie);
+}
+
+.pedido .icone {
+  background: var(--cor-marca-suave);
+}
+
+.textos {
+  display: grid;
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.quando {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.valores {
+  display: grid;
+  margin: 0;
+  text-align: end;
+}
+
+.entrada,
+.saida {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.entrada {
+  color: var(--cor-feito);
+}
+
+.vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.acoes,
+.acoesDoPedido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.acoesDoPedido {
+  grid-column: 2 / -1;
+  gap: var(--espaco-2);
+}
+
+/* No celular a data fica em cima do lançamento, como no Figma */
+@media (max-width: 767px) {
+  .linha {
+    grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  }
+
+  .acoes {
+    flex-basis: 100%;
+  }
+}
+
+.tituloDoCartao {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.titulo:focus {
+  outline: none;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

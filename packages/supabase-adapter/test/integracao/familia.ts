@@ -130,6 +130,7 @@ export function rpcsDoResponsavel(f?: FamiliaCompleta): Chamada[] {
     ["archive_task", { task, expected_version: v(1) }],
     ["decide_redemption", { redemption: v(f?.lia.pedido), approve: v(true) }],
     ["complete_redemption", { redemption: v(f?.lia.pedido) }],
+    ["reschedule_redemption", { redemption: v(f?.lia.pedido), scheduled: null }],
     ["set_child_pin", { child: v(f?.lia.id), pin: v("1357") }],
     ["revoke_invite", { invite: v(f?.convite) }],
   ];
