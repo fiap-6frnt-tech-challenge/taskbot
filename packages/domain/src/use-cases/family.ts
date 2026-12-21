@@ -117,6 +117,32 @@ export async function setChildPin(
   await deps.childSession.setPin(input.guardianId, input.childId, input.pin);
 }
 
+/** Quem exclui escreve o nome: a exclusão não tem volta. */
+function confirmName(confirmation: string, name: string) {
+  const plain = (text: string) => text.trim().toLocaleLowerCase("pt-BR");
+  if (plain(confirmation) !== plain(name)) {
+    throw new DomainError("dados_invalidos", "O nome escrito não confere", { fields: { confirmation: "Escreva o nome como está no cadastro" } });
+  }
+}
+
+export async function deleteChild(deps: ChildDeps, input: { guardianId: GuardianId; childId: ChildId; confirmation: string }): Promise<void> {
+  const child = await childOfFamily(deps, input.guardianId, input.childId);
+  confirmName(input.confirmation, child.name);
+  await deps.children.remove(child.id, input.guardianId);
+}
+
+/** Leva junto as contas de todos os responsáveis. */
+export async function deleteFamily(
+  deps: Pick<ChildDeps, "families" | "guardians">,
+  input: { guardianId: GuardianId; confirmation: string },
+): Promise<void> {
+  const { familyId } = await guardianOf(deps, input.guardianId);
+  const family = await deps.families.findById(familyId);
+  if (!family) throw new DomainError("nao_encontrado", "Família não encontrada");
+  confirmName(input.confirmation, family.name);
+  await deps.families.remove(familyId, input.guardianId);
+}
+
 export interface InviteDeps {
   guardians: GuardianRepository;
   invites: InviteCommands;

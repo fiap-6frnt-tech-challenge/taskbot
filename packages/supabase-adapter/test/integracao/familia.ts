@@ -133,6 +133,8 @@ export function rpcsDoResponsavel(f?: FamiliaCompleta): Chamada[] {
     ["reschedule_redemption", { redemption: v(f?.lia.pedido), scheduled: null }],
     ["set_child_pin", { child: v(f?.lia.id), pin: v("1357") }],
     ["revoke_invite", { invite: v(f?.convite) }],
+    ["delete_child", { child: v(f?.lia.id) }],
+    ["delete_family", { family: v(f?.ana.familyId) }],
   ];
   return f ? chamadas : [...chamadas, ["create_invite", { invite_email: null }]];
 }

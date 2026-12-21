@@ -50,6 +50,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
       const row = check(await db.from("families").select("*").eq("id", id).maybeSingle());
       return row ? { id: row.id, name: row.name, timezone: row.timezone } : null;
     },
+    async remove(id) { check(await db.rpc("delete_family", { family: id })); },
   };
 
   const children: ChildRepository = {
@@ -67,6 +68,7 @@ export function createSupabaseDeps(db: SupabaseClient) {
       if (existing) check(await db.from("children").update(fields).eq("id", id));
       else check(await db.from("children").insert({ id, family_id, ...fields }));
     },
+    async remove(id) { check(await db.rpc("delete_child", { child: id })); },
   };
 
   const guardians: GuardianRepository = {

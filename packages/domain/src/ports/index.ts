@@ -34,10 +34,14 @@ export interface ChildRepository {
   findById(id: ChildId): Promise<Child | null>;
   listByFamily(familyId: FamilyId): Promise<Child[]>;
   save(child: Child, guardianId?: GuardianId): Promise<void>;
+  /** Exclusão definitiva do perfil e de tudo que é da criança. */
+  remove(id: ChildId, guardianId: GuardianId): Promise<void>;
 }
 
 export interface FamilyRepository {
   findById(id: FamilyId): Promise<Family | null>;
+  /** Exclusão definitiva da família, com os dados das crianças e as contas de todos os responsáveis. */
+  remove(id: FamilyId, guardianId: GuardianId): Promise<void>;
 }
 
 /** A autenticação e o isolamento entre famílias são garantidos pelo adaptador. */

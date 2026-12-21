@@ -1,18 +1,26 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { createChild, DomainError, inviteGuardian, isValidPin, revokeInvite, setChildPin, updateChild } from "@taskbot/domain";
+import { redirect } from "next/navigation";
+import { createChild, deleteChild, deleteFamily, DomainError, inviteGuardian, isValidPin, revokeInvite, setChildPin, updateChild } from "@taskbot/domain";
+import { sair } from "@/infra/conta";
 import { exigirResponsavel, type Deps } from "@/infra/container";
 import { errosDoDominio, lerCrianca, lerInterface, type ErrosDaCrianca } from "@/shared/crianca/formulario";
 
 export interface Resposta {
   erro?: string;
   erros?: ErrosDaCrianca;
+  /** O nome escrito para confirmar a exclusão não confere. */
+  confirmacao?: string;
   /** O cadastro valeu, mas falta um passo. */
   pendencia?: string;
 }
 
 const INDISPONIVEL = "Não conseguimos salvar agora. Tente de novo daqui a pouco.";
+
+const NOME_NAO_CONFERE = "O nome não confere. Escreva como está entre aspas.";
+
+const nomeNaoConfere = (e: unknown) => e instanceof DomainError && Boolean((e.details?.fields as Record<string, string> | undefined)?.confirmation);
 
 async function executar(acao: (deps: Deps, guardianId: string) => Promise<Resposta | void>): Promise<Resposta> {
   const { deps, responsavel } = await exigirResponsavel("/familia");
@@ -21,6 +29,7 @@ async function executar(acao: (deps: Deps, guardianId: string) => Promise<Respos
     refresh();
     return resposta;
   } catch (e) {
+    if (nomeNaoConfere(e)) return { confirmacao: NOME_NAO_CONFERE };
     if (e instanceof DomainError && e.code === "dados_invalidos") return { erros: errosDoDominio(e.details) };
     if (e instanceof DomainError && e.details?.motivo === "ja_e_responsavel") return { erro: "Essa pessoa já é responsável na família." };
     if (e instanceof DomainError && e.details?.motivo === "usado") {
@@ -61,6 +70,25 @@ export async function mudarInterface(childId: string, valor: string): Promise<Re
 
 export async function trocarPin(childId: string, pin: string): Promise<Resposta> {
   return executar((deps, guardianId) => setChildPin(deps, { guardianId, childId, pin }));
+}
+
+export async function excluirCrianca(childId: string, confirmacao: string): Promise<Resposta> {
+  return executar((deps, guardianId) => deleteChild(deps, { guardianId, childId, confirmation: confirmacao }));
+}
+
+/** Apaga a família e as contas; quem excluiu sai e volta para a entrada. */
+export async function excluirFamilia(confirmacao: string): Promise<Resposta> {
+  const { demo, deps, responsavel } = await exigirResponsavel("/familia");
+  if (demo) return { erro: "No modo demonstração, a família de exemplo não pode ser excluída." };
+  try {
+    await deleteFamily(deps, { guardianId: responsavel.id, confirmation: confirmacao });
+  } catch (e) {
+    if (nomeNaoConfere(e)) return { confirmacao: NOME_NAO_CONFERE };
+    console.error(e);
+    return { erro: INDISPONIVEL };
+  }
+  await sair();
+  redirect("/entrar?excluida=1");
 }
 
 export async function convidarResponsavel(email: string): Promise<Resposta> {
