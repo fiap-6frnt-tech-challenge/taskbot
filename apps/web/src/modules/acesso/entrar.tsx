@@ -53,6 +53,9 @@ export function TelaEntrar({ voltar, demo }: { voltar?: string; demo: boolean })
           <Link href={convite ? `/criar-conta?convite=${convite}` : "/criar-conta"} className={`${classesDoBotao("fantasma")} ${s.largo}`}>
             {convite ? "Criar conta e aceitar o convite" : "Criar conta da família"}
           </Link>
+          <Link href="/privacidade" className={s.link}>
+            Política de privacidade
+          </Link>
         </div>
       </main>
     </div>
