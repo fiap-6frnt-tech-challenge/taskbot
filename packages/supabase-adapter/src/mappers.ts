@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, fromIsoDate, toIsoDate, type Child, type Guardian, type Redemption, type Reward, type SchoolEvent, type Task, type TaskOccurrence, type OccurrenceException, type LedgerEntry, type Achievement, type ActivityEntry, type GuardianInvite } from "@taskbot/domain";
+import { DEFAULT_GUARDIAN_PREFERENCES, DEFAULT_PREFERENCES, fromIsoDate, toIsoDate, type Child, type Guardian, type Redemption, type Reward, type SchoolEvent, type Task, type TaskOccurrence, type OccurrenceException, type LedgerEntry, type Achievement, type ActivityEntry, type GuardianInvite } from "@taskbot/domain";
 
 /* Conversão entre linhas do Postgres (snake_case) e entidades do domínio. */
 
@@ -53,7 +53,13 @@ export const redemptionFromRow = (r: Row): Redemption => ({
   ...(r.cancelled_at ? { cancelledAt: new Date(r.cancelled_at) } : {}),
 });
 
-export const guardianFromRow = (r: Row): Guardian => ({ id: r.id, familyId: r.family_id, name: r.name, email: r.email });
+export const guardianFromRow = (r: Row): Guardian => ({
+  id: r.id,
+  familyId: r.family_id,
+  name: r.name,
+  email: r.email,
+  ...(r.preferences && Object.keys(r.preferences).length > 0 ? { preferences: { ...DEFAULT_GUARDIAN_PREFERENCES, ...r.preferences } } : {}),
+});
 
 export const schoolEventFromRow = (r: Row): SchoolEvent => ({
   id: r.id,

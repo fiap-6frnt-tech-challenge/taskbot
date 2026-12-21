@@ -238,6 +238,15 @@
   cursor: pointer;
 }
 
+/* Desabilitado: os segmentos apagam (60%), como a caixa e o deslizante */
+.grupo:disabled .segmentos {
+  opacity: 0.6;
+}
+
+.grupo:disabled .segmentoRotulo {
+  cursor: not-allowed;
+}
+
 .segmento input:checked + .segmentoRotulo {
   background: var(--cor-marca);
   color: var(--cor-sobre-marca);

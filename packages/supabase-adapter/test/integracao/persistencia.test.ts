@@ -1,8 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import {
-  addDays, advanceStep, approveCompletion, completeRedemption, createReward, createTask, decideRedemption, getBalance, getSkillXp,
-  getStatement, listTasks, requestRedemption, startTask, submitTask, toIsoDate,
-} from "@taskbot/domain";
+import { addDays, advanceStep, approveCompletion, completeRedemption, createReward, createTask, decideRedemption, getBalance, getMyDay, getSkillXp, getStatement, listTasks, requestRedemption, soundsEnabled, startTask, submitTask, toIsoDate, updateGuardianPreferences, updatePreferences } from "@taskbot/domain";
 import { createSupabaseDeps } from "../../src";
 import { cliente, hoje, limpar, novaCrianca, novaFamilia, novaTarefa, SENHA, type Crianca, type Responsavel } from "./apoio";
 
@@ -59,6 +56,15 @@ describe("persistência com o adaptador real", () => {
     const deps = createSupabaseDeps(db);
     expect(await getBalance(deps, { childId: lia.id })).toEqual({ pieces: 1, reserved: 0, available: 1 });
     expect((await deps.redemptions.listByChild(lia.id)).map((r) => r.status)).toEqual(["realizada"]);
+  });
+
+  it("S3-07 · as preferências gravadas chegam à criança, e as do responsável ficam com ele", async () => {
+    await updatePreferences(ana.deps, { guardianId: ana.id, childId: lia.id, changes: { fontScale: 3, contrast: "alto", lowStimulus: true } });
+    const prefs = (await getMyDay(lia.deps, { childId: lia.id })).child.preferences;
+    expect(prefs).toMatchObject({ fontScale: 3, contrast: "alto", lowStimulus: true });
+    expect(soundsEnabled(prefs)).toBe(false);
+    await updateGuardianPreferences(ana.deps, { guardianId: ana.id, changes: { theme: "escuro" } });
+    expect((await ana.deps.guardians.findById(ana.id))?.preferences).toMatchObject({ theme: "escuro", fontScale: 1 });
   });
 
   it("C16 · a ocorrência grava a data do fuso da família, mesmo quando em UTC já é outro dia", async () => {

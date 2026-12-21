@@ -117,13 +117,15 @@ export interface AlternadorSegmentadoProps<T extends string> {
   /** Esconde a legenda na tela quando o texto ao lado já explica; o leitor de tela continua lendo. */
   ocultarLegenda?: boolean;
   compacto?: boolean;
+  /** Trava o grupo inteiro (o `fieldset` desabilita os rádios); diga ao lado o motivo. */
+  desabilitado?: boolean;
 }
 
 /** Grupo de rádio com cara de segmentos (Figma: Preferências). Tab entra no grupo e as setas trocam a opção. */
-export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda, compacto }: AlternadorSegmentadoProps<T>) {
+export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda, compacto, desabilitado }: AlternadorSegmentadoProps<T>) {
   const nome = useId();
   return (
-    <fieldset className={s.grupo}>
+    <fieldset className={s.grupo} disabled={desabilitado}>
       <legend className={cx(s.rotuloPreferencia, ocultarLegenda && s.oculto)}>
         {legenda}
         {descricao && <span className={s.descricao}>{descricao}</span>}

@@ -1,6 +1,6 @@
 import type { ChildId, FamilyId, GuardianId } from "./ids";
 import type { InterfaceMode } from "./interface-mode";
-import type { AccessibilityPreferences } from "./preferences";
+import type { AccessibilityPreferences, GuardianPreferences } from "./preferences";
 
 export interface Family {
   id: FamilyId;
@@ -14,6 +14,8 @@ export interface Guardian {
   familyId: FamilyId;
   name: string;
   email: string;
+  /** Ausente: as padrão (`DEFAULT_GUARDIAN_PREFERENCES`). */
+  preferences?: GuardianPreferences;
 }
 
 export const ROBOT_COLORS = ["lavanda", "aqua", "rosa", "pessego"] as const;
