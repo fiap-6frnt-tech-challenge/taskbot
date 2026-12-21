@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { ICONES, LOGO } from "@taskbot/ui/ilustracoes";
 import { desenhoDoMascote, type MascoteProps } from "@taskbot/ui/mascote";
+import { Flutuante } from "./flutuante";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { svgComCores } from "./svg";
 
@@ -36,15 +37,17 @@ export function Icone({ nome, tamanho }: { nome: NomeIcone; tamanho?: number }) 
 }
 
 /** O robô nas expressões e nas cores do Figma, com texto alternativo. */
-export function Mascote({ expressao, tamanho = 120, cor, nome, descricao }: MascoteProps) {
+export function Mascote({ expressao, tamanho = 120, cor, nome, descricao, flutuar = false }: MascoteProps) {
   const mascote = useMemo(() => desenhoDoMascote({ expressao, cor, nome, descricao }), [expressao, cor, nome, descricao]);
   const [, , largura = 1, altura = 1] = mascote.viewBox.split(/\s+/).map(Number);
   const alto = Math.round((tamanho * altura) / largura);
   const xml = useMemo(() => `<svg viewBox="${mascote.viewBox}" fill="none">${mascote.svg}</svg>`, [mascote]);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={mascote.descricao} style={{ width: tamanho, height: alto }}>
-      <SvgXml xml={xml} width={tamanho} height={alto} />
-    </View>
+    <Flutuante ativo={flutuar}>
+      <View accessible accessibilityRole="image" accessibilityLabel={mascote.descricao} style={{ width: tamanho, height: alto }}>
+        <SvgXml xml={xml} width={tamanho} height={alto} />
+      </View>
+    </Flutuante>
   );
 }
 

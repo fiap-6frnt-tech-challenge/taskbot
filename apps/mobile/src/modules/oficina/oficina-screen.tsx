@@ -3,9 +3,9 @@ import { pillRadius, spacing } from '@taskbot/design-tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import {
-  Cartao, CartaoDeEstatistica, ContadorDePecas, EstadoDaTela, Esqueleto, FAMILIA_EM_EQUIPE, HABILIDADES_DO_ROBO, Icone,
+  Cartao, CartaoDeEstatistica, ContadorDePecas, ESTAGIOS, EstadoDaTela, Esqueleto, FAMILIA_EM_EQUIPE, HABILIDADES_DO_ROBO, Icone,
   ICONES_DAS_PECAS, NOMES_DOS_NIVEIS, ORDEM_DAS_RARAS, PaginaDoManual, Patente, PECAS_DO_ROBO, PecaRara, RoboMontado,
-  SeloDeFamilia, Texto, useCoresDeHabilidade, useTokens, VitrineDoRobo,
+  SeloDeFamilia, Texto, useCoresDeHabilidade, useEstilos, useTokens, VitrineDoRobo,
 } from '@taskbot/ui-native';
 import { Children, useCallback, useState, type ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -17,10 +17,13 @@ import { container } from '@/infra/container';
 import { useMeuDia } from '@/infra/preferencias-da-crianca';
 import { useCriancaDaSessao } from '@/infra/sessao';
 import { useTempoRealDaOficina } from '@/infra/tempo-real';
+import { Aurora } from '@/shared/components/aurora';
 import { PedidoDeAjuda } from '@/shared/components/pedido-de-ajuda';
 import { LARGURA_MAXIMA } from '@/shared/layout';
 import { ORDEM_DAS_HABILIDADES } from '@/shared/textos';
-import { assinatura, descricaoDoRobo, ORDEM_DAS_PECAS, pecasEmOrdem, porContaPropria, proximosNiveis, rarasGanhas, textoDoProgresso, tituloDoSelo } from './textos';
+import {
+  assinatura, descricaoDoRobo, ORDEM_DAS_PECAS, pecasEmOrdem, porContaPropria, proximaPeca, proximosNiveis, rarasGanhas, textoDoProgresso, tituloDoSelo,
+} from './textos';
 
 // Figma, formato App: 27/1.1 no Ateliê (como a Loja) e Display 32 no Laboratório
 const TITULO = {
@@ -31,6 +34,7 @@ const TITULO = {
 const NOME_DO_NIVEL = { family: 'body', size: 14, weight: 400, lineHeight: 1.5 } as const;
 
 export function OficinaScreen() {
+  const styles = useEstilos(estilos);
   const childId = useCriancaDaSessao();
   const consultas = useQueryClient();
   const cores = useTokens();
@@ -60,6 +64,7 @@ export function OficinaScreen() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
+      <Aurora simples={simples} />
       <View style={styles.tela}>
         <ScrollView
           focusable
@@ -70,11 +75,12 @@ export function OficinaScreen() {
             <Texto papel={laboratorio ? TITULO.laboratorio : TITULO.atelie} accessibilityRole="header">
               {laboratorio ? `Projeto ${dados?.robot.name ?? ''}` : `Oficina de ${nome}`}
             </Texto>
-            {dados && !laboratorio && <ContadorDePecas quantidade={dados.balance.available} />}
+            {dados && !laboratorio && !simples && <ContadorDePecas quantidade={dados.balance.available} />}
           </View>
           {!dados && oficina.isError && <EstadoDaTela tipo="erro" onTentarDeNovo={() => void oficina.refetch()} />}
           {!dados && !oficina.isError && <Esqueleto variante="cartao" />}
-          {dados && (laboratorio ? <Habilidades oficina={dados} nome={nome} /> : <Oficina oficina={dados} nome={nome} />)}
+          {dados && (simples ? <OficinaSimples oficina={dados} nome={nome} />
+            : laboratorio ? <Habilidades oficina={dados} nome={nome} /> : <Oficina oficina={dados} nome={nome} />)}
         </ScrollView>
         {dia && !simples && <PedidoDeAjuda childId={childId} />}
         <AvisosDaCrianca />
@@ -87,11 +93,60 @@ function Vitrine({ oficina, legenda }: { oficina: Workshop; legenda: string }) {
   return (
     <VitrineDoRobo legenda={legenda}
       pecas={pecasEmOrdem(oficina.robot.pieces).map((p) => ({ habilidade: p.skill, nivel: p.level }))}
-      robo={<RoboMontado estagio={oficina.stage} raras={rarasGanhas(oficina)} cor={oficina.robot.color} tamanho={140} descricao={descricaoDoRobo(oficina)} />} />
+      robo={<RoboMontado estagio={oficina.stage} raras={rarasGanhas(oficina)} cor={oficina.robot.color} tamanho={140} descricao={descricaoDoRobo(oficina)} flutuar />} />
+  );
+}
+
+/** Figma e gamificacao.md, seção 15: no modo simples, só o robô e a próxima peça. */
+function OficinaSimples({ oficina, nome }: { oficina: Workshop; nome: string }) {
+  const styles = useEstilos(estilos);
+  const atelie = oficina.robot.mode === 'atelie';
+  return (
+    <>
+      <Cartao style={styles.roboSimples}>
+        <RoboMontado estagio={oficina.stage} raras={rarasGanhas(oficina)} cor={oficina.robot.color} tamanho={200} descricao={descricaoDoRobo(oficina)} flutuar />
+        <Texto papel="titulo2">{`${oficina.robot.name}, ${atelie ? 'robô' : 'unidade'} de ${nome}`}</Texto>
+      </Cartao>
+      <ProximaPeca oficina={oficina} />
+    </>
+  );
+}
+
+function ProximaPeca({ oficina }: { oficina: Workshop }) {
+  const styles = useEstilos(estilos);
+  const cores = useTokens();
+  const habilidades = useCoresDeHabilidade();
+  const proxima = proximaPeca(oficina.robot.pieces);
+  if (!proxima) {
+    return <Cartao style={styles.secao}><Texto>Todas as peças chegaram ao último nível.</Texto></Cartao>;
+  }
+  const { peca, progresso } = proxima;
+  const atelie = oficina.robot.mode === 'atelie';
+  const seguinte = (peca.level + 1) as 2 | 3 | 4;
+  const titulo = atelie ? `${PECAS_DO_ROBO[peca.skill]} · ${HABILIDADES_DO_ROBO[peca.skill]}` : HABILIDADES_DO_ROBO[peca.skill];
+  const caminho = atelie
+    ? `${ESTAGIOS.atelie[peca.level]}, a caminho de ${ESTAGIOS.atelie[seguinte]}`
+    : `Nv ${seguinte} · ${NOMES_DOS_NIVEIS[peca.skill][seguinte]}`;
+  return (
+    <Cartao style={styles.secao}>
+      <Texto papel="sobrelinha" cor="textoSuave" accessibilityRole="header">PRÓXIMA PEÇA</Texto>
+      <View style={styles.proxima} accessible accessibilityLabel={`${titulo}. ${caminho}${atelie ? '' : `. ${textoDoProgresso(progresso.current, progresso.goal)}`}`}>
+        <Icone nome={ICONES_DAS_PECAS[peca.skill]} tamanho={56} />
+        <View style={styles.flex}>
+          <Texto papel="titulo2">{titulo}</Texto>
+          <Texto cor="textoSuave">{caminho}</Texto>
+        </View>
+      </View>
+      <View style={[styles.trilho, { backgroundColor: cores.trilho }]}>
+        <View style={[styles.preenchimento, { width: `${(progresso.current / progresso.goal) * 100}%`, backgroundColor: habilidades[peca.skill].forte }]} />
+      </View>
+      {!atelie && <Texto papel="legenda" cor="textoSuave">{textoDoProgresso(progresso.current, progresso.goal)}</Texto>}
+    </Cartao>
   );
 }
 
 function Oficina({ oficina, nome }: { oficina: Workshop; nome: string }) {
+  const styles = useEstilos(estilos);
   const patentes = oficina.achievements.filter((a) => a.kind === 'nivel');
   return (
     <>
@@ -114,6 +169,7 @@ function Oficina({ oficina, nome }: { oficina: Workshop; nome: string }) {
 }
 
 function Habilidades({ oficina, nome }: { oficina: Workshop; nome: string }) {
+  const styles = useEstilos(estilos);
   const pecas = pecasEmOrdem(oficina.robot.pieces);
   const estaveis = pecas.filter((p) => p.level >= 3).length;
   const paginas = oficina.achievements.filter((a) => a.kind === 'nivel');
@@ -147,6 +203,7 @@ function Habilidades({ oficina, nome }: { oficina: Workshop; nome: string }) {
 }
 
 function ArvoreDaHabilidade({ peca }: { peca: RobotPiece }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const forte = useCoresDeHabilidade()[peca.skill].forte;
   const progresso = levelProgress(peca.xp, peca.level);
@@ -192,6 +249,7 @@ function ArvoreDaHabilidade({ peca }: { peca: RobotPiece }) {
 }
 
 function ComoCresce({ nomeDoRobo }: { nomeDoRobo: string }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const etiquetas = [
     { texto: 'Por conta própria +25', fundo: cores.feitoSuave },
@@ -223,6 +281,7 @@ function PecasRaras({ oficina }: { oficina: Workshop }) {
 }
 
 function SelosDeFamilia({ oficina }: { oficina: Workshop }) {
+  const styles = useEstilos(estilos);
   const selos: EarnedAchievement[] = oficina.achievements.filter((a) => a.kind === 'selo');
   return (
     <Secao titulo="Selos de família">
@@ -242,6 +301,7 @@ function SelosDeFamilia({ oficina }: { oficina: Workshop }) {
 }
 
 function Secao({ titulo, contagem, grande, children }: { titulo: string; contagem?: string; grande?: boolean; children: ReactNode }) {
+  const styles = useEstilos(estilos);
   return (
     <Cartao style={styles.secao}>
       <View style={styles.topoDaSecao}>
@@ -254,13 +314,14 @@ function Secao({ titulo, contagem, grande, children }: { titulo: string; contage
 }
 
 function Colunas({ children }: { children: ReactNode }) {
+  const styles = useEstilos(estilos);
   const { width } = useWindowDimensions();
   const duas = Math.min(width, LARGURA_MAXIMA) >= 640;
   if (!duas) return <View style={styles.colunas}>{children}</View>;
   return <View style={[styles.colunas, styles.duasColunas]}>{Children.map(children, (filho) => <View style={styles.coluna}>{filho}</View>)}</View>;
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   tela: { flex: 1 },
   conteudo: { padding: spacing[4], gap: spacing[5], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
   comAjuda: { paddingBottom: 100 },
@@ -269,6 +330,8 @@ const styles = StyleSheet.create({
   estatisticas: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[2], alignItems: 'stretch' },
   estatistica: { flexGrow: 1, flexBasis: 96, minWidth: 96, alignSelf: 'stretch' },
   secao: { padding: spacing[5], gap: spacing[3] },
+  roboSimples: { padding: spacing[5], gap: spacing[3], alignItems: 'center' },
+  proxima: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
   topoDaSecao: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing[2] },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[4] },
   patente: { flexGrow: 1, flexBasis: 260, maxWidth: 360 },

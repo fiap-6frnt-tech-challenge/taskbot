@@ -25,9 +25,11 @@ export interface MascoteProps {
   nome?: string;
   /** Troca o texto alternativo inteiro. Vazio: decorativo, fora do leitor de tela. */
   descricao?: string;
+  /** Sobe e desce no Ateliê; parado no Laboratório, no baixo estímulo e com movimento reduzido. */
+  flutuar?: boolean;
 }
 
-export function desenhoDoMascote({ expressao, cor = "lavanda", nome = "Faísca", descricao }: Omit<MascoteProps, "tamanho">) {
+export function desenhoDoMascote({ expressao, cor = "lavanda", nome = "Faísca", descricao }: Omit<MascoteProps, "tamanho" | "flutuar">) {
   const { viewBox, svg } = MASCOTE[expressao];
   return {
     viewBox,
@@ -50,6 +52,7 @@ export interface RoboMontadoProps {
   tamanho?: number;
   /** Diz o estágio e as peças: "Faísca, estágio Funcionando. Hélice Turbo, …". */
   descricao: string;
+  flutuar?: boolean;
 }
 
 /** Figma: Mascote · Estágio. Com as três peças raras no estágio 4, vale a variante "4 Turbo com peças raras". */

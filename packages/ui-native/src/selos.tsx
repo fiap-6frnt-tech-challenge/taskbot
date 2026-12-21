@@ -5,6 +5,7 @@ import { Icone, type NomeIcone } from "./icone";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
 import type { StatusTarefa } from "@taskbot/ui/rotina";
+import { useEstilos } from "./espacamento";
 
 export type TomDoSelo = "neutro" | "marca" | "feito" | "aguardando" | "ajuda" | "peca";
 
@@ -33,6 +34,7 @@ const TONS: Record<TomDoSelo, { fundo: keyof SemanticColors; texto: keyof Semant
 
 /** Pílula com símbolo e texto. O leitor de tela lê só o texto. */
 function Pilula({ tom, simbolo, texto }: { tom: TomDoSelo; simbolo?: string; texto: string }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const { fundo, texto: corDoTexto } = TONS[tom];
@@ -79,6 +81,7 @@ const HABILIDADES: Record<SkillColorKey, { nome: string; icone: NomeIcone }> = {
 };
 
 export function EtiquetaHabilidade({ habilidade }: { habilidade: SkillColorKey }) {
+  const styles = useEstilos(estilos);
   const { modo } = usePreferencias();
   const coresDeHabilidade = useCoresDeHabilidade();
   const h = HABILIDADES[habilidade];
@@ -109,6 +112,7 @@ const duracaoDoCarimbo = animations.carimbo.durationMs as { atelie: number; labo
 
 /** Cai e assenta ao aparecer (escala 1,6 → 1); parado no baixo estímulo. Sem rotação. */
 export function Carimbo({ tipo }: { tipo: TipoCarimbo }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo, animar } = usePreferencias();
   const atelie = modo === "atelie";
@@ -166,6 +170,7 @@ export function Carimbo({ tipo }: { tipo: TipoCarimbo }) {
  * O texto "Passo 3 de 5" fica na tela que usa a barra; aqui ele só vai para o leitor de tela.
  */
 export function BarraDeEtapas({ feitas, total, habilidade = "estudos" }: { feitas: number; total: number; habilidade?: SkillColorKey }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const forte = useCoresDeHabilidade()[habilidade].forte;
@@ -193,7 +198,7 @@ export function BarraDeEtapas({ feitas, total, habilidade = "estudos" }: { feita
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   selo: {
     flexDirection: "row",
     alignItems: "center",

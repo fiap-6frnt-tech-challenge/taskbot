@@ -1,14 +1,13 @@
 import {
-  advanceStep, pauseTask, requestHelp, resumeTask, soundsEnabled, startTask, submitTask, timerDurationSeconds,
+  advanceStep, pauseTask, requestHelp, resumeTask, startTask, submitTask, timerDurationSeconds,
   type TaskOccurrence,
 } from '@taskbot/domain';
 import { pillRadius, spacing } from '@taskbot/design-tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Botao, BotaoDeAjuda, Cartao, CartaoDeTarefa, Dialogo, Esqueleto, EstadoDaTela,
-  Mascote, Texto, usePreferencias, useTokens, type EstadoDoCartao,
+  Mascote, Texto, useEstilos, usePreferencias, useTokens, type EstadoDoCartao,
 } from '@taskbot/ui-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, BackHandler, ScrollView, StyleSheet, View } from 'react-native';
@@ -18,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { container } from '@/infra/container';
 import { AvisosDaCrianca, useAvisosDaCrianca } from '@/infra/avisos-da-crianca';
 import { chaveDoMeuDia, useMeuDia } from '@/infra/preferencias-da-crianca';
+import { useSom } from '@/infra/sons';
 import { useCriancaDaSessao } from '@/infra/sessao';
 import { LARGURA_MAXIMA } from '@/shared/layout';
 import { icone } from '@/shared/textos';
@@ -37,6 +37,7 @@ function estadoDoCartao(occurrence: TaskOccurrence | null): EstadoDoCartao {
 
 /** A rota guarda a data prevista, que não muda quando a tarefa atravessa a meia-noite. */
 export function TarefaScreen() {
+  const styles = useEstilos(estilos);
   const params = useLocalSearchParams<{ taskId?: string; date?: string; escolhida?: string }>();
   const taskId = typeof params.taskId === 'string' ? params.taskId : '';
   const date = typeof params.date === 'string' ? params.date : '';
@@ -44,8 +45,7 @@ export function TarefaScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: dia } = useMeuDia(childId);
-  const sino = useAudioPlayer(require('@/assets/audio/sino.wav'));
-  const bipe = useAudioPlayer(require('@/assets/audio/concluida.wav'));
+  const tocar = useSom();
   const cores = useTokens();
   const preferencias = usePreferencias();
   const { definirFoco } = useAvisosDaCrianca();
@@ -79,12 +79,6 @@ export function TarefaScreen() {
     setFoco(ativo);
   }, [definirFoco]);
   useEffect(() => () => definirFoco(false), [definirFoco]);
-  const tocar = useCallback((player: AudioPlayer) => {
-    const config = dia?.child.preferences;
-    if (!config || !soundsEnabled(config)) return;
-    player.volume = Math.max(0, Math.min(1, config.soundVolume));
-    void player.seekTo(0).then(() => player.play()).catch(() => undefined);
-  }, [dia?.child.preferences]);
 
   const tempoAtual = useCallback(() => {
     const { base, desde } = relogio.current;
@@ -160,10 +154,9 @@ export function TarefaScreen() {
     if (atual.current?.status !== 'aguardando' || !recebida || recebida.status === 'aguardando') return;
     void Promise.resolve().then(() => {
       if (recebida.status === 'em_revisao') setRevisando(true);
-      if (recebida.status === 'feita') tocar(bipe);
       guardar(recebida);
     });
-  }, [bipe, consulta.data?.occurrence, guardar, tocar]);
+  }, [consulta.data?.occurrence, guardar]);
 
   useEffect(() => {
     if (occurrence?.status !== 'em_andamento' || relogioPausado || !duracao) return;
@@ -187,9 +180,9 @@ export function TarefaScreen() {
       marcos.current.fim = true;
       pararRelogio();
       AccessibilityInfo.announceForAccessibility('O tempo acabou. Termine no seu ritmo.');
-      tocar(sino);
+      tocar('sinoTemporizador');
     }
-  }, [duracao, occurrence?.status, pararRelogio, segundos, sino, tocar]);
+  }, [duracao, occurrence?.status, pararRelogio, segundos, tocar]);
 
   const pausar = useCallback(async () => {
     const atualizada = atual.current;
@@ -262,7 +255,7 @@ export function TarefaScreen() {
     }
     if (ultima) {
       alterarFoco(false);
-      tocar(bipe);
+      if (valor.status === 'feita') tocar('bipeAprovado');
     } else {
       marcos.current = { inicio: false, metade: false, fim: false };
       setRelogioPausado(false);
@@ -278,6 +271,7 @@ export function TarefaScreen() {
       alterarFoco(false);
       setAjudaAberta(false);
       setAjudaEnviada(true);
+      tocar('sinalAjuda');
     } else if (occurrence.status === 'em_andamento' && !relogioPausado && (!duracao || elapsedSeconds < duracao)) {
       iniciarRelogio(elapsedSeconds);
     }
@@ -338,7 +332,7 @@ export function TarefaScreen() {
               </>
             ) : (
               <View style={styles.foco}>
-                <Mascote expressao="foco" tamanho={120} nome={dia?.child.robotName} cor={dia?.child.robotColor} />
+                <Mascote expressao="foco" tamanho={120} nome={dia?.child.robotName} cor={dia?.child.robotColor} flutuar />
                 <Texto papel="sobrelinha" cor="textoSuave">MODO FOCO · NOTIFICAÇÕES PAUSADAS</Texto>
                 <Texto papel={TITULO_DO_FOCO} accessibilityRole="header" style={styles.centralizado}>{task.steps[passo]?.title ?? task.title}</Texto>
               </View>
@@ -380,6 +374,7 @@ export function TarefaScreen() {
 }
 
 function Anel({ foco, duracao, segundos, progresso }: { foco: boolean; duracao: number; segundos: number; progresso: number }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const restante = Math.ceil(Math.max(0, duracao - segundos));
   const circulo = 2 * Math.PI * 90;
@@ -399,7 +394,7 @@ function Anel({ foco, duracao, segundos, progresso }: { foco: boolean; duracao: 
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   tela: { flex: 1 },
   conteudo: { gap: spacing[4], padding: spacing[4], paddingBottom: 100, width: '100%', maxWidth: LARGURA_MAXIMA, alignSelf: 'center' },
   destaque: { marginTop: spacing[6] },

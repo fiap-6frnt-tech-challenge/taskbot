@@ -1,7 +1,7 @@
 import { applyDayOrder, reorderDay, type ChildId, type DayPeriod, type MyDay, type MyDayItem } from '@taskbot/domain';
 import { buttonHeights, pillRadius, spacing } from '@taskbot/design-tokens';
 import { useQueryClient } from '@tanstack/react-query';
-import { Botao, Texto, useTokens } from '@taskbot/ui-native';
+import { Botao, Texto, useEstilos, useTokens } from '@taskbot/ui-native';
 import { Fragment, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -23,6 +23,7 @@ export function ListaDoPeriodo({ childId, date, periodo, itens, renderItem }: {
   itens: MyDayItem[];
   renderItem: (item: MyDayItem) => ReactNode;
 }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const queryClient = useQueryClient();
   const cartoes = useRef(new Map<string, ComponentRef<typeof View>>());
@@ -99,6 +100,7 @@ export function ListaDoPeriodo({ childId, date, periodo, itens, renderItem }: {
 
 /** Gesto nativo: segura a rolagem da lista durante o arraste. Fora do leitor de tela, que usa Subir e Descer. */
 function Alca({ onPegar, onArrastar, onSoltar, onCancelar }: { onPegar: () => void; onArrastar: (dy: number) => void; onSoltar: (dy: number) => void; onCancelar: () => void }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   // Posição do dedo, e não translationY: ele descarta o que o dedo andou antes de o gesto ativar
   const inicio = useRef(0);
@@ -121,7 +123,7 @@ function Alca({ onPegar, onArrastar, onSoltar, onCancelar }: { onPegar: () => vo
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   lista: { gap: spacing[2] },
   item: { gap: spacing[2] },
   arrastando: { zIndex: 1 },

@@ -3,7 +3,7 @@ import { pillRadius, radius, spacing } from '@taskbot/design-tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  Botao, Cartao, ContadorDePecas, Esqueleto, EstadoDaTela, Icone, Mascote, Texto, sombra, useAnelDeFoco, usePreferencias, useTokens,
+  Botao, Cartao, ContadorDePecas, Esqueleto, EstadoDaTela, Icone, Mascote, Texto, sombra, useAnelDeFoco, useEstilos, usePreferencias, useTokens,
 } from '@taskbot/ui-native';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -28,6 +28,7 @@ const PERIODOS = { manha: 'MANHÃ', tarde: 'TARDE', noite: 'NOITE' } as const;
 
 /** Eu escolho: 1 de 3. A escolha fica gravada ao tocar e só vale de vez em "Começar", que abre a tarefa. */
 export function EscolherScreen() {
+  const styles = useEstilos(estilos);
   const { taskId, date } = useLocalSearchParams<{ taskId?: string; date?: string }>();
   const childId = useCriancaDaSessao();
   const router = useRouter();
@@ -135,6 +136,7 @@ export function EscolherScreen() {
 function CartaoDeOpcao({ titulo, nomeDoIcone, detalhe, marcada, onPress }: {
   titulo: string; nomeDoIcone: string; detalhe: string; marcada: boolean; onPress: () => void;
 }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const foco = useAnelDeFoco(cores);
@@ -155,7 +157,7 @@ function CartaoDeOpcao({ titulo, nomeDoIcone, detalhe, marcada, onPress }: {
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   tela: { flex: 1 },
   conteudo: { gap: 18, paddingTop: 20, paddingHorizontal: spacing[4], paddingBottom: 100, width: '100%', maxWidth: LARGURA_MAXIMA, alignSelf: 'center' },
   cabecalho: { alignItems: 'flex-start' },

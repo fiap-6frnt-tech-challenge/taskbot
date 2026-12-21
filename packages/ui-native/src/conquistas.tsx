@@ -9,27 +9,38 @@ import {
 } from "@taskbot/ui/conquistas";
 import { desenhoDoRobo, type RoboMontadoProps } from "@taskbot/ui/mascote";
 import { comAlfa } from "./cores";
+import { Flutuante } from "./flutuante";
 import { Icone } from "./icone";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 const modoDaCrianca = (modo: UiMode) => (modo === "atelie" ? "atelie" : "laboratorio");
 
-export function RoboMontado({ estagio, raras, cor, tamanho = 150, descricao }: RoboMontadoProps) {
+/** Figma, Fundos: alto contraste e baixo estímulo tiram a aurora e o pontilhado. */
+function useEnfeite() {
+  const { contraste, baixoEstimulo } = usePreferencias();
+  return contraste !== "alto" && !baixoEstimulo;
+}
+
+export function RoboMontado({ estagio, raras, cor, tamanho = 150, descricao, flutuar = false }: RoboMontadoProps) {
   const xml = useMemo(() => {
     const { viewBox, svg } = desenhoDoRobo({ estagio, ...(raras ? { raras } : {}), ...(cor ? { cor } : {}) });
     return `<svg viewBox="${viewBox}" fill="none">${svg}</svg>`;
   }, [estagio, raras, cor]);
   const alto = Math.round((tamanho * 166) / 150);
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={descricao} style={{ width: tamanho, height: alto }}>
-      <SvgXml xml={xml} width={tamanho} height={alto} />
-    </View>
+    <Flutuante ativo={flutuar}>
+      <View accessible accessibilityRole="image" accessibilityLabel={descricao} style={{ width: tamanho, height: alto }}>
+        <SvgXml xml={xml} width={tamanho} height={alto} />
+      </View>
+    </Flutuante>
   );
 }
 
 /** Figma: Vitrine do robô. O robô montado e uma linha por peça, com 4 pontos de nível. */
 export function VitrineDoRobo({ legenda, pecas, robo, style }: VitrineDoRoboProps & { style?: StyleProp<ViewStyle> }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const habilidades = useCoresDeHabilidade();
   const { modo } = usePreferencias();
@@ -66,6 +77,7 @@ export function VitrineDoRobo({ legenda, pecas, robo, style }: VitrineDoRoboProp
 
 /** Figma: Patente de inventor (Ateliê). Borda na cor da habilidade e selo-estrela; bloqueada, tracejado com cadeado. */
 export function Patente(props: PatenteProps & { style?: StyleProp<ViewStyle> }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const habilidades = useCoresDeHabilidade();
   if (props.estado === "bloqueada") {
@@ -97,7 +109,9 @@ const PAGINA = { family: "title", size: 15, weight: 500, lineHeight: 1.2 } as co
 
 /** Figma: Manual técnico (Laboratório). Planta em grade de 12 px; bloqueada, tracejado sem fundo. */
 export function PaginaDoManual({ habilidade, nivel, aberta, style }: PaginaDoManualProps & { style?: StyleProp<ViewStyle> }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
+  const enfeite = useEnfeite();
   const grade = `grade-${useId().replace(/:/g, "")}`;
   const etiqueta = `MANUAL · ${HABILIDADES_DO_ROBO[habilidade].toUpperCase()} · NV ${nivel}`;
   const titulo = aberta ? NOMES_DOS_NIVEIS[habilidade][nivel] : "Página bloqueada";
@@ -105,14 +119,14 @@ export function PaginaDoManual({ habilidade, nivel, aberta, style }: PaginaDoMan
     <View accessible accessibilityLabel={`Manual · ${HABILIDADES_DO_ROBO[habilidade]} · Nv ${nivel}: ${titulo}`}
       style={[styles.pagina, { borderColor: cores.borda }, aberta ? { backgroundColor: cores.superficie } : { borderStyle: "dashed" }, style]}>
       <View style={[styles.planta, aberta && { backgroundColor: cores.marcaSuave }]}>
-        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+        {enfeite && <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
           <Defs>
             <Pattern id={grade} width={12} height={12} patternUnits="userSpaceOnUse">
               <Path d="M12 0V12M0 12H12" stroke={comAlfa(cores.marca, 0.12)} strokeWidth={1} />
             </Pattern>
           </Defs>
           <Rect width="100%" height="100%" fill={`url(#${grade})`} />
-        </Svg>
+        </Svg>}
         <Icone nome={aberta ? ICONES_DAS_PECAS[habilidade] : "cadeado"} tamanho={70} />
       </View>
       <Texto papel="etiqueta" cor="textoSuave">{etiqueta}</Texto>
@@ -123,16 +137,18 @@ export function PaginaDoManual({ habilidade, nivel, aberta, style }: PaginaDoMan
 
 /** Figma: Peça rara. Fundo em degradê aurora (lavanda → aqua → rosa); bloqueada, tracejado e cadeado. */
 export function PecaRara({ peca, ganha, style }: PecaRaraProps & { style?: StyleProp<ViewStyle> }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const habilidades = useCoresDeHabilidade();
   const { modo } = usePreferencias();
+  const enfeite = useEnfeite();
   const atelie = modo === "atelie";
   const aurora = `aurora-${useId().replace(/:/g, "")}`;
   const { nome, criterio, icone } = PECAS_RARAS[peca];
   return (
     <View accessible accessibilityLabel={`Peça rara${ganha ? "" : " ainda por ganhar"}: ${nome}. ${criterio}`}
-      style={[styles.rara, { borderColor: cores.borda, borderRadius: atelie ? 16 : 10 }, !ganha && styles.guardada, style]}>
-      {ganha && (
+      style={[styles.rara, { borderColor: cores.borda, borderRadius: atelie ? 16 : 10 }, ganha && !enfeite && { backgroundColor: cores.marcaSuave }, !ganha && styles.guardada, style]}>
+      {ganha && enfeite && (
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
           <Defs>
             <LinearGradient id={aurora} x1="0" y1="0" x2="0.35" y2="1">
@@ -155,6 +171,7 @@ export function PecaRara({ peca, ganha, style }: PecaRaraProps & { style?: Style
 
 /** Figma: Selo de família. Conquista coletiva, sem comparar irmãos: anel tracejado rosa. */
 export function SeloDeFamilia({ titulo, descricao, ganho, style }: SeloDeFamiliaProps & { style?: StyleProp<ViewStyle> }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const rosa = useCoresDeHabilidade().autocuidado;
   return (
@@ -169,7 +186,7 @@ export function SeloDeFamilia({ titulo, descricao, ganho, style }: SeloDeFamilia
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   vitrine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing[5], padding: spacing[5], borderWidth: 1 },
   moldura: { alignItems: "center", gap: 6, padding: 14, flexGrow: 1, flexBasis: 180 },
   pecas: { flexGrow: 999, flexBasis: 240, gap: 10 },

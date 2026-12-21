@@ -239,6 +239,17 @@
   border-radius: 16px;
 }
 
+/* Alto contraste e baixo estímulo: sem aurora e sem grade */
+:global([data-contraste="alto"]) .planta,
+:global([data-baixo-estimulo="true"]) .planta {
+  background-image: none;
+}
+
+:global([data-contraste="alto"]) .rara,
+:global([data-baixo-estimulo="true"]) .rara {
+  background: var(--cor-marca-suave);
+}
+
 .rara.guardada {
   border-style: dashed;
   background: none;

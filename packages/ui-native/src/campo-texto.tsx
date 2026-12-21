@@ -4,6 +4,7 @@ import { minTouchTarget, spacing } from "@taskbot/design-tokens";
 import { useAnelDeFoco } from "./estilos";
 import { Texto, useEstiloDeTexto } from "./texto";
 import { useTokens } from "./preferencias";
+import { useEstilos } from "./espacamento";
 
 export interface CampoTextoProps extends Omit<TextInputProps, "style"> {
   rotulo: string;
@@ -15,6 +16,7 @@ export interface CampoTextoProps extends Omit<TextInputProps, "style"> {
 
 /** Campo de texto com rótulo, como o `CampoTexto` da web (Figma: Formulários e feedback). */
 export function CampoTexto({ rotulo, dica, erro, onFocus, onBlur, ...props }: CampoTextoProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const foco = useAnelDeFoco(cores);
   const [focado, setFocado] = useState(false);
@@ -60,7 +62,7 @@ export function CampoTexto({ rotulo, dica, erro, onFocus, onBlur, ...props }: Ca
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   campo: { gap: spacing[1] },
   caixa: { minHeight: minTouchTarget, paddingVertical: spacing[3], paddingHorizontal: spacing[3] + 2, borderWidth: 1.5, borderRadius: 8 },
 });

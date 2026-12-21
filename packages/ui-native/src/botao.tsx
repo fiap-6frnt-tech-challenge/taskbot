@@ -6,6 +6,7 @@ import { fundoPressionado, sombra, useAnelDeFoco } from "./estilos";
 import { TamanhoDoIcone } from "./icone";
 import { usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 export type EstiloBotao = "primario" | "suave" | "fantasma" | "neutro";
 export type TamanhoBotao = "mini" | "padrao" | "grande";
@@ -22,6 +23,9 @@ export interface BotaoProps extends Omit<PressableProps, "children" | "style"> {
   /** O botão ocupa a largura do texto; `{ alignSelf: "stretch" }` estica. */
   style?: StyleProp<ViewStyle>;
 }
+
+/** O app liga aqui o clique mecânico dos botões, que segue os sons da criança. Sem provedor, nada toca. */
+export const SomDoToque = createContext<(() => void) | undefined>(undefined);
 
 /** Quem contém os botões pode esticá-los (o diálogo empilha as ações no celular). */
 export const BotaoCheio = createContext(false);
@@ -56,10 +60,12 @@ export function Botao({
   style,
   ...props
 }: BotaoProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo, contraste } = usePreferencias();
   const foco = useAnelDeFoco(cores);
   const cheio = useContext(BotaoCheio);
+  const somDoToque = useContext(SomDoToque);
   const desabilitado = !!disabled;
   const altura = buttonHeights[tamanho];
   const folga = Math.max(0, (minTouchTarget - altura) / 2);
@@ -85,7 +91,10 @@ export function Botao({
       aria-disabled={desabilitado || carregando}
       aria-busy={carregando}
       disabled={desabilitado}
-      onPress={carregando ? undefined : onPress}
+      onPress={carregando || !onPress ? undefined : (evento) => {
+        somDoToque?.();
+        onPress(evento);
+      }}
       onFocus={foco.onFocus}
       onBlur={foco.onBlur}
       hitSlop={folga > 0 ? { top: folga, bottom: folga } : undefined}
@@ -127,7 +136,7 @@ export function Botao({
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   botao: {
     alignItems: "center",
     justifyContent: "center",

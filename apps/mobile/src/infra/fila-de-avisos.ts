@@ -1,7 +1,9 @@
+import type { SoundName } from '@taskbot/design-tokens';
 import type { TaskOccurrence } from '@taskbot/domain';
 import type { TipoAviso } from '@taskbot/ui-native';
 
-export type AvisoDaCrianca = { id: string; texto: string; tipo: TipoAviso };
+/** O som, quando houver, toca junto: o aviso é o equivalente visual dele. */
+export type AvisoDaCrianca = { id: string; texto: string; tipo: TipoAviso; som?: SoundName };
 export type FilaDeAvisos = { emFoco: boolean; avisos: AvisoDaCrianca[] };
 
 export type AcaoDaFila =
@@ -30,7 +32,7 @@ export function avisosDeDecisoes(
     const anterior = porId.get(ocorrencia.id);
     if (!anterior || anterior.status === ocorrencia.status) return [];
     if (ocorrencia.status === 'feita' && ocorrencia.approvedBy) {
-      return [{ tipo: 'sucesso' as const, texto: `${ocorrencia.title}: tarefa aprovada!` }];
+      return [{ tipo: 'sucesso' as const, texto: `${ocorrencia.title}: tarefa aprovada!`, som: 'bipeAprovado' as const }];
     }
     if (ocorrencia.status === 'em_revisao') {
       return [{ tipo: 'informacao' as const, texto: `${ocorrencia.title}: seu responsável quer ver com você.` }];

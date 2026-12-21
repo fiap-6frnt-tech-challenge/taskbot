@@ -5,6 +5,7 @@ import { BotaoCheio } from "./botao";
 import { Cartao } from "./cartao";
 import { usePreferencias } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 export interface DialogoProps {
   aberto: boolean;
@@ -43,6 +44,7 @@ const SOBRELINHA = { family: "body", size: 12, weight: 700, lineHeight: 1.33, le
  * leitor de tela começa pelo título. Ateliê centralizado; Laboratório e pais alinhados à esquerda.
  */
 export function Dialogo({ aberto, onFechar, titulo, sobrelinha, ilustracao, children, acoes }: DialogoProps) {
+  const styles = useEstilos(estilos);
   const { modo, animar } = usePreferencias();
   const { width } = useWindowDimensions();
   const tituloRef = useRef<ComponentRef<typeof Text>>(null);
@@ -101,7 +103,7 @@ export function Dialogo({ aberto, onFechar, titulo, sobrelinha, ilustracao, chil
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   fundo: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.4)" },
   centro: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: spacing[4] },
   dialogo: { width: "100%", gap: spacing[3] },

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo, type ReactNode } from 'react';
 
 import { container } from './container';
+import { useSessao } from './sessao';
 
 /** Preferências do perfil (domínio) no formato do Design System (atributos `data-*` da web). */
 export function preferenciasDoPerfil(preferencias: AccessibilityPreferences, modo: InterfaceMode): Preferencias {
@@ -24,6 +25,13 @@ export function chaveDoMeuDia(childId: ChildId) {
 
 export function useMeuDia(childId: ChildId) {
   return useQuery({ queryKey: chaveDoMeuDia(childId), queryFn: () => getMyDay(container.deps, { childId }) });
+}
+
+/** O Meu dia da criança da sessão, para o que fica acima das rotas (sons e transições). Sem criança, nada. */
+export function useMeuDiaDaSessao() {
+  const { papel } = useSessao();
+  const childId = papel.tipo === 'crianca' ? papel.childId : '';
+  return useQuery({ queryKey: chaveDoMeuDia(childId), queryFn: () => getMyDay(container.deps, { childId }), enabled: !!childId }).data;
 }
 
 /**

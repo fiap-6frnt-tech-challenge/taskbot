@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import {
   Botao, Cartao, ContadorDePecas, Dialogo, EstadoDaTela, Esqueleto, Icone, Selo, Texto,
-  useCoresDeHabilidade, useTokens,
+  useCoresDeHabilidade, useEstilos, useTokens,
 } from '@taskbot/ui-native';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -16,6 +16,7 @@ import { container } from '@/infra/container';
 import { useMeuDia } from '@/infra/preferencias-da-crianca';
 import { useCriancaDaSessao } from '@/infra/sessao';
 import { useTempoRealDaLoja } from '@/infra/tempo-real';
+import { Aurora } from '@/shared/components/aurora';
 import { PedidoDeAjuda } from '@/shared/components/pedido-de-ajuda';
 import { LARGURA_MAXIMA } from '@/shared/layout';
 import { icone } from '@/shared/textos';
@@ -30,6 +31,7 @@ const TITULO = {
 const ERRO_DE_CONEXAO = 'Não deu para enviar agora. Confira a internet e tente de novo.';
 
 export function LojaScreen() {
+  const styles = useEstilos(estilos);
   const childId = useCriancaDaSessao();
   const consultas = useQueryClient();
   const { avisar } = useAvisosDaCrianca();
@@ -121,6 +123,7 @@ export function LojaScreen() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
+      <Aurora simples={simples} />
       <View style={styles.tela}>
         <ScrollView
           refreshControl={<RefreshControl refreshing={atualizando} onRefresh={() => void atualizar()} />}
@@ -190,6 +193,7 @@ export function LojaScreen() {
 function CartaoDaExperiencia({ item, disponivel, style, onPedir }: {
   item: ShopItem; disponivel: number; style: StyleProp<ViewStyle>; onPedir: () => void;
 }) {
+  const styles = useEstilos(estilos);
   const { reward, awaiting, missing } = item;
   return (
     <Cartao style={[styles.cartao, style]}>
@@ -215,6 +219,7 @@ function CartaoDaExperiencia({ item, disponivel, style, onPedir }: {
 }
 
 function BarraDePecas({ tem, custo }: { tem: number; custo: number }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   // O rosa da barra no Figma (`--s-rosa`) é a cor forte de Autocuidado
   const rosa = useCoresDeHabilidade().autocuidado.forte;
@@ -228,6 +233,7 @@ function BarraDePecas({ tem, custo }: { tem: number; custo: number }) {
 }
 
 function MeusPedidos({ loja, onCancelar }: { loja: Shop; onCancelar: (pedido: ShopOrder) => void }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   return (
     <Cartao style={styles.pedidos}>
@@ -261,7 +267,7 @@ function MeusPedidos({ loja, onCancelar }: { loja: Shop; onCancelar: (pedido: Sh
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   tela: { flex: 1 },
   conteudo: { padding: spacing[4], gap: spacing[5], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
   comAjuda: { paddingBottom: 100 },

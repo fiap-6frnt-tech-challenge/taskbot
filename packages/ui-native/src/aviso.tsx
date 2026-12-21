@@ -5,6 +5,7 @@ import { fundoPressionado, sombra, useAnelDeFoco } from "./estilos";
 import { Icone, type NomeIcone } from "./icone";
 import { usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 export type TipoAviso = "sucesso" | "informacao" | "enviado" | "ajuda" | "erro";
 
@@ -48,6 +49,7 @@ function useLeitorDeTela(): boolean {
  * No app, fica acima das abas (`AreaDeAvisos`).
  */
 export function Aviso({ tipo = "informacao", children, onFechar, acao, duracao = 5000 }: AvisoProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const leitorDeTela = useLeitorDeTela();
@@ -116,6 +118,7 @@ export function Aviso({ tipo = "informacao", children, onFechar, acao, duracao =
 
 /** Pilha de avisos no pé da tela, acima das abas. Não bloqueia toques no que está atrás. */
 export function AreaDeAvisos({ children }: { children: ReactNode }) {
+  const styles = useEstilos(estilos);
   return (
     <View pointerEvents="box-none" style={styles.area}>
       {children}
@@ -123,7 +126,7 @@ export function AreaDeAvisos({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   area: { position: "absolute", left: spacing[4], right: spacing[4], bottom: spacing[4], alignItems: "center", gap: spacing[3] },
   aviso: {
     flexDirection: "row",

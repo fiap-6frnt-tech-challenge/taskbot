@@ -1,13 +1,12 @@
-import { getCelebration, ledgerKey, markAchievementSeen, soundsEnabled, type EarnedAchievement } from '@taskbot/domain';
+import { getCelebration, ledgerKey, markAchievementSeen, type EarnedAchievement } from '@taskbot/domain';
 import { animations } from '@taskbot/design-tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useRouter } from 'expo-router';
 import {
-  Botao, Carimbo, Dialogo, Icone, ICONES_DAS_PECAS, PECAS_RARAS, Texto, useCoresDeHabilidade, usePreferencias, useTokens,
+  Botao, Carimbo, Dialogo, Icone, ICONES_DAS_PECAS, PECAS_RARAS, Texto, useCoresDeHabilidade, useEstilos, usePreferencias, useTokens,
   type NomeIcone,
 } from '@taskbot/ui-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -16,6 +15,7 @@ import { useAvisosDaCrianca } from '@/infra/avisos-da-crianca';
 import { chaveDaOficina } from '@/infra/consultas';
 import { container } from '@/infra/container';
 import { useMeuDia } from '@/infra/preferencias-da-crianca';
+import { useSom } from '@/infra/sons';
 import { useTempoRealDaOficina } from '@/infra/tempo-real';
 import { nomeDaConquista } from './textos';
 
@@ -23,6 +23,8 @@ const ENCAIXE_MS = animations.pecaEncaixando.durationMs as number;
 const FAISCAS_MS = animations.subidaDeNivel.durationMs as number;
 const BRILHO_MS = animations.brilhoCheck.durationMs as number;
 const nativo = Platform.OS !== 'web';
+// O "clac" dura 0,24 s; a melodia entra logo depois, junto das faíscas
+const MELODIA_APOS_MS = 300;
 
 const chaveDosBonus = (childId: string) => `taskbot:bonus-celebrados:${childId}`;
 
@@ -41,26 +43,20 @@ function iconeDaConquista(conquista: EarnedAchievement): NomeIcone {
 }
 
 export function Celebracao({ childId }: { childId: string }) {
+  const styles = useEstilos(estilos);
   const { modo } = usePreferencias();
   const atelie = modo === 'atelie';
   const router = useRouter();
   const consultas = useQueryClient();
   const { avisar } = useAvisosDaCrianca();
   const { data: dia } = useMeuDia(childId);
-  const melodia = useAudioPlayer(require('@/assets/audio/melodia-nivel.wav'));
+  const tocar = useSom();
   const chave = [...chaveDaOficina(childId), 'celebracao'];
   const { data } = useQuery({ queryKey: chave, queryFn: () => getCelebration(container.deps, { childId }) });
   const [lista, setLista] = useState<EarnedAchievement[]>([]);
   const celebradas = useRef(new Set<string>());
 
   useTempoRealDaOficina(dia?.child.familyId, childId);
-
-  const tocar = useCallback((player: AudioPlayer) => {
-    const config = dia?.child.preferences;
-    if (!atelie || !config || !soundsEnabled(config)) return;
-    player.volume = Math.max(0, Math.min(1, config.soundVolume));
-    void player.seekTo(0).then(() => player.play()).catch(() => undefined);
-  }, [atelie, dia?.child.preferences]);
 
   useEffect(() => {
     if (!data) return;
@@ -71,7 +67,8 @@ export function Celebracao({ childId }: { childId: string }) {
       void markAchievementSeen(container.deps, { childId, keys: novas.map((a) => a.key) })
         .then(() => consultas.invalidateQueries({ queryKey: chaveDaOficina(childId) }))
         .catch(() => undefined);
-      tocar(melodia);
+      tocar('encaixe');
+      if (novas.some((a) => a.kind === 'nivel')) setTimeout(() => tocar('melodiaNivel'), MELODIA_APOS_MS);
     }
     const vistos = bonusCelebrados(childId);
     const bonus = data.bonuses.filter((b) => !vistos.includes(ledgerKey(b)));
@@ -79,7 +76,7 @@ export function Celebracao({ childId }: { childId: string }) {
       armazenamento?.setItem(chaveDosBonus(childId), JSON.stringify([...vistos, ...bonus.map(ledgerKey)].slice(-20)));
       bonus.forEach((b) => avisar({ tipo: 'sucesso', texto: `Bônus de constância: +${b.amount} peças` }));
     }
-  }, [data, childId, consultas, tocar, melodia, avisar]);
+  }, [data, childId, consultas, tocar, avisar]);
 
   const fechar = () => setLista([]);
   const varias = lista.length > 1;
@@ -106,6 +103,7 @@ export function Celebracao({ childId }: { childId: string }) {
 }
 
 function Encaixe({ icone }: { icone: NomeIcone }) {
+  const styles = useEstilos(estilos);
   const { modo, animar } = usePreferencias();
   const cores = useTokens();
   const ciano = useCoresDeHabilidade().organizacao.forte;
@@ -162,7 +160,7 @@ function Encaixe({ icone }: { icone: NomeIcone }) {
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   centro: { textAlign: 'center' },
   palco: { width: 160, height: 140, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   halo: { position: 'absolute', width: 120, height: 120, borderRadius: 60 },

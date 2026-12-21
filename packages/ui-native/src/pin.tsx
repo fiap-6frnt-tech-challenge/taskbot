@@ -4,6 +4,7 @@ import { fundoPressionado, useAnelDeFoco } from "./estilos";
 import { descricaoDoPin, mensagemDoPin, type EstadoPin } from "./pin-mensagem";
 import { usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 export { MENSAGENS_DO_PIN, mensagemDoPin, type EstadoPin } from "./pin-mensagem";
 
@@ -24,6 +25,7 @@ export interface CampoDePinProps {
  * Sem tempo limite: nada se apaga sozinho. Use com o `TecladoNumerico`.
  */
 export function CampoDePin({ valor, estado = "digitando", mensagem, digitos = 4 }: CampoDePinProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const digitados = Math.min(valor.length, digitos);
   const tom = estado === "erro" ? cores.ajuda : estado === "confirmado" ? cores.feito : undefined;
@@ -78,6 +80,7 @@ const LINHAS = [
 ] as const;
 
 function Tecla({ rotulo, desabilitado, onPress }: { rotulo: string; desabilitado?: boolean; onPress: () => void }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const foco = useAnelDeFoco(cores);
@@ -105,6 +108,7 @@ function Tecla({ rotulo, desabilitado, onPress }: { rotulo: string; desabilitado
 
 /** Teclado numérico de 3 colunas com teclas de 88 × 72 px (o Figma pede no mínimo 72 px). */
 export function TecladoNumerico({ onDigito, onApagar, desabilitado }: TecladoNumericoProps) {
+  const styles = useEstilos(estilos);
   return (
     <View style={styles.teclado}>
       {LINHAS.map((linha, i) => (
@@ -123,7 +127,7 @@ export function TecladoNumerico({ onDigito, onApagar, desabilitado }: TecladoNum
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   campo: { alignItems: "center", gap: spacing[3] },
   caixas: { flexDirection: "row", gap: 14 },
   caixa: { width: 60, height: 68, alignItems: "center", justifyContent: "center", borderWidth: 2.5, borderRadius: 18 },

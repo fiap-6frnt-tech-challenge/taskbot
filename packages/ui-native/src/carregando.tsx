@@ -4,6 +4,7 @@ import { pillRadius, radius, spacing } from "@taskbot/design-tokens";
 import { comAlfa, sombra } from "./estilos";
 import { usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 const usarDriverNativo = Platform.OS !== "web";
 
@@ -50,6 +51,7 @@ export function Giro({ cor, tamanho = 24 }: { cor?: string; tamanho?: number }) 
 
 /** "Carregando…" com o indicador, numa pílula. O leitor de tela anuncia ao aparecer. */
 export function Indicador() {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   return (
     <View
@@ -82,6 +84,7 @@ function Bloco({ brilho, largura, altura, raio }: { brilho: Animated.Value; larg
  * de tela anuncia (os blocos ficam escondidos dele).
  */
 export function Esqueleto({ variante = "lista", linhas = 3 }: { variante?: VarianteEsqueleto; linhas?: number }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo, animar } = usePreferencias();
   const brilho = useRef(new Animated.Value(0)).current;
@@ -147,7 +150,7 @@ export function Esqueleto({ variante = "lista", linhas = 3 }: { variante?: Varia
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   indicador: {
     flexDirection: "row",
     alignItems: "center",
