@@ -6,6 +6,8 @@ export * from "./aviso";
 export * from "./estado-da-tela";
 export * from "./icone";
 export * from "./mascote";
+export * from "./conquistas";
+export * from "./cartoes-de-conquista";
 export * from "./campo-de-pin";
 export * from "./rotina";
 export * from "./cartao-de-tarefa";

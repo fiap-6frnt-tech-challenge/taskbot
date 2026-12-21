@@ -18,7 +18,6 @@ export default function LayoutDaCrianca() {
   );
 }
 
-// Oficina e Loja entram como abas no S3-09 e no S3-04.
 function AbasDaCrianca({ childId }: { childId: string }) {
   const { data: dia } = useMeuDia(childId);
   const abas: Aba[] = [{
@@ -27,6 +26,18 @@ function AbasDaCrianca({ childId }: { childId: string }) {
     rotulo: 'Meu dia',
     icone: require('@/assets/images/tabIcons/home.png'),
     contador: dia ? contarTarefasDoDia(dia) : undefined,
+  }, {
+    name: 'oficina',
+    href: '/oficina',
+    rotulo: dia?.mode === 'laboratorio' ? 'Habilidades' : 'Oficina',
+    // Figma: robô na Oficina do Ateliê, engrenagem em Habilidades do Laboratório
+    icone: dia?.mode === 'laboratorio' ? require('@/assets/images/tabIcons/habilidades.png') : require('@/assets/images/tabIcons/oficina.png'),
+  }, {
+    name: 'loja',
+    href: '/loja',
+    rotulo: 'Loja',
+    // Figma: presente no Ateliê, ingresso no Laboratório
+    icone: dia?.mode === 'laboratorio' ? require('@/assets/images/tabIcons/loja-laboratorio.png') : require('@/assets/images/tabIcons/loja.png'),
   }];
   return <AppTabs abas={abas} />;
 }

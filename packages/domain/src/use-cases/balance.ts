@@ -1,4 +1,4 @@
-import { computeBalance, type Balance, type ChildId, type LedgerKind } from "../entities";
+import { computeBalance, type Balance, type ChildId, type LedgerEntry, type LedgerKind, type Redemption } from "../entities";
 import type { LedgerRepository, RedemptionRepository } from "../ports";
 import { toIsoDate } from "./dates";
 
@@ -8,10 +8,14 @@ export interface BalanceDeps {
 }
 
 /** Saldo (soma do extrato), reservado (pedidos aguardando) e disponível. */
-export async function getBalance(deps: BalanceDeps, input: { childId: ChildId }): Promise<Balance> {
-  const [entries, redemptions] = await Promise.all([deps.ledger.listByChild(input.childId), deps.redemptions.listByChild(input.childId)]);
+export function balanceOf(entries: LedgerEntry[], redemptions: Redemption[]): Balance {
   const reserved = redemptions.filter((r) => r.status === "aguardando").reduce((sum, r) => sum + r.cost, 0);
   return computeBalance(entries, reserved);
+}
+
+export async function getBalance(deps: BalanceDeps, input: { childId: ChildId }): Promise<Balance> {
+  const [entries, redemptions] = await Promise.all([deps.ledger.listByChild(input.childId), deps.redemptions.listByChild(input.childId)]);
+  return balanceOf(entries, redemptions);
 }
 
 export interface StatementLine {

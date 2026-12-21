@@ -6,10 +6,10 @@ import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias
 import { Texto } from "./texto";
 import type { StatusTarefa } from "@taskbot/ui/rotina";
 
-type Tom = "neutro" | "marca" | "feito" | "aguardando" | "ajuda" | "peca";
+export type TomDoSelo = "neutro" | "marca" | "feito" | "aguardando" | "ajuda" | "peca";
 
 // Os mesmos símbolos, textos e tons do SeloStatus da web
-const SELOS: Record<StatusTarefa, { texto: string; simbolo?: string; tom: Tom }> = {
+const SELOS: Record<StatusTarefa, { texto: string; simbolo?: string; tom: TomDoSelo }> = {
   feita: { texto: "Feito", simbolo: "✓", tom: "feito" },
   aguardando: { texto: "Aguardando confirmação", simbolo: "⏳︎", tom: "aguardando" },
   a_fazer: { texto: "A fazer", tom: "neutro" },
@@ -22,7 +22,7 @@ const SELOS: Record<StatusTarefa, { texto: string; simbolo?: string; tom: Tom }>
   nao_realizada: { texto: "Não realizada", simbolo: "○", tom: "neutro" },
 };
 
-const TONS: Record<Tom, { fundo: keyof SemanticColors; texto: keyof SemanticColors }> = {
+const TONS: Record<TomDoSelo, { fundo: keyof SemanticColors; texto: keyof SemanticColors }> = {
   neutro: { fundo: "superficie2", texto: "textoSuave" },
   marca: { fundo: "marcaSuave", texto: "texto" },
   feito: { fundo: "feitoSuave", texto: "feito" },
@@ -32,7 +32,7 @@ const TONS: Record<Tom, { fundo: keyof SemanticColors; texto: keyof SemanticColo
 };
 
 /** Pílula com símbolo e texto. O leitor de tela lê só o texto. */
-function Selo({ tom, simbolo, texto }: { tom: Tom; simbolo?: string; texto: string }) {
+function Pilula({ tom, simbolo, texto }: { tom: TomDoSelo; simbolo?: string; texto: string }) {
   const cores = useTokens();
   const { modo } = usePreferencias();
   const { fundo, texto: corDoTexto } = TONS[tom];
@@ -51,19 +51,24 @@ function Selo({ tom, simbolo, texto }: { tom: Tom; simbolo?: string; texto: stri
   );
 }
 
+/** Mesmo nome e props do `Selo` de @taskbot/ui, para estados curtos (ex.: "20 peças", "Combinado"). */
+export function Selo({ tom = "neutro", simbolo, children }: { tom?: TomDoSelo; simbolo?: string; children: string }) {
+  return <Pilula tom={tom} simbolo={simbolo} texto={children} />;
+}
+
 /** `texto` troca o padrão (ex.: "Adiada para sex"). */
 export function SeloStatus({ status, texto }: { status: StatusTarefa; texto?: string }) {
   const selo = SELOS[status];
-  return <Selo tom={selo.tom} simbolo={selo.simbolo} texto={texto ?? selo.texto} />;
+  return <Pilula tom={selo.tom} simbolo={selo.simbolo} texto={texto ?? selo.texto} />;
 }
 
 export function SeloDeAjuda() {
-  return <Selo tom="ajuda" texto="Pediu ajuda" />;
+  return <Pilula tom="ajuda" texto="Pediu ajuda" />;
 }
 
 /** Peças ganhas ("+1 peça"). */
 export function SeloPeca({ quantidade }: { quantidade: number }) {
-  return <Selo tom="peca" texto={`+${quantidade} ${quantidade === 1 ? "peça" : "peças"}`} />;
+  return <Pilula tom="peca" texto={`+${quantidade} ${quantidade === 1 ? "peça" : "peças"}`} />;
 }
 
 const HABILIDADES: Record<SkillColorKey, { nome: string; icone: NomeIcone }> = {
@@ -91,12 +96,13 @@ export function EtiquetaHabilidade({ habilidade }: { habilidade: SkillColorKey }
   );
 }
 
-export type TipoCarimbo = "enviado" | "concluido" | "aprovado";
+export type TipoCarimbo = "enviado" | "concluido" | "aprovado" | "desbloqueado";
 
 const CARIMBOS: Record<TipoCarimbo, { texto: string; contorno: keyof SemanticColors; cor: keyof SemanticColors }> = {
   enviado: { texto: "Enviado", contorno: "aguardando", cor: "texto" },
   concluido: { texto: "Concluído", contorno: "feito", cor: "feito" },
   aprovado: { texto: "Aprovado", contorno: "feito", cor: "feito" },
+  desbloqueado: { texto: "Desbloqueado", contorno: "feito", cor: "feito" },
 };
 
 const duracaoDoCarimbo = animations.carimbo.durationMs as { atelie: number; laboratorio: number };

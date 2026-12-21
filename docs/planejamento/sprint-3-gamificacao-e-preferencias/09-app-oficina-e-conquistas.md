@@ -48,9 +48,34 @@ Os níveis, os nomes, as conquistas e a representação por idade estão no [ADR
 
 ## Validação
 
-- [ ] Cenário "Gamificação": aprovação na web → peça e evolução no app → celebração da patente nova
-- [ ] A celebração aparece uma vez; abrir o Meu dia de novo não repete (G10 da [gamificação](../../gamificacao.md#g10--a-conquista-celebra-uma-vez-e-sobrevive-à-troca-de-interface))
-- [ ] Desfazer a aprovação depois da celebração mantém a patente e o nível da peça (G4)
-- [ ] Lia no Laboratório vê as mesmas conquistas como páginas do manual ("5 de 16 páginas" no G10)
-- [ ] Nenhuma animação passa das durações aprovadas; nada pisca mais de 3 vezes por segundo
-- [ ] TalkBack descreve o robô e cada conquista
+- [x] Cenário "Gamificação": aprovação na web → peça e evolução no app → celebração da patente nova
+- [x] A celebração aparece uma vez; abrir o Meu dia de novo não repete (G10 da [gamificação](../../gamificacao.md#g10--a-conquista-celebra-uma-vez-e-sobrevive-à-troca-de-interface))
+- [x] Desfazer a aprovação depois da celebração mantém a patente e o nível da peça (G4)
+- [x] Lia no Laboratório vê as mesmas conquistas como páginas do manual ("5 de 16 páginas" no G10)
+- [x] Nenhuma animação passa das durações aprovadas; nada pisca mais de 3 vezes por segundo
+- [ ] TalkBack descreve o robô e cada conquista (no navegador, só os nomes acessíveis e o axe; falta um aparelho ou emulador com TalkBack)
+
+## Cuidados
+
+- **Dados:** entraram os casos de uso `getWorkshop` e `getCelebration` no domínio, com testes em `packages/domain/test/oficina.test.ts`. As conquistas vêm na ordem em que foram ganhas, e só as de nível são numeradas ("Patente Nº 001"). `pendingSeals` traz as experiências ativas que viram selo de família e ainda não viraram.
+- **Mascote:** o desenho segue o estágio geral (`mascotStage`), com as 4 variantes do Figma e a "4 Turbo com peças raras". As peças raras são camadas recortadas dessa variante e aparecem em qualquer estágio. A cor do corpo troca só a cabeça: a lente lavanda dos óculos aurora fica como está.
+- **Ordem das peças:** a vitrine e o texto alternativo começam pela Hélice, como no Figma e nesta task. A árvore do Laboratório começa por Autocuidado, como na tela Habilidades do Figma.
+- **Bloqueadas:** em vez de 12 patentes e 16 páginas vazias, aparece só o próximo nível de cada peça (até 4 "Patente secreta" ou "Página bloqueada"). A contagem ("8 de 12 patentes", "5 de 16 páginas") mostra o total.
+- **Laboratório:** a tela Habilidades também mostra as peças raras e os selos de família, que o Figma só põe na Oficina, para nada sumir quando a interface muda.
+- **Celebração:** no Meu dia, pelo tempo real (`useTempoRealDaOficina`, em `task_completions` e `redemptions`). O `markAchievementSeen` roda quando o diálogo abre. No Ateliê, a peça encaixa em 700 ms, 4 faíscas giram 90° em 800 ms, e a melodia (`melodia-nivel.wav`, 0,89 s) toca se os sons estão ligados. No Laboratório, só o brilho (2 pulsos em 1,6 s) e o carimbo "Desbloqueado", que não existe no Figma e entrou no `Carimbo` da web e do nativo. Com baixo estímulo ou movimento reduzido, a celebração fica parada, sem faíscas e sem som.
+- **Bônus de constância:** entra na fila de avisos ("Bônus de constância: +5 peças"), depois de "tarefa aprovada!". O aparelho guarda quais bônus já mostrou. Um Desfazer que estorna o bônus o tira da celebração. Se o responsável aprovar de novo, o bônus volta e aparece outra vez.
+- **Aba:** "Oficina" com o robô no Ateliê e "Habilidades" com a engrenagem no Laboratório, entre Meu dia e Loja, como no Figma.
+- **Medidas:** a patente tem 260 px no Figma; no app, ela cresce até 360 px para o título não quebrar tanto no celular. Em 640 px ou mais, "Como cresce", peças raras e selos ficam em duas colunas.
+- **Rolagem focável:** a Oficina não tem botões, e o axe acusava `scrollable-region-focusable`. A rolagem da tela recebe foco pelo teclado.
+- **Design System:** os componentes estão no `@taskbot/ui` (web, para o acompanhamento da S3-05) e no `@taskbot/ui-native`, com props e textos em `@taskbot/ui/conquistas`. Os ícones novos (hélice, braço, antena, núcleo, óculos e robô) vieram da página Ícones do Figma. As histórias estão em "Componentes/Conquistas" e "Nativos/Conquistas".
+- **Meu dia sem tempo real (já era assim):** o contador e o cartão da tarefa só mudam ao voltar para a aba ou puxar para atualizar. A celebração e a Oficina mudam na hora.
+- **Testado** contra o Supabase local, com Playwright no Expo web (390 e 1024 px). As aprovações e o Desfazer foram feitos pelas RPCs, como na web. Passaram:
+  - G1, G4 e G10 com Lia: a celebração chega em cerca de 2 s, sem recarregar;
+  - a melodia toca uma vez;
+  - Desfazer mantém "1 de 12 patentes" e a Hélice Montado, e aprovar de novo não celebra;
+  - no Laboratório, "5 de 16 páginas" e "Hélice · Organização · Nv 2 · Beta";
+  - Theo com duas conquistas juntas e o carimbo;
+  - a celebração parada e sem som no baixo estímulo.
+
+  O axe só acusa `document-title`, porque o Expo web não põe `<title>`, o que já acontecia antes.
+- **Falta testar:** TalkBack, o som e a animação num aparelho Android, e o Supabase hospedado (S3-00).

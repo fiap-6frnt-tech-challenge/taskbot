@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite";
-import { BarraDeEtapas, Carimbo, EtiquetaHabilidade, SeloPeca, SeloStatus, type StatusTarefa } from "@taskbot/ui-native";
+import { BarraDeEtapas, Carimbo, EtiquetaHabilidade, Selo, SeloPeca, SeloStatus, type StatusTarefa } from "@taskbot/ui-native";
 import { Coluna, comPreferencias, Linha } from "./nativo";
 
 const status: StatusTarefa[] = ["feita", "aguardando", "a_fazer", "em_andamento", "pausada", "pausada_ajuda", "em_revisao", "adiada", "cancelada", "nao_realizada"];
@@ -26,6 +26,10 @@ const selos = () => (
     ))}
     <SeloPeca quantidade={1} />
     <SeloPeca quantidade={3} />
+    <Selo tom="peca">20 peças</Selo>
+    <Selo tom="marca">vira selo de família</Selo>
+    <Selo tom="feito" simbolo="✓">Aprovada · combinar dia</Selo>
+    <Selo tom="peca" simbolo="★">Realizada</Selo>
   </Linha>
 );
 
@@ -54,6 +58,7 @@ const carimbos = () => (
     <Carimbo tipo="aprovado" />
     <Carimbo tipo="concluido" />
     <Carimbo tipo="enviado" />
+    <Carimbo tipo="desbloqueado" />
   </Linha>
 );
 

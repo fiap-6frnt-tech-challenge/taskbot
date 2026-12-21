@@ -1,0 +1,291 @@
+.robo {
+  display: block;
+  flex: none;
+  height: auto;
+}
+
+.vitrine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-5);
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-cartao);
+  background: var(--cor-superficie);
+}
+
+.moldura {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px;
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio-cartao);
+}
+
+:global([data-modo="atelie"]) .moldura {
+  border-color: transparent;
+  background: var(--cor-superficie-2);
+}
+
+.legenda {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+:global([data-modo="atelie"]) .legenda {
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.pecas {
+  display: flex;
+  flex: 999 1 240px;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nomeDaPeca {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+:global([data-modo="atelie"]) .nomeDaPeca {
+  font-weight: 700;
+}
+
+.soAtelie {
+  display: none;
+}
+
+:global([data-modo="atelie"]) .soAtelie {
+  display: block;
+}
+
+:global([data-modo="atelie"]) .foraDoAtelie {
+  display: none;
+}
+
+.pontos {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.ponto {
+  width: 21px;
+  height: 9px;
+  border-radius: 4px;
+  background: var(--cor-trilho);
+}
+
+.ponto.cheio {
+  background: var(--habilidade);
+}
+
+.patente {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 260px;
+  max-width: 100%;
+  min-height: 102px;
+  padding: 14px 50px 14px 80px;
+  border: 3px solid var(--habilidade);
+  border-radius: 20px;
+  background: var(--cor-superficie);
+}
+
+.patente p,
+.pagina p {
+  margin: 0;
+}
+
+.patente.bloqueada {
+  border: 2px dashed var(--cor-borda);
+  background: none;
+}
+
+.iconeDaPatente {
+  position: absolute;
+  top: 11px;
+  left: 10px;
+}
+
+.estrela {
+  position: absolute;
+  right: 13px;
+  bottom: 14px;
+}
+
+.sobrelinha {
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tituloDaPatente {
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.bloqueada .tituloDaPatente,
+.bloqueada .tituloDaPagina {
+  color: var(--cor-texto-suave);
+}
+
+.assinatura,
+.criterio {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+:global([data-modo="atelie"]) .assinatura,
+:global([data-modo="atelie"]) .criterio {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.pagina {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  width: 250px;
+  max-width: 100%;
+  padding: 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  background: var(--cor-superficie);
+}
+
+.pagina.bloqueada {
+  border-style: dashed;
+  background: none;
+}
+
+.planta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 104px;
+  border-radius: 8px;
+  background-color: var(--cor-marca-suave);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--cor-marca) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--cor-marca) 12%, transparent) 1px, transparent 1px);
+  background-size: 12px 12px;
+  background-position: -1px -1px;
+}
+
+.bloqueada .planta {
+  background-color: transparent;
+}
+
+.etiqueta {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.tituloDaPagina {
+  font-family: var(--fonte-titulo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.rara {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px 11px 11px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 10px;
+  background: linear-gradient(162deg, var(--habilidade-estudos-suave) 0%, var(--habilidade-organizacao-suave) 39%, var(--habilidade-autocuidado-suave) 71%);
+}
+
+:global([data-modo="atelie"]) .rara {
+  border-radius: 16px;
+}
+
+.rara.guardada {
+  border-style: dashed;
+  background: none;
+  opacity: 0.85;
+}
+
+.nomeDaRara {
+  display: block;
+  font-family: var(--fonte-titulo);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+:global([data-modo="atelie"]) .nomeDaRara {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.selo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 150px;
+  text-align: center;
+}
+
+.anel {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 102px;
+  height: 102px;
+  border: 3px dashed var(--cor-borda);
+  border-radius: 50%;
+}
+
+.anel.ganho {
+  border-color: var(--habilidade);
+  background: var(--habilidade-autocuidado-suave);
+}
+
+.tituloDoSelo {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}

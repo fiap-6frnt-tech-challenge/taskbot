@@ -14,12 +14,12 @@
 | 01 | ⏳ | Dados de demonstração e conta do avaliador | Dev 1 | 1 dia | P0 | ⬅ 00 | [01-dados-de-demonstracao.md](./01-dados-de-demonstracao.md) |
 | 02 | ⏳ | Entrega contínua: web, APK e keep-alive | Dev 1 | 1.5 dia | P0 | ⬅ 01 (variáveis) | [02-entrega-continua.md](./02-entrega-continua.md) |
 | 03 | ⏳ | Revisão de segurança e LGPD | Dev 1 | 1 dia | P0 | ✅ | [03-seguranca-e-lgpd.md](./03-seguranca-e-lgpd.md) |
-| 04 | ⏳ | App: Loja de trocas | Dev 1 | 1 dia | P0 | ✅ | [04-app-loja-de-trocas.md](./04-app-loja-de-trocas.md) |
+| 04 | 🟢 | App: Loja de trocas | Dev 1 | 1 dia | P0 | ✅ | [04-app-loja-de-trocas.md](./04-app-loja-de-trocas.md) |
 | 05 | 🟢 | Web: Recompensas, trocas e acompanhamento | Dev 2 | 1.5 dia | P0 | ✅ D24 | [05-web-recompensas-e-trocas.md](./05-web-recompensas-e-trocas.md) |
 | 06 | ⏳ | Web: Alertas e "Quem fez o quê" | Dev 2 | 1 dia | P0 | ✅ | [06-web-alertas-e-historico.md](./06-web-alertas-e-historico.md) |
 | 07 | ⏳ | Web: Preferências com prévia ao vivo | Dev 2 | 1 dia | P0 | ✅ | [07-web-preferencias.md](./07-web-preferencias.md) |
 | 08 | 🟢 | Web: área da criança mínima | Dev 2 | 1 dia | P0 | ⬅ 05–07 | [08-web-area-da-crianca.md](./08-web-area-da-crianca.md) |
-| 09 | ⏳ | App: Oficina, conquistas e mascote | Dev 3 | 2 dias | P0 | ✅ D24 | [09-app-oficina-e-conquistas.md](./09-app-oficina-e-conquistas.md) |
+| 09 | 🟢 | App: Oficina, conquistas e mascote | Dev 3 | 2 dias | P0 | ✅ D24 | [09-app-oficina-e-conquistas.md](./09-app-oficina-e-conquistas.md) |
 | 10 | ⏳ | App: preferências aplicadas, sons e baixo estímulo | Dev 3 | 1.5 dia | P0 | ✅ | [10-app-preferencias-aplicadas.md](./10-app-preferencias-aplicadas.md) |
 | 11 | ⏳ | Storybook: componentes nativos e estados | Dev 3 | 0.5 dia | P1 | ⬅ 09, 10 | [11-storybook-nativo.md](./11-storybook-nativo.md) |
 

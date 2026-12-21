@@ -1,3 +1,2 @@
-// Minha oficina e Habilidades (S3-09).
-// Rotas e outros módulos importam só deste index.ts, nunca dos arquivos internos.
-export {};
+export { Celebracao } from './celebracao';
+export { OficinaScreen } from './oficina-screen';

@@ -19,10 +19,11 @@ const todos = () => (
     <Carimbo tipo="aprovado" />
     <Carimbo tipo="concluido" />
     <Carimbo tipo="enviado" />
+    <Carimbo tipo="desbloqueado" />
   </div>
 );
 
-/** Aprovado (responsável), Concluído (automática) e Enviado (espera um responsável). */
+/** Aprovado (responsável), Concluído (automática), Enviado (espera um responsável) e Desbloqueado (conquista no Laboratório). */
 export const Atelie: Story = { render: todos, globals: { modo: "atelie" } };
 
 export const Laboratorio: Story = { render: todos, globals: { modo: "laboratorio" } };

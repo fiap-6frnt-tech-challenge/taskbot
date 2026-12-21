@@ -56,7 +56,7 @@ export function createAlertRepository(db: SupabaseClient): AlertRepository {
 
 let subscriptionSequence = 0;
 
-export type FamilyTable = "alerts" | "task_completions";
+export type FamilyTable = "alerts" | "task_completions" | "redemptions";
 
 export function subscribeToFamilyAlerts(db: SupabaseClient, familyId: string, invalidate: () => void, onError?: (error: Error) => void): () => void {
   return subscribeToFamilyChanges(db, familyId, ["alerts"], invalidate, onError);
