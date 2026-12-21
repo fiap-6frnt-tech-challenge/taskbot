@@ -27,3 +27,20 @@
   flex: none;
   height: auto;
 }
+
+/* Movimento e som: sobe e desce 7 px em 3,2 s, só no Ateliê; parado no baixo estímulo e com movimento reduzido */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-modo="atelie"]) .flutuar {
+    animation: flutuar 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes flutuar {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+:global([data-baixo-estimulo="true"]) .flutuar {
+  animation: none;
+}

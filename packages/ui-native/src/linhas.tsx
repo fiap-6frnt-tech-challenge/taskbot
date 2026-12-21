@@ -15,9 +15,11 @@ import { Icone } from "./icone";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { Carimbo, SeloDeAjuda, SeloStatus } from "./selos";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 /** Mesmo nome e props do `ItemDaLinhaDoTempo` de @taskbot/ui. Feito ganha o carimbo Concluído. */
 export function ItemDaLinhaDoTempo({ titulo, icone, habilidade, detalhe, status }: ItemDaLinhaDoTempoProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const forte = useCoresDeHabilidade()[habilidade].forte;
@@ -50,6 +52,7 @@ export function ItemDaLinhaDoTempo({ titulo, icone, habilidade, detalhe, status 
 
 /** Mesmo nome e props da `LinhaDeMissao` de @taskbot/ui (Laboratório). */
 export function LinhaDeMissao({ horario, titulo, icone, habilidade, detalhe, nivel, acao, onIniciar }: LinhaDeMissaoProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const forte = useCoresDeHabilidade()[habilidade].forte;
@@ -92,6 +95,7 @@ export function LinhaDeMissao({ horario, titulo, icone, habilidade, detalhe, niv
 
 /** Mesmo nome e props da `LinhaDeTarefa` de @taskbot/ui. As ações vêm em `acoes` (botões Mini). */
 export function LinhaDeTarefa({ titulo, icone, detalhe, status, textoDoStatus, acoes }: LinhaDeTarefaProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   return (
     <View style={[styles.linha, { borderBottomColor: cores.borda }]}>
@@ -112,6 +116,7 @@ export function LinhaDeTarefa({ titulo, icone, detalhe, status, textoDoStatus, a
 
 /** Caixa de 24 px com ✓; o `hitSlop` completa a área de toque até 48 px. */
 function Caixa({ marcada, rotulo, onMudar }: { marcada: boolean; rotulo: string; onMudar: (marcada: boolean) => void }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const foco = useAnelDeFoco(cores);
   const folga = (minTouchTarget - 24) / 2;
@@ -149,6 +154,7 @@ export function LinhaDeAprovacao({
   onAprovar,
   acao,
 }: LinhaDeAprovacaoProps) {
+  const styles = useEstilos(estilos);
   return (
     <View style={styles.aprovacao}>
       <Caixa marcada={selecionada} rotulo={`Selecionar ${titulo}`} onMudar={onSelecionar} />
@@ -191,7 +197,7 @@ export function LinhaDeAprovacao({
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   texto: { flexGrow: 1, flexShrink: 1, flexBasis: 192, minWidth: 0, alignItems: "flex-start" },
   item: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 74, paddingVertical: 11, paddingRight: 13, paddingLeft: 18 },
   faixa: { position: "absolute", left: 0, top: spacing[3], bottom: spacing[3], width: 6, borderTopRightRadius: pillRadius, borderBottomRightRadius: pillRadius },

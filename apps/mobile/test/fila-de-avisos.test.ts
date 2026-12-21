@@ -56,7 +56,7 @@ describe('avisos durante o foco', () => {
     const enviada = await submitTask(d, input);
     const antes = await d.occurrences.listByChild(lia.id);
     const aprovada = await approveCompletion(d, { guardianId: responsaveis[0]!.id, completionId: enviada.id, autonomy: 'sozinho' });
-    expect(avisosDeDecisoes(antes, [aprovada])).toEqual([{ tipo: 'sucesso', texto: `${task.title}: tarefa aprovada!` }]);
+    expect(avisosDeDecisoes(antes, [aprovada])).toEqual([{ tipo: 'sucesso', texto: `${task.title}: tarefa aprovada!`, som: 'bipeAprovado' }]);
     expect(avisosDeDecisoes(antes, [{ ...aprovada, approvedBy: undefined }])).toEqual([]);
   });
 

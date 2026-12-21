@@ -3,6 +3,7 @@ import { focusRing, spacing } from "@taskbot/design-tokens";
 import { fundoPressionado, useAnelDeFoco } from "./estilos";
 import { useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 export interface AlternadorSegmentadoProps<T extends string> {
   legenda: string;
@@ -20,6 +21,7 @@ const rotuloDePreferencia = { family: "body", size: 16, weight: 600, lineHeight:
 const rotuloCompacto = { family: "body", size: 14, weight: 600, lineHeight: 1.3 } as const;
 
 function Segmento({ rotulo, escolhido, primeiro, compacto, onPress }: { rotulo: string; escolhido: boolean; primeiro: boolean; compacto?: boolean; onPress: () => void }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   // O anel fica por dentro do segmento, para não ser cortado pela borda do grupo
   const foco = useAnelDeFoco(cores, -focusRing.width);
@@ -48,6 +50,7 @@ function Segmento({ rotulo, escolhido, primeiro, compacto, onPress }: { rotulo: 
 
 /** Grupo de rádio com cara de segmentos (Figma: Preferências). O escolhido fica cheio da marca. */
 export function AlternadorSegmentado<T extends string>({ legenda, descricao, opcoes, valor, onMudar, ocultarLegenda, compacto }: AlternadorSegmentadoProps<T>) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   return (
     <View style={styles.grupo}>
@@ -74,7 +77,7 @@ export function AlternadorSegmentado<T extends string>({ legenda, descricao, opc
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   grupo: { gap: 6 },
   segmentos: {
     flexDirection: "row",

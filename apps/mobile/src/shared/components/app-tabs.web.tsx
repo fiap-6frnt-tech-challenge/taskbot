@@ -53,7 +53,7 @@ function ListaDeAbas(props: TabListProps) {
   const cores = useTokens();
   const estreita = useWindowDimensions().width < LARGURA_ESTREITA;
   return (
-    <View {...props} accessibilityRole="tablist" style={styles.lista}>
+    <View {...props} accessibilityRole="tablist" style={[styles.lista, { backgroundColor: cores.fundo }]}>
       <View style={[styles.barra, estreita && styles.barraEstreita, { backgroundColor: cores.superficie, borderColor: cores.borda }]}>
         <Texto papel="corpoForte" style={styles.marca}>
           TaskBot
@@ -76,8 +76,10 @@ const styles = StyleSheet.create({
   },
   barra: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     flexGrow: 1,
+    flexShrink: 1,
     gap: spacing[2],
     maxWidth: LARGURA_MAXIMA,
     paddingVertical: spacing[2],

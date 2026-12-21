@@ -1,13 +1,17 @@
+import { useContext } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { pillRadius, radius, spacing } from "@taskbot/design-tokens";
 import { textoDePecas, type CartaoDeEstatisticaProps } from "@taskbot/ui/rotina";
+import { SomDoToque } from "./botao";
 import { comAlfa, fundoPressionado, sombra, useAnelDeFoco } from "./estilos";
 import { Icone } from "./icone";
 import { usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 /** Mesmo nome e props do `CartaoDeEstatistica` de @taskbot/ui. Pais: rótulo em cima; criança: vidro, número em cima. */
 export function CartaoDeEstatistica({ valor, rotulo, tom, style }: CartaoDeEstatisticaProps & { style?: StyleProp<ViewStyle> }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const pais = modo === "pais";
@@ -49,6 +53,7 @@ export function CartaoDeEstatistica({ valor, rotulo, tom, style }: CartaoDeEstat
 
 /** Mesmo nome e props do `ContadorDePecas` de @taskbot/ui. Peças nunca são tiradas como castigo. */
 export function ContadorDePecas({ quantidade }: { quantidade: number }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const atelie = modo === "atelie";
@@ -72,14 +77,19 @@ export function ContadorDePecas({ quantidade }: { quantidade: number }) {
  * contém (posição absoluta) e sempre visível; quem usa abre as opções. Pedir ajuda nunca tira peças.
  */
 export function BotaoDeAjuda({ onPedirAjuda }: { onPedirAjuda: () => void }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const foco = useAnelDeFoco(cores);
+  const somDoToque = useContext(SomDoToque);
   const atelie = modo === "atelie";
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPedirAjuda}
+      onPress={() => {
+        somDoToque?.();
+        onPedirAjuda();
+      }}
       onFocus={foco.onFocus}
       onBlur={foco.onBlur}
       style={({ pressed }) => [
@@ -100,7 +110,7 @@ export function BotaoDeAjuda({ onPedirAjuda }: { onPedirAjuda: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   estatistica: { alignSelf: "flex-start", minWidth: 140, borderWidth: 1 },
   numeros: { fontVariant: ["tabular-nums"] },
   contador: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: 7, paddingVertical: 5, paddingRight: spacing[4], paddingLeft: 6, borderRadius: pillRadius },

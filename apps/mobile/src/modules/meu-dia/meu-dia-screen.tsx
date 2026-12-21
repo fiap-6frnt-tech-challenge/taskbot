@@ -4,12 +4,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
   Botao, Cartao, CartaoDeEstatistica, CartaoDeTarefa, ContadorDePecas, Esqueleto, EstadoDaTela,
-  Icone, ItemDaLinhaDoTempo, Mascote, SeloStatus, Texto, useCoresDeHabilidade, usePreferencias, useTokens,
+  Icone, ItemDaLinhaDoTempo, Mascote, SeloStatus, Texto, useCoresDeHabilidade, useEstilos, useTokens,
   type EstadoDoCartao, type StatusTarefa,
 } from '@taskbot/ui-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { container } from '@/infra/container';
@@ -18,6 +17,7 @@ import { chaveDoMeuDia, useMeuDia } from '@/infra/preferencias-da-crianca';
 import { useCriancaDaSessao, useSessao } from '@/infra/sessao';
 import { aindaEscolhe, ListaDoPeriodo } from '@/modules/escolhas';
 import { Celebracao } from '@/modules/oficina';
+import { Aurora } from '@/shared/components/aurora';
 import { PedidoDeAjuda } from '@/shared/components/pedido-de-ajuda';
 import { LARGURA_MAXIMA } from '@/shared/layout';
 import { diaCurto, icone, TIPOS_DE_COMPROMISSO } from '@/shared/textos';
@@ -56,13 +56,13 @@ function detalhe(item: MyDayItem) {
 }
 
 export function MeuDiaScreen() {
+  const styles = useEstilos(estilos);
   const childId = useCriancaDaSessao();
   const dia = useMeuDia(childId);
   const queryClient = useQueryClient();
   const router = useRouter();
   const { trocarDePerfil } = useSessao();
   const cores = useTokens();
-  const preferencias = usePreferencias();
   const [atualizando, setAtualizando] = useState(false);
   const [instante, setInstante] = useState(() => new Date());
   const familyId = dia.data?.child.familyId;
@@ -117,7 +117,7 @@ export function MeuDiaScreen() {
 
   return (
     <SafeAreaView style={[styles.tela, { backgroundColor: cores.fundo }]}>
-      {laboratorio && !simples && preferencias.contraste !== 'alto' && !preferencias.baixoEstimulo && <Aurora />}
+      <Aurora simples={simples} />
       {/* O botão de ajuda e os avisos são absolutos e ignoram a área segura: dentro desta View, ficam acima das abas */}
       <View style={styles.tela}>
         <ScrollView
@@ -212,6 +212,7 @@ function acaoDeEscolha(item: MyDayItem) {
 }
 
 function Destaque({ item, modo, onAbrir }: { item: MyDayItem; modo: MyDay['mode']; onAbrir: () => void }) {
+  const styles = useEstilos(estilos);
   const passo = item.occurrence?.stepIndex ?? 0;
   return (
     <View style={modo === 'atelie' ? styles.destaque : undefined}>
@@ -225,6 +226,7 @@ function Destaque({ item, modo, onAbrir }: { item: MyDayItem; modo: MyDay['mode'
 }
 
 function DestaqueSimples({ item, onAbrir }: { item: MyDayItem; onAbrir: () => void }) {
+  const styles = useEstilos(estilos);
   return (
     <Cartao style={styles.simples}>
       <Icone nome={icone(item.task.icon)} tamanho={112} />
@@ -235,6 +237,7 @@ function DestaqueSimples({ item, onAbrir }: { item: MyDayItem; onAbrir: () => vo
 }
 
 function Missao({ item, onAbrir }: { item: MyDayItem; onAbrir: () => void }) {
+  const styles = useEstilos(estilos);
   const habilidade = useCoresDeHabilidade()[item.task.skill];
   return (
     <Cartao style={styles.missao}>
@@ -251,6 +254,7 @@ function Missao({ item, onAbrir }: { item: MyDayItem; onAbrir: () => void }) {
 }
 
 function DaEscola({ compromissos, hoje }: { compromissos: SchoolEvent[]; hoje: string }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   return (
     <Cartao style={styles.escola}>
@@ -270,24 +274,7 @@ function DaEscola({ compromissos, hoje }: { compromissos: SchoolEvent[]; hoje: s
   );
 }
 
-function Aurora() {
-  const cores = useTokens();
-  return (
-    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height={500}>
-        <Defs>
-          <RadialGradient id="aurora" cx="50%" cy="15%" rx="60%" ry="60%">
-            <Stop offset="0" stopColor={cores.pecaSuave} stopOpacity="0.8" />
-            <Stop offset="1" stopColor={cores.fundo} stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#aurora)" />
-      </Svg>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   tela: { flex: 1 },
   conteudo: { padding: spacing[4], gap: spacing[4], maxWidth: LARGURA_MAXIMA, width: '100%', alignSelf: 'center' },
   comAjuda: { paddingBottom: 100 },

@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { container } from './container';
 import { avisosDeDecisoes, FILA_VAZIA, atualizarFila, type AvisoDaCrianca, type FilaDeAvisos } from './fila-de-avisos';
 import { useSessao } from './sessao';
+import { useSom } from './sons';
 
 type ContextoDeAvisos = {
   fila: FilaDeAvisos;
@@ -32,9 +33,11 @@ function ProvedorDeAvisos({ childId, children }: { childId?: string; children: R
   const [fila, dispatch] = useReducer(atualizarFila, FILA_VAZIA);
   const anteriores = useRef<TaskOccurrence[] | undefined>(undefined);
   const sequencia = useRef(0);
+  const tocar = useSom();
   const avisar = useCallback((aviso: Omit<AvisoDaCrianca, 'id'>) => {
+    if (aviso.som) tocar(aviso.som);
     dispatch({ tipo: 'receber', avisos: [{ ...aviso, id: String(++sequencia.current) }] });
-  }, []);
+  }, [tocar]);
   const { data: perfil } = useQuery({
     queryKey: ['avisos-da-crianca', childId, 'perfil'],
     queryFn: () => container.deps.children.findById(childId!),

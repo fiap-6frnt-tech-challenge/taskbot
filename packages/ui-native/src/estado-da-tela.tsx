@@ -7,6 +7,7 @@ import { TEXTO_DO_DIALOGO } from "./dialogo";
 import { Icone, type NomeIcone } from "./icone";
 import { usePreferencias, useTokens } from "./preferencias";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 export type TipoEstado = "vazio" | "sem_itens" | "erro" | "sem_conexao";
 
@@ -32,6 +33,7 @@ export interface EstadoDaTelaProps {
 
 /** Vazio, sem itens, erro ao carregar e sem conexão, num cartão centralizado de até 400 px. */
 export function EstadoDaTela({ tipo, titulo, texto, ilustracao, onTentarDeNovo, acao }: EstadoDaTelaProps) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const padrao = PADRAO[tipo];
@@ -81,7 +83,7 @@ export function EstadoDaTela({ tipo, titulo, texto, ilustracao, onTentarDeNovo, 
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   estado: { width: "100%", maxWidth: 400, alignSelf: "center", alignItems: "center", gap: spacing[2] + 2 },
   circulo: { width: 72, height: 72, borderRadius: pillRadius, alignItems: "center", justifyContent: "center" },
   centralizado: { textAlign: "center" },

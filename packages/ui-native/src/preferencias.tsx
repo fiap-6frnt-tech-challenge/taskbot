@@ -37,7 +37,8 @@ export interface PreferenciasResolvidas extends Preferencias {
 
 const Contexto = createContext<PreferenciasResolvidas>({ ...PREFERENCIAS_PADRAO, esquema: "claro", animar: true });
 
-function useMovimentoReduzidoDoSistema(): boolean {
+/** "Remover animações" (Android) ou "Reduzir movimento" (iOS). */
+export function useMovimentoReduzido(): boolean {
   const [reduzido, setReduzido] = useState(false);
   useEffect(() => {
     let vivo = true;
@@ -61,7 +62,7 @@ function useMovimentoReduzidoDoSistema(): boolean {
 export function ProvedorDePreferencias({ valor, children }: { valor?: Partial<Preferencias>; children: ReactNode }) {
   const acima = useContext(Contexto);
   const sistema = useColorScheme();
-  const movimentoReduzido = useMovimentoReduzidoDoSistema();
+  const movimentoReduzido = useMovimentoReduzido();
   const resolvidas = useMemo<PreferenciasResolvidas>(() => {
     const preferencias = { ...acima, ...valor };
     const esquema: ColorScheme = preferencias.tema === "sistema" ? (sistema === "dark" ? "escuro" : "claro") : preferencias.tema;

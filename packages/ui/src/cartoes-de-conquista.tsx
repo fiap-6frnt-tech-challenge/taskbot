@@ -8,10 +8,11 @@ import { Icone } from "./icone";
 import { desenhoDoRobo, type RoboMontadoProps } from "./mascote";
 import { corDaHabilidade } from "./selos";
 import s from "./cartoes-de-conquista.module.css";
+import iconeS from "./icone.module.css";
 
-export function RoboMontado({ estagio, raras, cor, tamanho = 150, descricao }: RoboMontadoProps) {
+export function RoboMontado({ estagio, raras, cor, tamanho = 150, descricao, flutuar = false }: RoboMontadoProps) {
   const robo = desenhoDoRobo({ estagio, ...(raras ? { raras } : {}), ...(cor ? { cor } : {}) });
-  return <svg role="img" aria-label={descricao} viewBox={robo.viewBox} fill="none" width={tamanho} className={s.robo} dangerouslySetInnerHTML={{ __html: robo.svg }} />;
+  return <svg role="img" aria-label={descricao} viewBox={robo.viewBox} fill="none" width={tamanho} className={cx(s.robo, flutuar && iconeS.flutuar)} dangerouslySetInnerHTML={{ __html: robo.svg }} />;
 }
 
 /**

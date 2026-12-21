@@ -38,3 +38,6 @@ export const Expressoes: Story = {
     </div>
   ),
 };
+
+/** Figma, Movimento e som: sobe e desce 7 px em 3,2 s só no Ateliê; parado no baixo estímulo e com movimento reduzido. */
+export const Flutuando: Story = { args: { flutuar: true }, globals: { modo: "atelie" } };

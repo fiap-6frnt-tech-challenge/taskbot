@@ -7,6 +7,7 @@ import { Icone, Mascote } from "./icone";
 import { useCoresDeHabilidade, usePreferencias, useTokens } from "./preferencias";
 import { BarraDeEtapas, Carimbo, EtiquetaHabilidade, SeloPeca, SeloStatus, type TipoCarimbo } from "./selos";
 import { Texto } from "./texto";
+import { useEstilos } from "./espacamento";
 
 /** Escondido do leitor de tela (o mascote e a fala são enfeite; o selo diz o estado). */
 const enfeite = { importantForAccessibility: "no-hide-descendants", accessibilityElementsHidden: true } as const;
@@ -33,6 +34,7 @@ export function CartaoDeTarefa({
   carimbo,
   grande = false,
 }: CartaoDeTarefaProps & { acaoDesabilitada?: boolean; rotuloAcao?: string; carimbo?: TipoCarimbo }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const { modo } = usePreferencias();
   const forte = useCoresDeHabilidade()[habilidade].forte;
@@ -80,7 +82,7 @@ export function CartaoDeTarefa({
             </View>
           </View>
         )}
-        <Mascote expressao={textos.mascote} tamanho={mascote.largura} />
+        <Mascote expressao={textos.mascote} tamanho={mascote.largura} flutuar />
       </View>
 
       <EtiquetaHabilidade habilidade={habilidade} />
@@ -167,6 +169,7 @@ export function CartaoDeTarefa({
 
 /** "Estudos · Nv 2 · Beta" e a barrinha da habilidade (enfeite: o texto já diz o nível). */
 export function Nivel({ nivel, cor }: { nivel: NivelDaHabilidade; cor: string }) {
+  const styles = useEstilos(estilos);
   const cores = useTokens();
   const progresso = Math.min(Math.max(nivel.progresso, 0), 1);
   return (
@@ -181,7 +184,7 @@ export function Nivel({ nivel, cor }: { nivel: NivelDaHabilidade; cor: string })
   );
 }
 
-const styles = StyleSheet.create({
+const estilos = StyleSheet.create({
   cartao: { borderWidth: 1, alignItems: "flex-start" },
   faixa: { position: "absolute", left: 0, borderTopRightRadius: pillRadius, borderBottomRightRadius: pillRadius },
   mascote: { position: "absolute" },

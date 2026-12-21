@@ -1,4 +1,4 @@
-import { toIsoDate, type EarnedAchievement, type InterfaceMode, type PieceLevel, type RobotPiece, type Skill, type Workshop } from '@taskbot/domain';
+import { levelProgress, toIsoDate, type EarnedAchievement, type InterfaceMode, type PieceLevel, type RobotPiece, type Skill, type Workshop } from '@taskbot/domain';
 import {
   ESTAGIOS, FAMILIA_EM_EQUIPE, HABILIDADES_DO_ROBO, NOMES_DOS_NIVEIS, numeroDaPatente, ORDEM_DAS_RARAS, PECAS_DO_ROBO, PECAS_RARAS,
   TITULOS_DAS_PATENTES, type PecaRaraDoRobo,
@@ -61,6 +61,16 @@ export function proximosNiveis(oficina: Workshop) {
     const ganho = Math.max(1, ...oficina.achievements.flatMap((a) => (a.kind === 'nivel' && a.skill === skill ? [a.level] : [])));
     return ganho < 4 ? [{ skill, level: (ganho + 1) as PieceLevel }] : [];
   });
+}
+
+/** Modo simples: a peça mais perto do próximo nível. Com as 4 no Nv 4, nenhuma. */
+export function proximaPeca(pieces: readonly RobotPiece[]) {
+  return pecasEmOrdem(pieces)
+    .flatMap((peca) => {
+      const progresso = levelProgress(peca.xp, peca.level);
+      return progresso ? [{ peca, progresso }] : [];
+    })
+    .sort((a, b) => b.progresso.current - a.progresso.current)[0];
 }
 
 /** Percentual "por conta própria" das 4 habilidades nas últimas 4 semanas. */

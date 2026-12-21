@@ -20,3 +20,5 @@ export * from "./estado-da-tela";
 export { Esqueleto, Indicador, Giro, type VarianteEsqueleto } from "./carregando";
 export * from "./campo-texto";
 export { sombra, fundoPressionado, useAnelDeFoco } from "./estilos";
+export { useEstilos, useFatorDeEspaco } from "./espacamento";
+export { Flutuante } from "./flutuante";

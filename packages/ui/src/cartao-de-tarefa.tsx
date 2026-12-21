@@ -38,7 +38,7 @@ export function CartaoDeTarefa({
         <span className={s.soAtelie}>
           <span className={s.fala}>{textos.fala}</span>
         </span>
-        <Mascote expressao={textos.mascote} tamanho={134} />
+        <Mascote expressao={textos.mascote} tamanho={134} flutuar />
       </div>
 
       <EtiquetaHabilidade habilidade={habilidade} />
