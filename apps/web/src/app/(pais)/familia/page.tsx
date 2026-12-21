@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { addDays, getFamilyOverview, toIsoDate } from "@taskbot/domain";
 import { exigirResponsavel } from "@/infra/container";
-import { Familia, linhasDoHistorico } from "@/modules/familia";
+import { Familia } from "@/modules/familia";
+import { linhasDoHistorico } from "@/modules/historico";
 import { diaDaSemana, DIAS_DA_SEMANA, horaCurta } from "@/shared/textos";
 
 export const dynamic = "force-dynamic";

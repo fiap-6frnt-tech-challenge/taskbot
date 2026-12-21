@@ -106,3 +106,17 @@ describe("agenda escolar", () => {
     expect(await ana.deps.schoolEvents.findById(evento.id)).toEqual(evento);
   });
 });
+
+describe("histórico", () => {
+  it("filtra por criança, quem fez, tipo e período, e pagina pelo id sem repetir", async () => {
+    const tudo = await ana.deps.history.list(ana.familyId);
+    const ids = async (filtro: Parameters<typeof ana.deps.history.list>[1]) => (await ana.deps.history.list(ana.familyId, filtro)).map((h) => h.id);
+    expect(tudo.length).toBeGreaterThan(3);
+    expect(await ids({ childId: lia.id })).toEqual(tudo.filter((h) => h.childId === lia.id).map((h) => h.id));
+    expect(await ids({ actor: { guardianId: ana.id } })).toEqual(tudo.filter((h) => h.guardianId === ana.id).map((h) => h.id));
+    expect(await ids({ entities: ["school_events"] })).toEqual(tudo.filter((h) => h.entity === "school_events").map((h) => h.id));
+    expect(await ids({ since: new Date(Date.now() + 60_000) })).toEqual([]);
+    const pagina = await ids({ limit: 2 });
+    expect([...pagina, ...(await ids({ before: pagina[1] }))]).toEqual(tudo.map((h) => h.id));
+  });
+});

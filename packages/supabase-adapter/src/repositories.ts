@@ -188,9 +188,14 @@ export function createSupabaseDeps(db: SupabaseClient) {
   };
 
   const history: HistoryRepository = {
-    async list(familyId, { limit, byGuardians } = {}) {
+    async list(familyId, { limit, byGuardians, childId, actor, entities, since, before } = {}) {
       let query = db.from("activity_log").select("*").eq("family_id", familyId).order("id", { ascending: false });
       if (byGuardians) query = query.not("actor_guardian_id", "is", null);
+      if (childId) query = query.eq("child_id", childId);
+      if (actor) query = "guardianId" in actor ? query.eq("actor_guardian_id", actor.guardianId) : query.eq("actor_child_id", actor.childId);
+      if (entities) query = query.in("entity", entities);
+      if (since) query = query.gte("created_at", since.toISOString());
+      if (before !== undefined) query = query.lt("id", before);
       if (limit !== undefined) query = query.limit(limit);
       return required(await query).map(activityFromRow);
     },

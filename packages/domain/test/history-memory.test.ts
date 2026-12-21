@@ -168,3 +168,56 @@ describe("histórico no adaptador em memória", () => {
     expect(JSON.stringify(events)).not.toContain("1234");
   });
 });
+
+describe("alerta de pendência", () => {
+  it("fica visto quando a pendência acaba: revisar juntos, aprovar e decidir a troca", async () => {
+    const deps = setup();
+    const abertos = async (kind: string) => (await deps.alerts.list(familiaSouza.id)).filter(a => a.kind === kind && !a.readAt).length;
+    const sent = await submitTask(deps, { ...input, taskId: task.id });
+    expect(await abertos("aguardando")).toBe(1);
+    await reviewTogether(deps, { guardianId, completionId: sent.id });
+    expect(await abertos("aguardando")).toBe(0);
+    await resumeTask(deps, { ...input, taskId: task.id });
+    await submitTask(deps, { ...input, taskId: task.id });
+    expect(await abertos("aguardando")).toBe(1);
+    await approveCompletion(deps, { guardianId, completionId: sent.id, autonomy: "sozinho" });
+    expect(await abertos("aguardando")).toBe(0);
+
+    const reward = await createReward(deps, { guardianId, title: "Filme", icon: "ingresso", cost: 1, familySeal: false });
+    const pedido = await requestRedemption(deps, { childId: lia.id, rewardId: reward.id });
+    expect(await abertos("troca")).toBe(1);
+    await decideRedemption(deps, { guardianId, redemptionId: pedido.id, approve: false });
+    expect(await abertos("troca")).toBe(0);
+  });
+});
+
+describe("filtros e paginação do histórico", () => {
+  const em = (minuto: number) => new Date(Date.UTC(2026, 11, 3, 12, minuto));
+  const registro = (id: string, minuto: number, extra: Record<string, unknown>) =>
+    ({ id, familyId: familiaSouza.id, action: "editar", entity: "tasks", data: {}, createdAt: em(minuto), ...extra });
+  const deps = createInMemoryDeps({
+    families: [familiaSouza], children: [lia], guardians: responsaveis, now,
+    history: [
+      registro("h1", 1, { guardianId, childId: lia.id }),
+      registro("h2", 2, { actorChildId: lia.id, childId: lia.id, action: "pedir_troca", entity: "redemptions" }),
+      registro("h3", 3, { guardianId: responsaveis[1]!.id, childId: "crianca-theo" }),
+      registro("h4", 4, { guardianId, entity: "school_events", childId: "crianca-theo" }),
+    ],
+  });
+  const ids = async (filtro: Parameters<typeof deps.history.list>[1]) => (await deps.history.list(familiaSouza.id, filtro)).map(e => e.id);
+
+  it("filtra por criança, por quem fez, por tipo e por período", async () => {
+    expect(await ids({ childId: lia.id })).toEqual(["h2", "h1"]);
+    expect(await ids({ actor: { guardianId } })).toEqual(["h4", "h1"]);
+    expect(await ids({ actor: { childId: lia.id } })).toEqual(["h2"]);
+    expect(await ids({ entities: ["tasks", "redemptions"] })).toEqual(["h3", "h2", "h1"]);
+    expect(await ids({ since: em(3) })).toEqual(["h4", "h3"]);
+  });
+
+  it("continua depois do último registro da página, sem repetir nem pular", async () => {
+    expect(await ids({ limit: 2 })).toEqual(["h4", "h3"]);
+    expect(await ids({ limit: 2, before: "h3" })).toEqual(["h2", "h1"]);
+    expect(await ids({ before: "h1" })).toEqual([]);
+    expect(await ids({ before: "sumiu" })).toEqual([]);
+  });
+});
