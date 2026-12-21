@@ -15,7 +15,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(161);
+select plan(164);
 
 -- ---------------------------------------------------------------------------
 -- Apoio dos testes (some no rollback)
@@ -272,6 +272,7 @@ select throws_ok(
      values (teste.u('0a'), teste.u('c1'), 'X', 'x', 'casa', '{"kind": "diaria"}', 'tarde', 'automatica', 1) $$,
   '42501', null, 'Lia não grava direto (P04)');
 select is_empty($$ update children set name = 'Lia Souza' returning 1 $$, 'o update da Lia atinge 0 linha (P04)');
+select is_empty($$ update guardians set preferences = '{"fontScale": 4}' returning 1 $$, 'Lia não muda as preferências dos responsáveis (S3-07)');
 select is(teste.papel_errado(teste.rpcs_do_responsavel(), 'so_responsavel'), '{}'::text[],
   'Lia chama cada RPC de responsável e recebe so_responsavel (P05)');
 
@@ -279,6 +280,9 @@ select teste.como('a1');
 select is(teste.papel_errado(teste.rpcs_da_crianca(), 'so_crianca'), '{}'::text[],
   'o responsável chama cada RPC da criança e recebe so_crianca (P05)');
 select is((select count(*)::integer from guardians), 2, 'Ana lê os responsáveis da família');
+select results_eq($$ update guardians set preferences = '{"fontScale": 2}' returning id $$, $$ values (teste.u('a1')) $$,
+  'Ana grava as próprias preferências, e as de Caio não mudam (S3-07)');
+select throws_ok($$ update guardians set email = 'outro@exemplo.test' $$, '42501', null, 'o e-mail não entra na escrita direta');
 
 select teste.como('b1');
 select is((select count(*)::integer from tasks), 1, 'Bia lê só as tarefas da família Lima (P07)');

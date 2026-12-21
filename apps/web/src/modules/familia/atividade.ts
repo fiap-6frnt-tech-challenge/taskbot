@@ -39,6 +39,7 @@ function mudancaDaCrianca(a: ActivityEntry, crianca: string): [acao: string, det
     if (!fixada) return [`voltou a interface de ${crianca} para automática`, `Perfil de ${crianca} · pela idade`];
     return [`mudou a interface de ${crianca} para ${fixada === "atelie" ? "Ateliê" : "Laboratório"}`, `Perfil de ${crianca} · fixada`];
   }
+  if ("preferences" in depois && Object.keys(depois).length === 1) return [`mudou as preferências de ${crianca}`, `Perfil de ${crianca} · preferências`];
   return [`editou o perfil de ${crianca}`, "Dados da criança e do robô"];
 }
 

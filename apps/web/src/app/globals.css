@@ -18,6 +18,26 @@ body {
   line-height: var(--altura-linha);
 }
 
+/*
+ * Preferências num elemento abaixo do body (área da criança, área dos pais, prévia): as variáveis
+ * mudam ali, mas cor, fundo e fonte herdados já vêm calculados do body. Sem isto, o tema escuro
+ * deixa o texto escuro sobre o fundo escuro e a fonte de leitura não troca.
+ */
+[data-modo],
+[data-tema],
+[data-contraste],
+[data-fonte] {
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
+  line-height: var(--altura-linha);
+}
+
+[data-tema],
+[data-contraste] {
+  min-height: 100dvh;
+  background: var(--cor-fundo);
+}
+
 h1,
 h2,
 h3 {

@@ -18,3 +18,4 @@ export * from "./confirmation-queue";
 export * from "./family";
 export * from "./school-events";
 export { completeTask } from "./complete-task";
+export * from "./preferences";

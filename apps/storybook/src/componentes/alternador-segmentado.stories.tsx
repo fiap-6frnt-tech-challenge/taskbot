@@ -3,7 +3,7 @@ import { AlternadorSegmentado } from "@taskbot/ui";
 import { useState } from "react";
 import "./componentes.css";
 
-function Exemplo({ legenda, descricao, opcoes, compacto }: { legenda: string; descricao?: string; opcoes: string[]; compacto?: boolean }) {
+function Exemplo({ legenda, descricao, opcoes, compacto, desabilitado }: { legenda: string; descricao?: string; opcoes: string[]; compacto?: boolean; desabilitado?: boolean }) {
   const [valor, setValor] = useState(opcoes[0] ?? "");
   return (
     <AlternadorSegmentado
@@ -13,6 +13,7 @@ function Exemplo({ legenda, descricao, opcoes, compacto }: { legenda: string; de
       valor={valor}
       onMudar={setValor}
       compacto={compacto}
+      desabilitado={desabilitado}
     />
   );
 }
@@ -39,3 +40,6 @@ export const Compacto: Story = {
   globals: { modo: "pais" },
   args: { legenda: "Como foi feita", descricao: undefined, opcoes: ["Fez sozinho", "Com lembrete", "Com ajuda"], compacto: true },
 };
+
+/** Travado, como Sons com o baixo estímulo ligado: os segmentos apagam e não respondem. */
+export const Desabilitado: Story = { args: { legenda: "Sons", descricao: "Desligados enquanto o baixo estímulo estiver ligado", opcoes: ["Desligados", "Ligados"], desabilitado: true } };

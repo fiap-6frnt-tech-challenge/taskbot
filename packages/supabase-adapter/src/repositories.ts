@@ -77,6 +77,9 @@ export function createSupabaseDeps(db: SupabaseClient) {
     async listByFamily(familyId) {
       return required(await db.from("guardians").select("*").eq("family_id", familyId).order("created_at")).map(guardianFromRow);
     },
+    async savePreferences(id, preferences) {
+      check(await db.from("guardians").update({ preferences }).eq("id", id));
+    },
   };
 
   const tasksV2: TaskRepository = {

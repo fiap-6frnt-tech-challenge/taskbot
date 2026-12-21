@@ -164,6 +164,10 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   const guardianRepo: GuardianRepository = {
     findById: (id) => guardians.findById(id),
     listByFamily: async (familyId) => guardians.all().filter((g) => g.familyId === familyId),
+    async savePreferences(id, preferences) {
+      const guardian = guardians.items.get(id);
+      if (guardian) await guardians.save({ ...guardian, preferences });
+    },
   };
   const taskV2Repo: TaskRepository = {
     findById: (id) => tasksV2.findById(id),

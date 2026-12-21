@@ -9,6 +9,7 @@ import type {
   Family,
   Guardian,
   GuardianId,
+  GuardianPreferences,
   LedgerEntry,
   Redemption,
   RedemptionId,
@@ -52,6 +53,8 @@ export interface GuardianRepository {
   findById(id: GuardianId): Promise<Guardian | null>;
   /** Em ordem de entrada na família. */
   listByFamily(familyId: FamilyId): Promise<Guardian[]>;
+  /** Só o próprio responsável muda as dele. */
+  savePreferences(id: GuardianId, preferences: GuardianPreferences): Promise<void>;
 }
 
 export interface RewardRepository {

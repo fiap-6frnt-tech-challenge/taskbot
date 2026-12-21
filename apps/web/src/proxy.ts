@@ -5,7 +5,7 @@ import { clienteDoProxy } from "@/infra/supabase";
  * Rotas que pedem a conta de um responsável. Toda rota nova da área dos pais entra aqui.
  * O proxy não é a única defesa: a página confere de novo com `exigirResponsavel()`.
  */
-const ROTAS_DO_RESPONSAVEL = ["/painel", "/fila", "/tarefas", "/agenda", "/familia", "/criar-familia"];
+const ROTAS_DO_RESPONSAVEL = ["/painel", "/fila", "/tarefas", "/agenda", "/familia", "/criar-familia", "/trocas", "/recompensas", "/preferencias"];
 
 function protegida(caminho: string) {
   return ROTAS_DO_RESPONSAVEL.some((rota) => caminho === rota || caminho.startsWith(`${rota}/`));
