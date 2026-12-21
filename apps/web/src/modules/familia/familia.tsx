@@ -1,9 +1,10 @@
 "use client";
 
 import type { FamilyChild } from "@taskbot/domain";
-import { Avatar } from "@taskbot/ui";
+import { Avatar, classesDoBotao } from "@taskbot/ui";
+import Link from "next/link";
 import { useAvisos } from "@/shared/avisos";
-import type { LinhaDoHistorico } from "./atividade";
+import type { LinhaDoHistorico } from "@/modules/historico";
 import { Criancas } from "./criancas";
 import { Responsaveis, type ConviteDaFamilia, type Responsavel } from "./responsaveis";
 import s from "./familia.module.css";
@@ -52,6 +53,9 @@ export function Familia({ nome, hoje, criancas, responsaveis, convites, historic
               ))}
             </ul>
           )}
+          <Link href="/familia/historico" className={classesDoBotao("suave", "mini")}>
+            Ver histórico completo
+          </Link>
         </section>
       </div>
       {avisos}

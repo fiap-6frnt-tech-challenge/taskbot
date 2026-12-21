@@ -1,0 +1,141 @@
+/* Figma: Web · Desktop › Pais · Histórico (86-5263) e Web · Mobile (104-5445) */
+.pagina {
+  display: grid;
+  gap: var(--espaco-4);
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+  .pagina {
+    padding: 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pagina {
+    padding-inline: 36px;
+  }
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3) var(--espaco-4);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* Figma: Pais/Sobrelinha 12/130%, 700, 10%, maiúsculas */
+.sobrelinha,
+.dia {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Figma: Pais/Display 32/115% */
+.titulo {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+/* Dois por linha no celular; os quatro e "Limpar filtros" lado a lado a partir de 768 px */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  align-items: end;
+}
+
+.filtros > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (min-width: 768px) {
+  .filtros {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+
+  .filtros > button {
+    grid-column: auto;
+  }
+}
+
+.cartao {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+  padding: calc(var(--espaco-4) + var(--espaco-1));
+}
+
+.dia {
+  margin-bottom: var(--espaco-1);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linha {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: center;
+  padding: var(--espaco-3) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.textos {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Figma: Pais/Corpo forte 16/150%, 600 */
+.acao {
+  display: block;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Figma: Pais/Legenda 13/140% */
+.detalhe,
+.hora,
+.nota,
+.vazio,
+.erro {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.detalhe {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.hora {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.rodape {
+  display: grid;
+  gap: var(--espaco-2);
+  justify-items: center;
+}
+
+.erro {
+  color: var(--cor-erro);
+}

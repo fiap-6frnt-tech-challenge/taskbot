@@ -203,9 +203,22 @@ export interface ActivityEntry {
   data: Record<string, unknown>;
   createdAt: Date;
 }
+export interface HistoryFilter {
+  limit?: number;
+  byGuardians?: boolean;
+  /** Só o que envolve esta criança. */
+  childId?: ChildId;
+  /** Quem fez: um responsável ou uma criança. */
+  actor?: { guardianId: GuardianId } | { childId: ChildId };
+  /** Tabelas do registro (tasks, redemptions...). */
+  entities?: string[];
+  since?: Date;
+  /** Paginação: só os registros anteriores a este id. */
+  before?: string;
+}
 export interface HistoryRepository {
   /** Da mais recente para a mais antiga. */
-  list(familyId: FamilyId, filter?: { limit?: number; byGuardians?: boolean }): Promise<ActivityEntry[]>;
+  list(familyId: FamilyId, filter?: HistoryFilter): Promise<ActivityEntry[]>;
 }
 export interface GuardianInvite {
   id: string;

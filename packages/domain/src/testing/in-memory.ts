@@ -53,8 +53,12 @@ import { addDays, toIsoDate } from "../use-cases/dates";
  * (web e mobile rodam sem Supabase configurado).
  */
 class MemoryStore<T extends { id: string }> {
-  readonly items = new Map<string, T>();
-  constructor(seed: T[] = []) {
+  readonly items: Map<string, T>;
+  /** `onSet` vê cada gravação com o valor anterior, como um gatilho do banco. */
+  constructor(seed: T[] = [], onSet?: (before: T | undefined, after: T) => void) {
+    this.items = onSet ? new (class extends Map<string, T> {
+      override set(id: string, item: T) { onSet(this.get(id), item); return super.set(id, item); }
+    })() : new Map<string, T>();
     for (const item of seed) this.items.set(item.id, item);
   }
   async findById(id: string) {
@@ -94,10 +98,15 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   const children = new MemoryStore(seed.children);
   const guardians = new MemoryStore(seed.guardians);
   const tasksV2 = new MemoryStore([...(seed.tasks ?? []), ...(seed.tasksV2 ?? [])]);
-  const occurrences = new MemoryStore(seed.occurrences);
+  // Como o gatilho do banco: quando a pendência acaba (tarefa sai de Aguardando, troca decidida ou cancelada), o alerta dela fica visto
+  const closePendingAlert = (kind: Alert["kind"]) => (before: { id: string; status: string } | undefined, after: { status: string }) => {
+    if (before?.status !== "aguardando" || after.status === "aguardando") return;
+    for (const a of alertStore.all()) if (a.kind === kind && a.refId === before.id && !a.readAt) alertStore.items.set(a.id, { ...a, readAt: now });
+  };
+  const occurrences = new MemoryStore(seed.occurrences, closePendingAlert("aguardando"));
   const exceptions = new Map((seed.exceptions ?? []).map((e) => [`${e.taskId}:${e.date}`, e]));
   const rewards = new MemoryStore(seed.rewards);
-  const redemptions = new MemoryStore(seed.redemptions);
+  const redemptions = new MemoryStore(seed.redemptions, closePendingAlert("troca"));
   const schoolEvents = new MemoryStore(seed.schoolEvents);
   const alertStore = new MemoryStore(seed.alerts);
   const settingsStore = new Map(Object.entries(seed.alertSettings ?? {}));
@@ -383,10 +392,18 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
   };
 
   const history: HistoryRepository = {
-    list: async (familyId, { limit, byGuardians } = {}) => historyStore.all().filter(e => e.familyId === familyId && (!byGuardians || e.guardianId)).reverse()
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, limit)
-      .map(entry => ({ ...entry, data: copyHistoryData(entry.data), createdAt: new Date(entry.createdAt) })),
+    list: async (familyId, { limit, byGuardians, childId, actor, entities, since, before } = {}) => {
+      const sorted = historyStore.all().filter(e => e.familyId === familyId).reverse()
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      // O cursor vale pela posição, como o id crescente no Postgres; um cursor desconhecido não traz nada
+      const start = before === undefined ? 0 : sorted.findIndex(e => e.id === before) + 1 || sorted.length;
+      return sorted.slice(start)
+        .filter(e => (!byGuardians || e.guardianId) && (!childId || e.childId === childId)
+          && (!actor || ("guardianId" in actor ? e.guardianId === actor.guardianId : e.actorChildId === actor.childId))
+          && (!entities || entities.includes(e.entity)) && (!since || e.createdAt >= since))
+        .slice(0, limit)
+        .map(entry => ({ ...entry, data: copyHistoryData(entry.data), createdAt: new Date(entry.createdAt) }));
+    },
   };
   const invites: InviteCommands = {
     async list(familyId) { return inviteStore.all().filter(i => i.familyId === familyId).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()); },
