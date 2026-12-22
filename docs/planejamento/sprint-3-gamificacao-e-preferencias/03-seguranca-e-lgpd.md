@@ -43,7 +43,7 @@ O sistema lida com dados de crianças. O briefing pede separação de permissõe
 
 - **Resultado da revisão:** está em [seguranca-e-privacidade.md](../../seguranca-e-privacidade.md), com os dados guardados, a justificativa do `pnpm audit` (`plist`, só no Expo CLI) e as limitações.
 - **As regras viraram teste.** `supabase/tests/seguranca.test.sql` lê o catálogo do banco. RPC nova entra também nas listas de `rls-e-rpcs.test.sql` e de `test/integracao/familia.ts`, que cobrem quem pode chamar.
-- **Exclusão definitiva.** A migração `20261223000000_exclusao_de_dados.sql` cria `delete_child` e `delete_family`. Não há lixeira. A tela pede o nome escrito, e o caso de uso confere no servidor.
+- **Exclusão definitiva.** A migração `20261224000000_exclusao_de_dados.sql` cria `delete_child` e `delete_family`. Não há lixeira. A tela pede o nome escrito, e o caso de uso confere no servidor.
 - **Excluir a família apaga as contas de todos os responsáveis.** O e-mail, a senha e o consentimento ficam no Auth, e deixar a conta guardaria um dado sem uso. Qualquer responsável pode excluir, porque as permissões são iguais; o diálogo diz de quem são as contas.
 - **O histórico guarda só que um perfil foi excluído**, por quem e quando, sem nome nem id.
 - **Modo demonstração:** excluir o perfil funciona na memória; excluir a família é recusado.
