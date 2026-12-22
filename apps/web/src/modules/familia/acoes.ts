@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createChild, deleteChild, deleteFamily, DomainError, inviteGuardian, isValidPin, revokeInvite, setChildPin, updateChild } from "@taskbot/domain";
-import { sair } from "@/infra/conta";
+import { carregarExemplo, sair } from "@/infra/conta";
 import { exigirResponsavel, type Deps } from "@/infra/container";
 import { errosDoDominio, lerCrianca, lerInterface, type ErrosDaCrianca } from "@/shared/crianca/formulario";
 
@@ -89,6 +89,14 @@ export async function excluirFamilia(confirmacao: string): Promise<Resposta> {
   }
   await sair();
   redirect("/entrar?excluida=1");
+}
+
+export async function restaurarExemplo(): Promise<Resposta> {
+  await exigirResponsavel("/familia");
+  const r = await carregarExemplo();
+  if (!r.ok) return { erro: INDISPONIVEL };
+  refresh();
+  return {};
 }
 
 export async function convidarResponsavel(email: string): Promise<Resposta> {

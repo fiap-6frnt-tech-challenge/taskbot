@@ -5,14 +5,18 @@ import { LinkDoConvite } from "@/shared/convite/link-do-convite";
 import { Etapas } from "./apresentacao";
 import s from "./acesso.module.css";
 
-export function FamiliaPronta({ familia, parcial }: { familia: FamilyOverview; parcial: boolean }) {
+export function FamiliaPronta({ familia, parcial, exemplo }: { familia: FamilyOverview; parcial: boolean; exemplo: boolean }) {
   const { family, children, invites } = familia;
   return (
     <main className={s.coluna}>
       <Logo altura={67} />
       <Etapas atual={3} />
       <h1>{family.name}: tudo pronto</h1>
-      <p className={s.texto}>Agora é combinar a primeira tarefa e levar o TaskBot para o aparelho das crianças.</p>
+      <p className={s.texto}>
+        {exemplo
+          ? "A rotina das últimas duas semanas já está no painel, com tarefas e uma troca esperando a sua resposta."
+          : "Agora é combinar a primeira tarefa e levar o TaskBot para o aparelho das crianças."}
+      </p>
       {parcial && (
         <p role="alert" className={s.aviso}>
           A família foi criada, mas uma parte do cadastro não foi gravada. Confira as crianças, os PINs e o convite em{" "}
@@ -43,7 +47,7 @@ export function FamiliaPronta({ familia, parcial }: { familia: FamilyOverview; p
           <ol className={s.passos}>
             <li>No aparelho da criança, abra o app do TaskBot e entre com o seu e-mail e senha.</li>
             <li>Toque em “Entregar para a criança”.</li>
-            <li>Ela escolhe o próprio perfil e digita o PIN.</li>
+            <li>Ela escolhe o próprio perfil e digita o PIN{exemplo && <>, que no exemplo é <strong>1234</strong></>}.</li>
           </ol>
         </section>
       )}
@@ -55,12 +59,14 @@ export function FamiliaPronta({ familia, parcial }: { familia: FamilyOverview; p
         </section>
       ))}
       <div className={s.acoes}>
-        <Link href="/painel" className={classesDoBotao("fantasma")}>
+        <Link href="/painel" className={classesDoBotao(exemplo ? undefined : "fantasma")}>
           Ir para o painel
         </Link>
-        <Link href="/tarefas?nova=1" className={classesDoBotao()}>
-          Criar a primeira tarefa
-        </Link>
+        {!exemplo && (
+          <Link href="/tarefas?nova=1" className={classesDoBotao()}>
+            Criar a primeira tarefa
+          </Link>
+        )}
       </div>
     </main>
   );

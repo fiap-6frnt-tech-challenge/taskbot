@@ -69,7 +69,8 @@ create function teste.rpcs_do_responsavel() returns text[] language sql immutabl
     'decide_redemption(null::uuid, null::boolean)', 'complete_redemption(null::uuid)',
     'reschedule_redemption(null::uuid, null::date)',
     'set_child_pin(null::uuid, null::text)', 'create_invite(null::text)', 'revoke_invite(null::uuid)',
-    'delete_child(null::uuid)', 'delete_family(null::uuid)']
+    'delete_child(null::uuid)', 'delete_family(null::uuid)',
+    'load_example_family(null::text)', 'example_children()']
 $$;
 create function teste.rpcs_da_crianca() returns text[] language sql immutable as $$
   select array[

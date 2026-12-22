@@ -17,6 +17,7 @@
     "test": "turbo run test",
     "test:integracao": "pnpm --filter @taskbot/supabase-adapter test:integracao",
     "test:e2e": "pnpm --filter @taskbot/web test:e2e",
+    "demo:reset": "node scripts/demo-reset.mjs",
     "deps:check": "node scripts/dependencias.mjs check",
     "deps:grafo": "node scripts/dependencias.mjs grafo"
   },

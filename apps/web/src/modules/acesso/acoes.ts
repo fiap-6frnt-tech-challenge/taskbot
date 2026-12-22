@@ -124,6 +124,17 @@ export async function criarFamilia(_: EstadoDaFamilia, form: FormData): Promise<
   redirect(`/criar-familia?pronto=${completa ? "1" : "parcial"}`);
 }
 
+/** Família Souza pronta, para conhecer o app sem cadastrar nada. */
+export async function carregarExemplo(): Promise<{ erro?: string }> {
+  const sessao = await getSessao();
+  if (!sessao.conta) redirect("/entrar?voltar=/criar-familia");
+  // Só para a conta nova: em uma família que já existe, o exemplo se restaura em Família
+  if (sessao.responsavel) redirect("/painel");
+  const r = await conta.carregarExemplo(sessao.conta.nome || "Responsável");
+  if (!r.ok) return { erro: MENSAGENS[r.falha] };
+  redirect("/criar-familia?pronto=exemplo");
+}
+
 export async function sair(form: FormData) {
   await conta.sair();
   const voltar = form.get("voltar");

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { addDays, getFamilyOverview, toIsoDate } from "@taskbot/domain";
+import { criancasDeExemplo } from "@/infra/conta";
 import { exigirResponsavel } from "@/infra/container";
 import { Familia } from "@/modules/familia";
 import { linhasDoHistorico } from "@/modules/historico";
@@ -10,7 +11,10 @@ export const metadata: Metadata = { title: "Família · TaskBot" };
 
 export default async function FamiliaPage() {
   const { deps, responsavel } = await exigirResponsavel("/familia");
-  const { family, children, guardians, invites, activity } = await getFamilyOverview(deps, { guardianId: responsavel.id });
+  const [{ family, children, guardians, invites, activity }, exemplo] = await Promise.all([
+    getFamilyOverview(deps, { guardianId: responsavel.id }),
+    criancasDeExemplo(),
+  ]);
   const fuso = family.timezone;
   const hoje = deps.clock.today(fuso);
 
@@ -25,6 +29,7 @@ export default async function FamiliaPage() {
       nome={family.name}
       hoje={hoje}
       criancas={children}
+      exemplo={exemplo && children.filter((c) => exemplo.includes(c.child.id)).map((c) => c.child.name)}
       responsaveis={guardians.map((g) => ({ id: g.id, nome: g.name, email: g.email, voce: g.id === responsavel.id }))}
       convites={invites.map(({ invite, status }) => ({
         convite: invite,

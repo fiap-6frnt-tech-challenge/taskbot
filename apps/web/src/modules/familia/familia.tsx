@@ -7,6 +7,7 @@ import { useAvisos } from "@/shared/avisos";
 import type { LinhaDoHistorico } from "@/modules/historico";
 import { Criancas } from "./criancas";
 import { Responsaveis, type ConviteDaFamilia, type Responsavel } from "./responsaveis";
+import { DadosDeExemplo } from "./exemplo";
 import { ExcluirFamilia } from "./excluir";
 import s from "./familia.module.css";
 
@@ -17,9 +18,11 @@ interface FamiliaProps {
   responsaveis: Responsavel[];
   convites: ConviteDaFamilia[];
   historico: LinhaDoHistorico[];
+  /** Nomes dos perfis de exemplo na família. null se o exemplo nunca foi carregado. */
+  exemplo: string[] | null;
 }
 
-export function Familia({ nome, hoje, criancas, responsaveis, convites, historico }: FamiliaProps) {
+export function Familia({ nome, hoje, criancas, responsaveis, convites, historico, exemplo }: FamiliaProps) {
   const [avisar, avisos] = useAvisos();
   return (
     <main className={s.pagina}>
@@ -59,6 +62,7 @@ export function Familia({ nome, hoje, criancas, responsaveis, convites, historic
           </Link>
         </section>
       </div>
+      {exemplo && <DadosDeExemplo nomes={exemplo} avisar={avisar} />}
       <ExcluirFamilia nome={nome} outros={responsaveis.filter((r) => !r.voce).map((r) => r.nome)} />
       {avisos}
     </main>

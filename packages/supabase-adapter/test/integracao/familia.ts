@@ -136,7 +136,7 @@ export function rpcsDoResponsavel(f?: FamiliaCompleta): Chamada[] {
     ["delete_child", { child: v(f?.lia.id) }],
     ["delete_family", { family: v(f?.ana.familyId) }],
   ];
-  return f ? chamadas : [...chamadas, ["create_invite", { invite_email: null }]];
+  return f ? chamadas : [...chamadas, ["create_invite", { invite_email: null }], ["load_example_family", {}], ["example_children", {}]];
 }
 
 export const RPCS_DA_CRIANCA: Chamada[] = [

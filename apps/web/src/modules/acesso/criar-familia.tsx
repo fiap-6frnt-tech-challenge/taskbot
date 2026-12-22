@@ -5,10 +5,30 @@ import type { RobotColor } from "@taskbot/domain";
 import { Botao, CampoTexto, Logo, Mascote } from "@taskbot/ui";
 import { CamposDaCrianca } from "@/shared/crianca/campos-da-crianca";
 import type { ErrosDaCrianca } from "@/shared/crianca/formulario";
-import { criarFamilia, sair } from "./acoes";
+import { carregarExemplo, criarFamilia, sair } from "./acoes";
 import { Etapas } from "./apresentacao";
 import { prefixoDaCrianca, type EstadoDaFamilia } from "./formularios";
 import s from "./acesso.module.css";
+
+function FamiliaDeExemplo() {
+  const [estado, acao, carregando] = useActionState(carregarExemplo, {});
+  return (
+    <section className={s.secao} aria-labelledby="secao-exemplo">
+      <h2 id="secao-exemplo">Só quer conhecer o TaskBot?</h2>
+      <p className={s.legenda}>Comece com a Família Souza: Lia e Theo, com duas semanas de tarefas, agenda e recompensas. Dá para excluir depois, em Família.</p>
+      <form action={acao}>
+        <Botao type="submit" estilo="suave" carregando={carregando}>
+          {carregando ? "Carregando…" : "Carregar família de exemplo"}
+        </Botao>
+      </form>
+      {estado.erro && (
+        <p role="alert" className={s.erro}>
+          {estado.erro}
+        </p>
+      )}
+    </section>
+  );
+}
 
 export function TelaCriarFamilia({ pedirNome, demo, hoje }: { pedirNome: boolean; demo: boolean; hoje: string }) {
   const [estado, acao, enviando] = useActionState<EstadoDaFamilia, FormData>(criarFamilia, {});
@@ -26,6 +46,7 @@ export function TelaCriarFamilia({ pedirNome, demo, hoje }: { pedirNome: boolean
       <h1>Quem faz parte da família?</h1>
       <p className={s.texto}>Cadastre as crianças. A interface muda sozinha pela idade e você pode fixar a que fizer mais sentido.</p>
       {demo && <p className="selo-demo">Modo demonstração: as crianças entram na Família Souza.</p>}
+      {!demo && <FamiliaDeExemplo />}
       {/* onSubmit, e não action: o React resetaria os campos depois de um erro */}
       <form
         id="form-familia"
