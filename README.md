@@ -73,8 +73,6 @@ A Família Souza vem com Lia (Ateliê) e Theo (Laboratório), duas semanas de ro
 - **Para recomeçar:** Família → **Restaurar dados de exemplo**. Só Lia, Theo e as recompensas de exemplo voltam ao começo.
 - **Pelo terminal, só no Supabase local:** `pnpm demo:reset` apaga a família da conta `ana@example.com` e cria tudo de novo. O comando mostra a senha.
 
-Antes de `supabase test db`, rode `pnpm dlx supabase db reset`: alguns testes contam o extrato inteiro e falham com uma família no banco.
-
 ### Testes com o banco
 
 Com o Supabase local rodando:

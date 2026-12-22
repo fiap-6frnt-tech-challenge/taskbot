@@ -567,30 +567,30 @@ $$ select teste.occ('d9', private.monday(teste.hoje()) - 7 + n) $$;
 select teste.como('a1');
 select approve_completion(teste.cama(n), 'sozinho') from generate_series(0, 3) n;
 reset role;
-select is((select count(*)::integer from piece_ledger where kind = 'bonus'), 0, '4 dias: sem bônus');
+select is((select count(*)::integer from piece_ledger where family_id = teste.u('0a') and kind = 'bonus'), 0, '4 dias: sem bônus');
 select teste.como('a1');
 select approve_completion(teste.cama(4), 'sozinho');
 select approve_completion(teste.cama(5), 'sozinho');
 reset role;
 select results_eq(
-  $$ select amount, ref_id, seq, created_by from piece_ledger where kind = 'bonus' $$,
+  $$ select amount, ref_id, seq, created_by from piece_ledger where family_id = teste.u('0a') and kind = 'bonus' $$,
   $$ values (5, teste.u('c1')::text || ':' || (private.monday(teste.hoje()) - 7)::text, 1, null::uuid) $$,
   'o 5º dia dá +5, do TaskBot, uma vez por semana (G7)');
 select teste.como('a1');
 select undo_approval(teste.cama(5));
 reset role;
-select is((select count(*)::integer from piece_ledger where ref_id like '%:%' and kind = 'estorno'), 0,
+select is((select count(*)::integer from piece_ledger where family_id = teste.u('0a') and ref_id like '%:%' and kind = 'estorno'), 0,
   'desfazer o 6º dia: a semana ainda tem 5, e o bônus fica');
 select teste.como('a1');
 select undo_approval(teste.cama(4));
 reset role;
 select results_eq(
-  $$ select amount, seq, created_by from piece_ledger where kind = 'estorno' and ref_id like '%:%' $$,
+  $$ select amount, seq, created_by from piece_ledger where family_id = teste.u('0a') and kind = 'estorno' and ref_id like '%:%' $$,
   $$ values (-5, 1, teste.u('a1')) $$, 'a semana cai para 4 dias: estorno do bônus');
 select teste.como('a1');
 select approve_completion(teste.cama(4), 'sozinho');
 reset role;
-select is((select max(seq) from piece_ledger where kind = 'bonus'), 2, 'de volta a 5 dias: o bônus volta, com seq 2');
+select is((select max(seq) from piece_ledger where family_id = teste.u('0a') and kind = 'bonus'), 2, 'de volta a 5 dias: o bônus volta, com seq 2');
 select is(
   (select array_agg(key order by key) from achievements where child_id = teste.u('c1') and key like 'nivel:%'),
   array['nivel:organizacao:2'], 'Organização passou de 100 pontos: patente do Nv 2');
@@ -639,14 +639,14 @@ select is(teste.erro($$ select decide_redemption(teste.pedido('f1'), false) $$) 
   '{"erro": "status_invalido", "por": "Ana", "estado": "combinada"}'::jsonb,
   'Caio recusa depois de Ana aprovar: status_invalido (G9)');
 reset role;
-select is((select count(*)::integer from piece_ledger where kind = 'troca'), 1, 'um débito (C11)');
+select is((select count(*)::integer from piece_ledger where family_id = teste.u('0a') and kind = 'troca'), 1, 'um débito (C11)');
 select teste.como('a2');
 select is((reschedule_redemption(teste.pedido('f1'), teste.hoje() + 3)).scheduled_for, teste.hoje() + 3,
   'Caio muda o dia combinado');
 select is((reschedule_redemption(teste.pedido('f1'), null)).status::text, 'combinada',
   'tirar o dia não muda o estado');
 reset role;
-select is((select count(*)::integer from piece_ledger where kind = 'troca'), 1, 'mudar o dia não debita de novo');
+select is((select count(*)::integer from piece_ledger where family_id = teste.u('0a') and kind = 'troca'), 1, 'mudar o dia não debita de novo');
 select is(teste.saldo('c1'), 19, 'o débito substitui a reserva');
 
 select teste.como('b1');
