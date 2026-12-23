@@ -81,9 +81,9 @@ export const tarefasDemo: Task[] = [
 ];
 
 export const recompensasDemo: Reward[] = [
-  { id: "rec-filme", familyId: familiaSouza.id, title: "Escolher o filme da sexta", icon: "pipoca", cost: 10, familySeal: false },
+  { id: "rec-filme", familyId: familiaSouza.id, title: "Escolher o filme da sexta", icon: "ingresso", cost: 10, familySeal: false },
   { id: "rec-cozinhar", familyId: familiaSouza.id, title: "Cozinhar juntos", icon: "frigideira", cost: 35, familySeal: true },
-  { id: "rec-parque", familyId: familiaSouza.id, title: "Passeio no parque", icon: "arvore", cost: 50, familySeal: false },
+  { id: "rec-parque", familyId: familiaSouza.id, title: "Passeio no parque", icon: "planta", cost: 50, familySeal: false },
 ];
 
 /** Saldo inicial (Lia 12, Theo 30) como lançamentos de tarefas passadas, sem ajuste manual. */
