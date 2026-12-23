@@ -7,6 +7,7 @@ import { useAvisos } from "@/shared/avisos";
 import type { LinhaDoHistorico } from "@/modules/historico";
 import { Criancas } from "./criancas";
 import { Responsaveis, type ConviteDaFamilia, type Responsavel } from "./responsaveis";
+import { ExcluirFamilia } from "./excluir";
 import s from "./familia.module.css";
 
 interface FamiliaProps {
@@ -58,6 +59,7 @@ export function Familia({ nome, hoje, criancas, responsaveis, convites, historic
           </Link>
         </section>
       </div>
+      <ExcluirFamilia nome={nome} outros={responsaveis.filter((r) => !r.voce).map((r) => r.nome)} />
       {avisos}
     </main>
   );

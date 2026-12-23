@@ -1,12 +1,14 @@
 "use client";
 
-import { startTransition, useEffect, useId, useOptimistic, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { startTransition, useEffect, useId, useOptimistic, useRef, useState, useTransition, type FormEvent } from "react";
 import { isValidPin, type FamilyChild } from "@taskbot/domain";
 import { AlternadorSegmentado, Botao, CampoDePin, Dialogo, Mascote } from "@taskbot/ui";
 import type { Avisar } from "@/shared/avisos";
 import { CamposDaCrianca } from "@/shared/crianca/campos-da-crianca";
 import { plural } from "@/shared/textos";
-import { cadastrarCrianca, editarCrianca, mudarInterface, trocarPin, type Resposta } from "./acoes";
+import { cadastrarCrianca, editarCrianca, excluirCrianca, mudarInterface, trocarPin, type Resposta } from "./acoes";
+import { ConfirmarExclusao } from "./excluir";
+import { FormularioDoDialogo, useFocoNoErro } from "./formulario-do-dialogo";
 import s from "./familia.module.css";
 
 const INTERFACES = [
@@ -16,18 +18,17 @@ const INTERFACES = [
 ] as const;
 type Interface = (typeof INTERFACES)[number]["valor"];
 
-function useFocoNoErro(resposta: Resposta) {
-  const ref = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-  }, [resposta]);
-  return ref;
-}
-
 export function Criancas({ criancas, hoje, avisar }: { criancas: FamilyChild[]; hoje: string; avisar: Avisar }) {
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const quantas = useRef(criancas.length);
+  // Excluir tira da tela o botão que tinha o foco: ele vai para o título da lista
+  useEffect(() => {
+    if (criancas.length < quantas.current) titulo.current?.focus();
+    quantas.current = criancas.length;
+  }, [criancas.length]);
   return (
     <section className={`cartao ${s.cartao}`} aria-labelledby="criancas-titulo">
-      <h2 id="criancas-titulo" className={s.tituloDoCartao}>
+      <h2 id="criancas-titulo" ref={titulo} tabIndex={-1} className={s.tituloDoCartao}>
         Crianças e interface por idade
       </h2>
       <p className={s.explicacao}>
@@ -48,7 +49,7 @@ export function Criancas({ criancas, hoje, avisar }: { criancas: FamilyChild[]; 
 
 function Crianca({ crianca: { child, age, mode, pieces }, hoje, avisar }: { crianca: FamilyChild; hoje: string; avisar: Avisar }) {
   const [escolhida, setEscolhida] = useOptimistic<Interface>(child.interfaceOverride ?? "automatica");
-  const [aberto, setAberto] = useState<"editar" | "pin" | null>(null);
+  const [aberto, setAberto] = useState<"editar" | "pin" | "excluir" | null>(null);
 
   function mudar(valor: Interface) {
     startTransition(async () => {
@@ -82,9 +83,28 @@ function Crianca({ crianca: { child, age, mode, pieces }, hoje, avisar }: { cria
         <Botao estilo="fantasma" tamanho="mini" onClick={() => setAberto("pin")} aria-label={`Trocar PIN de ${child.name}`}>
           Trocar PIN
         </Botao>
+        <Botao estilo="fantasma" tamanho="mini" onClick={() => setAberto("excluir")} aria-label={`Excluir perfil de ${child.name}`}>
+          Excluir perfil
+        </Botao>
       </div>
       <EditarCrianca crianca={child} hoje={hoje} aberto={aberto === "editar"} onFechar={() => setAberto(null)} avisar={avisar} />
       <TrocarPin crianca={child} aberto={aberto === "pin"} onFechar={() => setAberto(null)} avisar={avisar} />
+      <ConfirmarExclusao
+        titulo={`Excluir o perfil de ${child.name}?`}
+        nome={child.name}
+        botao="Excluir perfil"
+        aberto={aberto === "excluir"}
+        onFechar={() => setAberto(null)}
+        excluir={(confirmacao) => excluirCrianca(child.id, confirmacao)}
+        onExcluido={() => {
+          setAberto(null);
+          avisar("Perfil excluído, com todos os dados.");
+        }}
+      >
+        <p className={s.explicacao}>
+          Somem agora, para sempre: tarefas, agenda, peças, conquistas, trocas e o histórico de {child.name}. O acesso com o PIN para de funcionar.
+        </p>
+      </ConfirmarExclusao>
     </li>
   );
 }
@@ -193,50 +213,4 @@ function TrocarPin({ crianca, aberto, onFechar, avisar }: DialogoDaCriancaProps)
 function PinNovo({ erro }: { erro?: string }) {
   const [pin, setPin] = useState("");
   return <CampoDePin rotulo="PIN novo" dica="O PIN antigo deixa de valer, e o acesso bloqueado por tentativas volta a funcionar." name="pin" valor={pin} onMudar={setPin} erro={isValidPin(pin) ? undefined : erro} />;
-}
-
-function FormularioDoDialogo({
-  id,
-  enviar,
-  onEnviando,
-  onSalvo,
-  children,
-}: {
-  id: string;
-  enviar: (form: FormData) => Promise<Resposta>;
-  onEnviando: (enviando: boolean) => void;
-  onSalvo: () => void;
-  children: (resposta: Resposta) => ReactNode;
-}) {
-  const [resposta, setResposta] = useState<Resposta>({});
-  const formulario = useFocoNoErro(resposta);
-
-  async function salvar(form: FormData) {
-    onEnviando(true);
-    const r = await enviar(form);
-    onEnviando(false);
-    if (r.erro || r.erros) setResposta(r);
-    else onSalvo();
-  }
-
-  return (
-    <form
-      id={id}
-      ref={formulario}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const form = new FormData(e.currentTarget);
-        startTransition(() => salvar(form));
-      }}
-      className={s.formulario}
-      noValidate
-    >
-      {children(resposta)}
-      {resposta.erro && (
-        <p role="alert" className={s.falha}>
-          {resposta.erro}
-        </p>
-      )}
-    </form>
-  );
 }

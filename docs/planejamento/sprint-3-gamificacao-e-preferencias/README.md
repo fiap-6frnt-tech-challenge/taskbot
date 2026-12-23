@@ -13,7 +13,7 @@
 | 00 | ⏳ | Migração do Supabase hospedado | Dev 1 | 0.5 dia | P0 | ✅ D24, a primeira | [00-migracao-do-supabase-hospedado.md](./00-migracao-do-supabase-hospedado.md) |
 | 01 | ⏳ | Dados de demonstração e conta do avaliador | Dev 1 | 1 dia | P0 | ⬅ 00 | [01-dados-de-demonstracao.md](./01-dados-de-demonstracao.md) |
 | 02 | ⏳ | Entrega contínua: web, APK e keep-alive | Dev 1 | 1.5 dia | P0 | ⬅ 01 (variáveis) | [02-entrega-continua.md](./02-entrega-continua.md) |
-| 03 | ⏳ | Revisão de segurança e LGPD | Dev 1 | 1 dia | P0 | ✅ | [03-seguranca-e-lgpd.md](./03-seguranca-e-lgpd.md) |
+| 03 | 🟢 | Revisão de segurança e LGPD | Dev 1 | 1 dia | P0 | ✅ | [03-seguranca-e-lgpd.md](./03-seguranca-e-lgpd.md) |
 | 04 | 🟢 | App: Loja de trocas | Dev 1 | 1 dia | P0 | ✅ | [04-app-loja-de-trocas.md](./04-app-loja-de-trocas.md) |
 | 05 | 🟢 | Web: Recompensas, trocas e acompanhamento | Dev 2 | 1.5 dia | P0 | ✅ D24 | [05-web-recompensas-e-trocas.md](./05-web-recompensas-e-trocas.md) |
 | 06 | 🟢 | Web: Alertas e "Quem fez o quê" | Dev 2 | 1 dia | P0 | ✅ | [06-web-alertas-e-historico.md](./06-web-alertas-e-historico.md) |

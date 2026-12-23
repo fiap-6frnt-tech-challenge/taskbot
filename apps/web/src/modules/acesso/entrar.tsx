@@ -13,7 +13,7 @@ import s from "./acesso.module.css";
  * Entrar com e-mail e senha. Funciona sem JavaScript (Server Action).
  * "Esqueci minha senha" fica escondido: a recuperação é P2 (precisa de SMTP próprio).
  */
-export function TelaEntrar({ voltar, demo }: { voltar?: string; demo: boolean }) {
+export function TelaEntrar({ voltar, demo, excluida }: { voltar?: string; demo: boolean; excluida?: boolean }) {
   const [estado, acao, enviando] = useActionState<EstadoDoFormulario, FormData>(entrar, {});
   const convite = codigoNoEndereco(voltar);
   return (
@@ -25,6 +25,7 @@ export function TelaEntrar({ voltar, demo }: { voltar?: string; demo: boolean })
         <div className={s.cartao}>
           <h1>Entrar como responsável</h1>
           {demo && <p className="selo-demo">Modo demonstração: qualquer e-mail e senha entram como Ana, da Família Souza.</p>}
+          {excluida && <p role="status">A família e as contas foram excluídas.</p>}
           <form action={acao} className={s.formulario} aria-busy={enviando || undefined} noValidate>
             {voltar && <input type="hidden" name="voltar" value={voltar} />}
             <CampoTexto

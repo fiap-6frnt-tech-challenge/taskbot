@@ -85,6 +85,8 @@ function descrever(a: ActivityEntry, titulo: string | undefined, crianca: string
       return mudancaDaCrianca(a, nome);
     case "children.trocar_pin":
       return [`definiu o PIN de ${nome}`, `Perfil de ${nome}`];
+    case "children.excluir_perfil":
+      return ["excluiu um perfil de criança", "Os dados foram apagados"];
     case "tasks.criar":
       return ["criou a tarefa", alvo];
     case "tasks.editar":

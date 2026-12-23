@@ -68,7 +68,8 @@ create function teste.rpcs_do_responsavel() returns text[] language sql immutabl
     'update_task(null::uuid, null::integer, null::jsonb)', 'archive_task(null::uuid, null::integer)',
     'decide_redemption(null::uuid, null::boolean)', 'complete_redemption(null::uuid)',
     'reschedule_redemption(null::uuid, null::date)',
-    'set_child_pin(null::uuid, null::text)', 'create_invite(null::text)', 'revoke_invite(null::uuid)']
+    'set_child_pin(null::uuid, null::text)', 'create_invite(null::text)', 'revoke_invite(null::uuid)',
+    'delete_child(null::uuid)', 'delete_family(null::uuid)']
 $$;
 create function teste.rpcs_da_crianca() returns text[] language sql immutable as $$
   select array[

@@ -160,6 +160,21 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       data: diff ? { antes: diff.before, depois: diff.after } : { depois: after } });
   };
 
+  // Apaga o que casa com o filtro, como a cascata do banco
+  const purge = <K, V>(map: Map<K, V>, gone: (value: V, key: K) => boolean) => {
+    for (const [key, value] of map) if (gone(value, key)) map.delete(key);
+  };
+  const purgeChild = (childId: string) => {
+    const ofChild = (row: { childId?: string }) => row.childId === childId;
+    for (const store of [tasksV2, occurrences, redemptions, schoolEvents, alertStore, historyStore]) purge(store.items as Map<string, { childId?: string }>, ofChild);
+    for (const map of [exceptions, ledger, achievements]) purge(map as Map<string, { childId?: string }>, ofChild);
+    for (const map of [dayOrderStore, dayOrderIds]) purge(map as Map<string, unknown>, (_, key) => key.startsWith(`${childId}:`));
+    pins.delete(childId);
+    pinAttempts.delete(childId);
+    if (childSessionState?.childId === childId) childSessionState = undefined;
+    children.items.delete(childId);
+  };
+
   const childRepo: ChildRepository = {
     findById: (id) => children.findById(id),
     listByFamily: async (familyId) => children.all().filter((c) => c.familyId === familyId),
@@ -168,8 +183,22 @@ export function createInMemoryDeps(seed: InMemorySeed = {}) {
       children.items.set(c.id, c);
       logDirectWrite("children", c.familyId, c.id, childRow(c), previous ? childRow(previous) : undefined, guardianId, c.id);
     },
+    async remove(id, guardianId) {
+      const child = children.items.get(id);
+      if (!child) throw new DomainError("nao_encontrado", "Criança não encontrada");
+      purgeChild(id);
+      logActivity({ familyId: child.familyId, guardianId, action: "excluir_perfil", entity: "children", data: {} });
+    },
   };
-  const familyRepo: FamilyRepository = { findById: (id) => families.findById(id) };
+  const familyRepo: FamilyRepository = {
+    findById: (id) => families.findById(id),
+    async remove(id) {
+      for (const child of children.all()) if (child.familyId === id) purgeChild(child.id);
+      for (const store of [guardians, rewards, alertStore, historyStore, inviteStore]) purge(store.items as Map<string, { familyId: string }>, (row) => row.familyId === id);
+      settingsStore.delete(id);
+      families.items.delete(id);
+    },
+  };
   const guardianRepo: GuardianRepository = {
     findById: (id) => guardians.findById(id),
     listByFamily: async (familyId) => guardians.all().filter((g) => g.familyId === familyId),
