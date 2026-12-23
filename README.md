@@ -65,6 +65,14 @@ Na web rodando na mesma máquina, a URL local normalmente é `http://127.0.0.1:5
 
 No PowerShell, se a execução de `pnpm.ps1` estiver bloqueada, use `pnpm.cmd` nos comandos acima. Para encerrar os serviços locais, execute `pnpm dlx supabase stop`.
 
+### Família de exemplo
+
+A Família Souza vem com Lia (Ateliê) e Theo (Laboratório), duas semanas de rotina, três tarefas na fila e um pedido de troca. O PIN dos dois é `1234`.
+
+- **Pela web, em qualquer ambiente:** crie uma conta e, em "Quem faz parte da família?", clique em **Carregar família de exemplo**.
+- **Para recomeçar:** Família → **Restaurar dados de exemplo**. Só Lia, Theo e as recompensas de exemplo voltam ao começo.
+- **Pelo terminal, só no Supabase local:** `pnpm demo:reset` apaga a família da conta `ana@example.com` e cria tudo de novo. O comando mostra a senha.
+
 ### Testes com o banco
 
 Com o Supabase local rodando:

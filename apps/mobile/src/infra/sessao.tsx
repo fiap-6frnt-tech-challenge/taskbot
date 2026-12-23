@@ -41,6 +41,8 @@ interface Sessao {
 
 const CHAVE_PERFIS = 'taskbot.perfis';
 const CHAVE_CRIANCA = 'taskbot.crianca';
+/** Respostas do Auth para um token cuja conta não existe mais. */
+const CONTA_APAGADA = new Set(['user_not_found', 'session_not_found']);
 
 function ler<T>(chave: string): T | null {
   try {
@@ -223,6 +225,27 @@ export function ProvedorDeSessao({ children }: { children: ReactNode }) {
     await container.deps.childSession.signOut().catch(() => undefined);
     await container.cliente?.auth.signOut({ scope: 'local' });
   }, []);
+
+  // Excluir ou restaurar o perfil apaga a conta desta sessão. Os perfis guardados podem não existir mais:
+  // o aparelho volta ao login. Sem internet, o erro é outro e nada muda.
+  const criancaDaSessao = papel.tipo === 'crianca' ? papel.childId : null;
+  useEffect(() => {
+    const { cliente } = container;
+    if (!cliente || criancaDaSessao === null) return;
+    const conferir = async () => {
+      const { error } = await cliente.auth.getUser();
+      if (error && CONTA_APAGADA.has(error.code ?? '')) await sairDoAparelho();
+    };
+    void conferir();
+    const intervalo = setInterval(() => void conferir(), 60_000);
+    const assinatura = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active') void conferir();
+    });
+    return () => {
+      clearInterval(intervalo);
+      assinatura.remove();
+    };
+  }, [criancaDaSessao, sairDoAparelho]);
 
   const valor = useMemo<Sessao>(
     () => ({ papel, perfis, entrar, entregarParaCrianca, entrarComoCrianca, trocarDePerfil, sairDoAparelho }),

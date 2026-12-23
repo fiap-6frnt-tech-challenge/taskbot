@@ -137,6 +137,8 @@ export async function numero(consulta: PromiseLike<readonly Record<string, unkno
 
 export async function limpar() {
   if (familias.length) await servico`delete from public.families where id in ${servico(familias)}`;
+  // A família de exemplo nasce na RPC, fora de novaFamilia
+  if (usuarios.length) await servico`delete from public.families where id in (select family_id from public.guardians where id in ${servico(usuarios)})`;
   if (usuarios.length) await servico`delete from auth.users where id in ${servico(usuarios)}`;
   await servico.end();
 }

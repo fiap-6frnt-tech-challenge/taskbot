@@ -23,5 +23,14 @@ O briefing pede conta de demonstração de privilégios limitados ou procediment
 
 ## Validação
 
-- [ ] Do zero ao painel com dados em menos de 1 minuto, seguindo só o README
-- [ ] A conta do avaliador não enxerga nenhuma outra família
+- [x] Do zero ao painel com dados em menos de 1 minuto, seguindo só o README (web no Supabase local: criar a conta, um clique e o painel)
+- [ ] A conta do avaliador não enxerga nenhuma outra família (testado no Supabase local entre duas famílias; falta a conta no hospedado)
+
+## Cuidados
+
+- **RPC, e não casos de uso.** `load_example_family` (migração `20261225000000_familia_de_exemplo.sql`) cria tudo em uma transação. Os casos de uso não servem: nem o responsável, nem a criança podem gravar execução de dias passados, e abrir essa exceção valeria para as crianças de verdade.
+- **O que é de exemplo fica anotado** em `private.example_items`. Restaurar mexe só nesses perfis e recompensas; uma criança de verdade chamada Lia não é tocada.
+- **Restaurar cria perfis novos.** Quem estiver com o perfil de Lia ou Theo aberto sai e entra de novo com o PIN.
+- **O PIN de exemplo é fixo e público** (`1234`, o mesmo do modo demonstração). Ele só funciona em um aparelho com a conta do responsável aberta, e por isso o segredo é a senha da conta.
+- **`pnpm demo:reset` usa só a chave pública**, sem a `service_role`: cadastra a conta e chama as mesmas RPCs do app.
+- **Conta do avaliador (pendente).** No hospedado, depois desta migração: criar a conta pela web e clicar em "Carregar família de exemplo". O e-mail e a senha vão só no arquivo de entrega.

@@ -11,8 +11,8 @@ export default async function CriarFamiliaPage({ searchParams }: PageProps<"/cri
   const sessao = await getSessao();
   // O proxy já barra quem não entrou; a página confere de novo
   if (!sessao.conta) redirect("/entrar?voltar=/criar-familia");
-  if (sessao.responsavel && (pronto === "1" || pronto === "parcial")) {
-    return <FamiliaPronta familia={await getFamilyOverview(sessao.deps, { guardianId: sessao.responsavel.id })} parcial={pronto === "parcial"} />;
+  if (sessao.responsavel && (pronto === "1" || pronto === "parcial" || pronto === "exemplo")) {
+    return <FamiliaPronta familia={await getFamilyOverview(sessao.deps, { guardianId: sessao.responsavel.id })} parcial={pronto === "parcial"} exemplo={pronto === "exemplo"} />;
   }
   if (!sessao.demo && sessao.responsavel) redirect("/painel");
   return <TelaCriarFamilia pedirNome={!sessao.conta.nome} demo={sessao.demo} hoje={hojeParaCadastro()} />;

@@ -117,6 +117,27 @@ export async function criarFamilia(nomeDaFamilia: string, nomeDoResponsavel: str
   return error ? falhaDaRpc(error) : { ok: true };
 }
 
+/**
+ * Cria a família de exemplo ou devolve Lia e Theo ao começo (`load_example_family`). A conta sem família
+ * ganha a Família Souza. No modo demonstração, a família de exemplo já é a do servidor.
+ */
+export async function carregarExemplo(nomeDoResponsavel?: string): Promise<Resultado> {
+  const cliente = await clienteDaRequisicao();
+  if (!cliente) return { ok: true };
+  const { error } = await cliente.rpc("load_example_family", nomeDoResponsavel ? { guardian_name: nomeDoResponsavel } : {});
+  if (error) console.error(error);
+  return error ? falhaDaRpc(error) : { ok: true };
+}
+
+/** Os perfis de exemplo que ainda estão na família. null se o exemplo nunca foi carregado. */
+export async function criancasDeExemplo(): Promise<string[] | null> {
+  const cliente = await clienteDaRequisicao();
+  if (!cliente) return null;
+  const { data, error } = await cliente.rpc("example_children");
+  if (error) console.error(error);
+  return error ? null : data;
+}
+
 /** Sai só deste navegador. O padrão do supabase-js ("global") encerraria também a sessão do app. */
 export async function sair() {
   const cliente = await clienteDaRequisicao();
