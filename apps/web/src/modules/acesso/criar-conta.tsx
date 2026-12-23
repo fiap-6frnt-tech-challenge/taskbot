@@ -68,6 +68,10 @@ export function TelaCriarConta({ demo, convite }: { demo: boolean; convite?: str
                   aria-invalid={erroDoConsentimento ? true : undefined}
                   aria-describedby={erroDoConsentimento ? "consentimento-erro" : undefined}
                 />
+                {/* Outra aba, para não perder o que já foi digitado */}
+                <a href="/privacidade" target="_blank" className={s.link}>
+                  Ler a política de privacidade (abre em outra aba)
+                </a>
                 {erroDoConsentimento && (
                   <p id="consentimento-erro" className={s.erro}>
                     {erroDoConsentimento}

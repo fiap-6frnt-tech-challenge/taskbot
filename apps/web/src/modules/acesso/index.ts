@@ -3,6 +3,7 @@
 // Rotas e outros módulos importam só deste index.ts, nunca dos arquivos internos.
 export { TelaEntrar } from "./entrar";
 export { TelaCriarConta } from "./criar-conta";
+export { PoliticaDePrivacidade } from "./privacidade";
 export { TelaCriarFamilia } from "./criar-familia";
 export { FamiliaPronta } from "./familia-pronta";
 export { TelaConvite } from "./tela-convite";

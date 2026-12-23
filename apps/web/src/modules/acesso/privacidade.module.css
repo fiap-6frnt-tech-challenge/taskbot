@@ -1,0 +1,42 @@
+.pagina {
+  display: grid;
+  gap: var(--espaco-6);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--espaco-6) var(--espaco-4);
+}
+
+.pagina h1,
+.pagina h2,
+.pagina p {
+  margin: 0;
+}
+
+.pagina h1 {
+  font-size: 2rem;
+}
+
+.pagina h2 {
+  font-size: 1.25rem;
+}
+
+.pagina section {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.pagina ul {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.pagina a {
+  color: var(--cor-marca);
+  font-weight: 600;
+}
+
+.suave {
+  color: var(--cor-texto-suave);
+}
