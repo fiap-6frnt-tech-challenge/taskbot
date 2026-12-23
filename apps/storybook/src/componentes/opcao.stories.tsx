@@ -29,3 +29,5 @@ export const Grupo: Story = {
     </fieldset>
   ),
 };
+
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };
