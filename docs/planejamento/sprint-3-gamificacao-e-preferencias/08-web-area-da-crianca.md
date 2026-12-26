@@ -23,7 +23,7 @@ A área da criança na web é opcional (briefing p. 6), mas o E2E automatizado p
 ## Validação
 
 - [x] Fluxo completo pelo teclado
-- [ ] Usado pelo E2E do S4-01 (o S4-01 ainda não existe; `e2e/crianca.e2e.ts` já percorre a jornada contra o Supabase local)
+- [x] Usado pelo E2E do S4-01: `e2e/jornada.e2e.ts` faz a tarefa na área da criança da web, e `e2e/excecoes.e2e.ts` confere que ela não entra na área dos pais
 
 ## Cuidados
 

@@ -5,6 +5,7 @@ import type { JwtPayload } from "@supabase/supabase-js";
 import type { FamilyId, GuardianId } from "@taskbot/domain";
 import { createInMemoryDeps, familiaSouza, lia, theo, responsaveis, tarefasDemo, recompensasDemo, agendaDemo, lancamentosDemo, ocorrenciasDemo } from "@taskbot/domain/testing";
 import { createSupabaseDeps } from "@taskbot/supabase-adapter";
+import { relogioDoE2E } from "./relogio-do-e2e";
 import { clienteDaRequisicao, configDoSupabase } from "./supabase";
 
 /**
@@ -63,7 +64,10 @@ export function nomeDaConta(claims: JwtPayload) {
 /** As dependências dos casos de uso para esta requisição. */
 export const getDeps = cache(async (): Promise<Deps> => {
   const cliente = await clienteDaRequisicao();
-  return cliente ? createSupabaseDeps(cliente) : demonstracao;
+  if (!cliente) return demonstracao;
+  const deps = createSupabaseDeps(cliente);
+  const relogio = await relogioDoE2E();
+  return relogio ? { ...deps, clock: relogio } : deps;
 });
 
 /** Quem está usando e com quais dependências. Server Components e Server Actions da mesma requisição dividem o resultado. */

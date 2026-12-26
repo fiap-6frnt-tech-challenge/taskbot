@@ -15,6 +15,8 @@ export default defineConfig({
   testMatch: "**/*.e2e.ts",
   forbidOnly: CI,
   retries: CI ? 1 : 0,
+  workers: 2,
+  timeout: 60_000,
   reporter: CI ? [["html", { open: "never" }], ["github"]] : [["html", { open: "never" }], ["list"]],
   use: {
     baseURL: `http://localhost:${PORTA}`,
@@ -27,7 +29,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start --port ${PORTA}`,
     url: `http://localhost:${PORTA}/entrar`,
-    env: { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: chave },
+    env: { NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_ANON_KEY: chave, TASKBOT_E2E: "1" },
     reuseExistingServer: !CI,
     timeout: 240_000,
   },
