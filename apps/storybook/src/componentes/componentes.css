@@ -92,3 +92,26 @@
   outline: var(--foco-largura) solid var(--cor-foco);
   outline-offset: var(--foco-afastamento);
 }
+
+/* Web × Nativo: uma coluna por plataforma, uma embaixo da outra em tela estreita */
+.historia-plataformas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: var(--espaco-6) var(--espaco-8);
+}
+
+.historia-plataforma {
+  margin: 0 0 var(--espaco-3);
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Espaço para o mascote do Ateliê, que flutua para fora do cartão */
+.historia-com-mascote {
+  max-width: 35rem;
+  padding: 56px 64px 0 0;
+}

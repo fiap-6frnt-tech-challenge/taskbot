@@ -32,3 +32,5 @@ export const Preenchida: Story = { args: { defaultValue: "lia", dica: "A tarefa 
 export const Erro: Story = { args: { erro: "Escolha para quem é a tarefa." } };
 
 export const Desabilitada: Story = { args: { disabled: true, defaultValue: "lia", dica: "Só quem criou a família pode mudar." } };
+
+export const Foco: Story = { args: { dica: "A tarefa aparece no dia dela." }, play: async ({ userEvent }) => { await userEvent.tab(); } };

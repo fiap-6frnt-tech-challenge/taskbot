@@ -26,3 +26,5 @@ export const Digitando: Story = { args: { valor: "12" } };
 export const Pronto: Story = { args: { valor: "1234" } };
 
 export const Erro: Story = { args: { valor: "12", erro: "Use 4 números." } };
+
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };

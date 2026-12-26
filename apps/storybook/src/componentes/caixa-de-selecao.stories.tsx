@@ -18,3 +18,5 @@ export const Desmarcada: Story = {};
 export const Marcada: Story = { args: { defaultChecked: true } };
 
 export const Desabilitada: Story = { args: { disabled: true } };
+
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };

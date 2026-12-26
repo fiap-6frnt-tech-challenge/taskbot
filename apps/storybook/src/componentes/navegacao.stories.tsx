@@ -56,6 +56,8 @@ export const ItemAtivo: Story = { args: { item: itens[0]!, ativo: true } };
 
 export const ItemComContador: Story = {};
 
+export const ItemComFoco: Story = { args: { item: itens[3]! }, play: async ({ userEvent }) => { await userEvent.tab(); } };
+
 /** Barra lateral do desktop (≥ 1200 px): 16 rem, com o perfil no rodapé. */
 export const Lateral: Story = {
   decorators: [(Story) => <div style={{ height: 760 }}><Story /></div>],
