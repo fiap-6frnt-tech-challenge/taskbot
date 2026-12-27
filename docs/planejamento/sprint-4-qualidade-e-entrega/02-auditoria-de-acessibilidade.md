@@ -31,3 +31,7 @@ O briefing usa a WCAG 2.2 AA como referência e pede evidência mínima: contras
 
 - [ ] Cada linha da tabela "Acessibilidade · Como comprovar" do briefing tem evidência registrada
 - [ ] Vídeo curto (para o S4-08) com o TalkBack na jornada da criança
+
+## Andamento em 27/12/2026
+
+Resultados automáticos, lista priorizada e roteiro para as verificações manuais estão em [design e acessibilidade](../../design-e-acessibilidade.md). O usuário relatou sucesso nos testes de preferências, NVDA, TalkBack, zoom e teclado, além de verificar fonte máxima e alvos de toque na web e no app. As capturas e o vídeo serão feitos depois. Os dois itens acima seguem abertos: faltam o briefing original para conferir a tabela literalmente e a gravação com TalkBack.
