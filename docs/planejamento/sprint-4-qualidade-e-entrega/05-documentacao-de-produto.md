@@ -29,4 +29,12 @@ O avaliador confere a coerência entre o documentado e o comportamento da aplica
 ## Validação
 
 - [ ] Revisão cruzada: o Dev 3 confere as telas contra o documento e o Dev 1 confere as RPCs
-- [ ] Nenhuma regra documentada sem implementação (ou marcada como limitação)
+- [x] Nenhuma regra documentada sem implementação (ou marcada como limitação)
+
+## Cuidados
+
+- **Falta a revisão cruzada.** Quem confere as telas usa a tabela "O que o produto faz, e onde" do [produto](../../produto.md). Quem confere as RPCs usa as seções 16 das [regras de tarefas](../../regras-de-tarefas.md#16-ações-repetidas-e-simultâneas) e 14 da [gamificação](../../gamificacao.md#14-ações-repetidas-conflitos-e-saldo-insuficiente).
+- **Os links citam o nome do teste, e não a linha.** A linha muda a cada edição; o nome se acha com uma busca. Quem renomear um teste precisa procurar o nome em `docs/`.
+- **"Corrigir autonomia" não tem tela.** A regra está no ADR-002, no domínio e no banco, com testes, mas nem a web nem o app têm o botão. Está nas limitações dos dois documentos. Se a tela entrar, tire a limitação de lá e as notas das seções 4 (regras) e 11 (gamificação).
+- **Mais previstos que não existem:** fila de envio offline, desmarcar troca combinada, selo "Família em equipe" e o texto para a tarefa que saiu do dia. Todos estão nas limitações.
+- **Dois casos sem teste próprio**, marcados nas tabelas: "Pausar relógio" e dois toques em Começar. O cancelamento da criança ao mesmo tempo que a aprovação também não tem teste em paralelo.
