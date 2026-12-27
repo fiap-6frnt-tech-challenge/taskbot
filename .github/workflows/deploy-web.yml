@@ -111,4 +111,10 @@ jobs:
         run: vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Publicar
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        run: |
+          mv .git "$RUNNER_TEMP/git"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Devolver o .git
+        if: always()
+        run: if [ -d "$RUNNER_TEMP/git" ]; then mv "$RUNNER_TEMP/git" .git; fi
