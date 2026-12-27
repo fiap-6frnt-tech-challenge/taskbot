@@ -103,6 +103,7 @@ Depois do primeiro deploy, coloque o endereço da web em *Site URL* e em *Redire
 - **Migração com erro:** o job do banco falha, a web não é publicada e a versão anterior continua no ar. As migrações rodam uma a uma: se a falha for no meio da lista, as anteriores já ficaram aplicadas (confira com `supabase migration list --remote=<ref>`).
 - **Remover ou renomear uma coluna pede dois deploys.** A web anterior fica alguns minutos no ar com o banco já migrado: primeiro a web para de usar a coluna, e só no deploy seguinte a migração a remove.
 - **O runner do GitHub não tem IPv6**, e o endereço direto do banco no plano Free só tem IPv6. Por isso o job do banco faz `supabase link` e roda o `db push` pelo pooler (IPv4), com a URL gravada em `supabase/.temp/pooler-url`.
+- **A Vercel Hobby só publica commits de quem está na conta**, e o merge pelo GitHub grava um e-mail `noreply`. Por isso o passo "Publicar" roda o `vercel deploy` sem o `.git`, e a publicação fica em nome do dono do token.
 - **O GitHub desliga workflows agendados** depois de 60 dias sem atividade no repositório. Se o keep-alive parar, reative-o na aba *Actions* ou rode-o à mão.
 
 ## Segurança

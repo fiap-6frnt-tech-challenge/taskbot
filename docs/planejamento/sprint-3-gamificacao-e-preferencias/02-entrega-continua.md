@@ -53,4 +53,4 @@ O briefing pede automatizar a publicação da web ou um artefato de versão, e d
 - O APK traz `arm64-v8a` (celulares atuais) e `x86_64` (emulador): metade do tempo de compilação nativa das quatro arquiteturas. Celulares de 32 bits ficam de fora.
 - O prebuild local troca os scripts `android` e `ios` do `apps/mobile/package.json`. Não commite essa mudança. A pasta `android/` já está no `.gitignore`.
 - **Build local do APK não foi feito nesta task:** com 8 GB de RAM ele passou de 40 minutos só até o bundle JS. A prova do APK é a release da tag `v0.9.0` no Actions.
-- **Vercel Hobby:** há relatos de deploy recusado (`TEAM_ACCESS_REQUIRED`) quando o autor do commit não é o dono da conta, sempre com repositório privado. Se acontecer no primeiro deploy, o erro aparece no passo "Publicar", e a web anterior continua no ar.
+- **Vercel Hobby só publica commits de quem está na conta,** e o merge pelo GitHub grava um e-mail `noreply` ("The commit author doesn't have access to this team"). Por isso o passo "Publicar" roda o `vercel deploy` com o `.git` fora do lugar: sem ele, a CLI não manda os dados do commit. O passo seguinte devolve o `.git` mesmo se a publicação falhar.
