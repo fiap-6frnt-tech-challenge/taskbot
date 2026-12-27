@@ -1,8 +1,8 @@
 # Gamificação
 
-> **Rascunho** do [S0-04](./planejamento/sprint-0-fundacao/04-adr-gamificacao.md) (30/11/2026). A decisão e as alternativas estão no [ADR-002](./adr/0002-gamificacao.md). No S4-05, este documento vira a seção "Gamificação" que o README precisa ter (briefing p. 45).
+> Versão final (S4-05). Descreve o que está implementado; o que não está fica na [seção 19](#19-limitações-conhecidas). A decisão e as alternativas estão no [ADR-002](./adr/0002-gamificacao.md).
 
-Este documento descreve como a criança ganha peças, como as habilidades evoluem, quando uma conquista aparece e como funcionam as trocas. Cada regra tem um exemplo numérico ([seção 18](#18-exemplos-numéricos)) que vira teste no S1-06. As regras dos estados da tarefa estão nas [regras de tarefas](./regras-de-tarefas.md).
+Este documento descreve como a criança ganha peças, como as habilidades evoluem, quando uma conquista aparece e como funcionam as trocas. Cada regra tem um exemplo numérico ([seção 18](#18-exemplos-numéricos)) e aponta para o teste que a comprova: o texto do link é o nome do teste, para procurar no arquivo. As regras dos estados da tarefa estão nas [regras de tarefas](./regras-de-tarefas.md).
 
 **Em resumo**
 
@@ -98,6 +98,8 @@ flowchart LR
 - **Onde ficam:** os pontos creditados ficam na ocorrência (`xp`). Os pontos de uma habilidade são a soma das ocorrências feitas dela.
 - **Nunca negativos:** "com ajuda" sempre soma. No Figma: "Nenhuma conquista se perde. Pedir ajuda também conta."
 
+**Testes:** ["as peças são as mesmas em qualquer autonomia, e os pontos valem 25, 12 e 6"](../packages/domain/test/gamificacao.test.ts) · ["as peças são as mesmas em qualquer autonomia: 'Com ajuda' dá 3 peças, Organização 96 e nenhuma patente"](../packages/domain/test/aprovacao.test.ts).
+
 ## 6. Níveis e estágios
 
 Cada peça do robô tem 4 níveis, de 100 pontos cada. Toda peça começa no Nv 1.
@@ -120,6 +122,8 @@ Cada peça do robô tem 4 níveis, de 100 pontos cada. Toda peça começa no Nv 
 | Estudos · Antena | Estuda com lembrete | Faz blocos de estudo | Revisa antes da prova | Planeja os estudos |
 | Ajudar em casa · Coração do peito | Ajuda quando pedem | Faz a sua parte | Percebe o que precisa | Cuida da casa junto |
 
+**Testes:** ["a peça sobe de nível a cada 100 pontos"](../packages/domain/test/gamificacao.test.ts) · ["o nível nunca desce: fica no maior já alcançado"](../packages/domain/test/gamificacao.test.ts) · ["a barra mostra o progresso dentro do nível e some no Nv 4"](../packages/domain/test/gamificacao.test.ts).
+
 ## 7. Estágio geral do mascote
 
 O estágio geral é a média dos níveis das 4 peças, arredondada para baixo. Ele escolhe a variante 1 a 4 do componente "Mascote · Estágio".
@@ -133,8 +137,10 @@ O estágio geral é a média dos níveis das 4 peças, arredondada para baixo. E
 | 4, 4, 4, 4 | 4 | 4 · Turbo |
 
 - Uma habilidade pouco praticada não trava o robô inteiro, e uma habilidade muito praticada não esconde as outras.
-- As peças raras ganhas aparecem no robô em qualquer estágio. A variante "4 Turbo com peças raras" do Figma é o estágio 4 com as três. Escolher quais aparecem é P2.
+- As peças raras ganhas aparecem no robô em qualquer estágio. A variante "4 Turbo com peças raras" do Figma é o estágio 4 com as três. A criança não escolhe quais aparecem.
 - A cor e o nome do robô são personalização e não mudam nenhuma regra.
+
+**Testes:** ["o estágio geral é a média dos níveis das 4 peças, arredondada para baixo"](../packages/domain/test/gamificacao.test.ts).
 
 ## 8. Indicador de domínio
 
@@ -146,11 +152,13 @@ O estágio geral é a média dos níveis das 4 peças, arredondada para baixo. E
 
 Onde aparece:
 
-- **Painel da semana e acompanhamento**, para os responsáveis (S2-05 e S3-05).
+- **Painel da semana e acompanhamento**, para os responsáveis.
 - **Laboratório**, na tela Habilidades. "77% por conta própria" soma as 4 habilidades, e "2/4 módulos estáveis" conta as peças no Nv 3 ou acima.
 - No Ateliê, não aparece.
 
 É um retrato, não um placar. O indicador sobe e desce com a autonomia recente, mas não dá nem tira peças, pontos ou conquistas. Nenhum texto o compara com a semana anterior.
+
+**Testes:** ["conta as últimas 4 semanas, contando hoje, já com as correções"](../packages/domain/test/gamificacao.test.ts) · ["sem tarefas no período, não mostra 0 de 0"](../packages/domain/test/gamificacao.test.ts).
 
 ## 9. Conquistas
 
@@ -158,20 +166,20 @@ Regras que valem para todas:
 
 - **Uma vez só.** Cada conquista tem uma chave, única por criança.
 - **Nunca se perde.** Nem Desfazer, nem correção, nem troca de interface tiram uma conquista.
-- **Celebrada uma vez.** Ao abrir o Meu dia depois de uma conquista nova, a criança vê a celebração, e `markAchievementSeen` grava que ela viu. Se chegam várias juntas, a celebração é uma só, com a lista.
+- **Celebrada uma vez.** Ao abrir o Meu dia do app depois de uma conquista nova, a criança vê a celebração, e `markAchievementSeen` grava que ela viu. Se chegam várias juntas, a celebração é uma só, com a lista.
 - **Nada de velocidade nem de sequência.** Nenhuma conquista depende de rapidez, de dias seguidos ou de comparação com outra criança.
 - **Bloqueada não é castigo.** A conquista bloqueada aparece com contorno tracejado e cadeado, sem cinza punitivo. A patente bloqueada diz "Patente secreta · Continue montando seu robô".
 - **Quando o domínio avalia:** quando uma ocorrência fica Feito, quando a autonomia é corrigida e quando uma troca é realizada.
 
-| Conquista | Chave | Critério | Ateliê | Laboratório | Prioridade |
+| Conquista | Chave | Critério | Ateliê | Laboratório | Situação |
 | --- | --- | --- | --- | --- | --- |
-| Nível (12) | `nivel:<habilidade>:<2, 3 ou 4>` | A peça chega ao nível pela primeira vez | Patente de inventor | Página do manual técnico | P0 |
-| Primeira página do manual (4) | não é gravada | Vem aberta: é o Nv 1 de cada habilidade | — | Página do manual técnico | P0 |
-| Adesivo estrela | `rara:adesivo_estrela` | A primeira tarefa feita depois de pedir ajuda ("Pediu ajuda e terminou a tarefa") | Peça rara | Peça rara | P0 |
-| Antena dourada | `rara:antena_dourada` | 7 dias, seguidos ou não, com pelo menos uma tarefa feita por conta própria | Peça rara | Peça rara | P0 |
-| Óculos aurora | `rara:oculos_aurora` | A primeira peça no Nv 4 ("Primeira peça no nível máximo") | Peça rara | Peça rara | P0 |
-| Selo da experiência | `selo:<experiência>` | Troca realizada de uma experiência marcada "vira selo de família" | Selo de família | Selo de família | P0 |
-| Família em equipe | `selo:familia_em_equipe` | Na mesma semana, todas as crianças da família fizeram pelo menos uma tarefa de Ajudar em casa | Selo de família | Selo de família | P1 |
+| Nível (12) | `nivel:<habilidade>:<2, 3 ou 4>` | A peça chega ao nível pela primeira vez | Patente de inventor | Página do manual técnico | Implementada |
+| Primeira página do manual (4) | não é gravada | Vem aberta: é o Nv 1 de cada habilidade | — | Página do manual técnico | Implementada |
+| Adesivo estrela | `rara:adesivo_estrela` | A primeira tarefa feita depois de pedir ajuda ("Pediu ajuda e terminou a tarefa") | Peça rara | Peça rara | Implementada |
+| Antena dourada | `rara:antena_dourada` | 7 dias, seguidos ou não, com pelo menos uma tarefa feita por conta própria | Peça rara | Peça rara | Implementada |
+| Óculos aurora | `rara:oculos_aurora` | A primeira peça no Nv 4 ("Primeira peça no nível máximo") | Peça rara | Peça rara | Implementada |
+| Selo da experiência | `selo:<experiência>` | Troca realizada de uma experiência marcada "vira selo de família" | Selo de família | Selo de família | Implementada |
+| Família em equipe | `selo:familia_em_equipe` | Na mesma semana, todas as crianças da família fizeram pelo menos uma tarefa de Ajudar em casa | Selo de família | Selo de família | Não implementada ([seção 19](#19-limitações-conhecidas)) |
 
 **Patentes (Ateliê).** São 12: o Nv 2, o Nv 3 e o Nv 4 de cada peça ("4 de 12 patentes"). O número da patente é a ordem em que a criança a ganhou: "Patente Nº 001" é a primeira. A patente diz "Patente de Lia · 12/11".
 
@@ -186,9 +194,9 @@ Regras que valem para todas:
 - A mesma experiência realizada de novo não repete o selo.
 - O "Semana de combinados" do Figma não vira regra do sistema, porque não há evento que o app consiga medir. A família pode cadastrá-lo como experiência que vira selo.
 
-### Catálogo das patentes
+**Testes:** ["a Antena dourada chega no 7º dia com tarefa feita por conta própria, seguidos ou não"](../packages/domain/test/gamificacao.test.ts) · ["nenhuma regra tira conquista: abaixo do piso, o nível ganho continua"](../packages/domain/test/gamificacao.test.ts) · ["numera só as patentes, pela ordem em que foram ganhas, e diz o selo de cada experiência"](../packages/domain/test/oficina.test.ts).
 
-Sugestão de títulos para o Dev 3 revisar. Os dois do Figma estão mantidos.
+### Catálogo das patentes
 
 | Peça | Nv 2 · Montado | Nv 3 · Funcionando | Nv 4 · Turbo |
 | --- | --- | --- | --- |
@@ -203,12 +211,12 @@ Sugestão de títulos para o Dev 3 revisar. Os dois do Figma estão mantidos.
 - **Critério:** pelo menos uma tarefa feita em 5 dias diferentes da mesma semana (segunda a domingo, no fuso da família), seguidos ou não, em qualquer autonomia.
 - **Uma vez por semana.** O sexto e o sétimo dia não dão outro bônus.
 - **Pela data da ocorrência.** Vale a data efetiva da ocorrência, e não a da aprovação. Se o responsável aprova na segunda a mochila de sexta, a sexta conta para a semana anterior, e o bônus daquela semana chega na segunda.
-- **Sem cobrança.** A criança não vê contagem nem "faltam 2 dias". O bônus aparece quando chega, com a mensagem "Bônus de constância: +5 peças". Uma semana com 4 dias não mostra nada.
+- **Sem cobrança.** A criança não vê contagem nem "faltam 2 dias". O bônus aparece quando chega, com a mensagem "Bônus de constância: +5 peças", no app. Uma semana com 4 dias não mostra nada.
 - **No Desfazer**, o bônus da semana é recalculado. Se a semana ainda tem 5 dias com tarefa feita, ele fica. Se não tem, sai num estorno.
 
 ## 11. Correções: Desfazer e Corrigir autonomia
 
-O Cenário C (p. 17) pergunta se dá para corrigir uma aprovação. São duas ferramentas, uma para cada tipo de engano.
+O Cenário C (p. 17) pergunta se dá para corrigir uma aprovação. As regras têm duas ferramentas, uma para cada tipo de engano. **"Corrigir autonomia" ainda não tem tela**: funciona no domínio e no banco, com testes, mas só "Desfazer" aparece para o responsável ([seção 19](#19-limitações-conhecidas)).
 
 | | Desfazer | Corrigir autonomia |
 | --- | --- | --- |
@@ -225,10 +233,12 @@ O Cenário C (p. 17) pergunta se dá para corrigir uma aprovação. São duas fe
 
 **Textos para o responsável**
 
-- Em "Aprovadas hoje": "Desfazer · até 18h10". Depois do prazo, o botão some e fica só "Corrigir autonomia".
-- Peças reservadas: "As peças desta tarefa estão reservadas no pedido 'Escolher o filme da sexta'. Você ainda pode corrigir a autonomia."
+- Em "Aprovadas hoje": "Desfazer · até 18h10". Depois do prazo, o botão some.
+- Peças reservadas: "Arrumar a mochila: as peças dela estão reservadas num pedido de troca, então a aprovação fica."
 
 Depois de um Desfazer, a ocorrência pode ser aprovada de novo, inclusive com outra autonomia. A nova aprovação gera lançamentos novos, porque a chave do extrato leva o número da aprovação.
+
+**Testes:** ["desfazer em até 10 minutos devolve à fila e estorna; desfazer não tira conquista"](../packages/domain/test/aprovacao.test.ts) · ["C07 · Desfazer: com as peças reservadas não desfaz; duas vezes, um estorno; aprovar de novo usa seq 2; depois de 10 minutos, não desfaz"](../packages/supabase-adapter/test/integracao/repeticao.test.ts) · ["C08 · corrigir para baixo não tira pontos, e corrigir duas vezes para cima soma uma vez"](../packages/supabase-adapter/test/integracao/repeticao.test.ts).
 
 ## 12. Trocas
 
@@ -239,24 +249,22 @@ stateDiagram-v2
   aguardando --> recusada: R03 · responsável escolhe Agora não
   aguardando --> cancelada: R04 · criança cancela
   combinada --> realizada: R05 · responsável marca como realizada
-  combinada --> cancelada: R06 · responsável cancela, P1 (estorno)
   realizada --> [*]
   recusada --> [*]
   cancelada --> [*]
 ```
 
-| # | De → Para | Ator | Na tela | Caso de uso | Efeito no saldo | Teste previsto |
+| # | De → Para | Ator | Na tela | Caso de uso | Efeito no saldo | Teste |
 | --- | --- | --- | --- | --- | --- | --- |
-| R01 | → Aguardando | criança | Pedir troca | `requestRedemption` | Reserva o custo: o saldo disponível cai | S1-06 · "pedir reserva as peças" |
-| R02 | Aguardando → Combinada | responsável | Combinar data e aprovar | `decideRedemption` | Lançamento `troca` com o custo negativo; a reserva sai | S1-06 · "aprovar debita uma vez" |
-| R03 | Aguardando → Recusada | responsável | Agora não | `decideRedemption` | A reserva sai, e nada é debitado | S1-06 · "recusar libera a reserva" |
-| R04 | Aguardando → Cancelada | criança | Cancelar pedido | `cancelRedemption` | A reserva sai | S1-06 · "cancelar libera a reserva" |
-| R05 | Combinada → Realizada | responsável | Marcar como realizada | `completeRedemption` | Nenhum. Dá o selo, se a experiência vira selo de família | S1-06 · "realizar dá o selo uma vez" |
-| R06 | Combinada → Cancelada (P1) | responsável | Desmarcar a troca | `cancelRedemption` | Estorno do custo | S1-06 (P1) · "desmarcar devolve as peças" |
+| R01 | → Aguardando | criança | Pedir troca | `requestRedemption` | Reserva o custo: o saldo disponível cai | ["pedir reserva as peças e avisa os responsáveis"](../packages/domain/test/gamificacao.test.ts) |
+| R02 | Aguardando → Combinada | responsável | Combinar data e aprovar | `decideRedemption` | Lançamento `troca` com o custo negativo; a reserva sai | ["aprovar debita uma vez, com o dia combinado"](../packages/domain/test/gamificacao.test.ts) |
+| R03 | Aguardando → Recusada | responsável | Agora não | `decideRedemption` | A reserva sai, e nada é debitado | ["recusar libera a reserva"](../packages/domain/test/gamificacao.test.ts) |
+| R04 | Aguardando → Cancelada | criança | Cancelar pedido | `cancelRedemption` | A reserva sai | ["cancelar libera a reserva"](../packages/domain/test/gamificacao.test.ts) · ["a criança só cancela o próprio pedido, e só enquanto ele aguarda"](../packages/domain/test/gamificacao.test.ts) |
+| R05 | Combinada → Realizada | responsável | Marcar como realizada | `completeRedemption` | Nenhum. Dá o selo, se a experiência vira selo de família | ["realizar só depois de combinada"](../packages/domain/test/gamificacao.test.ts) · ["realizar dá o selo para as crianças da família"](../packages/domain/test/gamificacao.test.ts) |
 
-Na troca combinada, o responsável pode mudar o dia combinado sem mudar o estado.
+Na troca combinada, o responsável pode mudar o dia sem mudar o estado (["mudar o dia combinado não muda o estado nem o saldo; só vale na troca combinada"](../packages/domain/test/gamificacao.test.ts)). Uma troca combinada não pode ser desmarcada ([seção 19](#19-limitações-conhecidas)).
 
-**Experiência** (S3-05)
+**Experiência**
 
 - Título de até 60 caracteres, ícone, custo de 1 a 500 peças e "vira selo de família".
 - Arquivar tira a experiência da loja. Nada é apagado, e o histórico continua.
@@ -275,7 +283,7 @@ Na troca combinada, o responsável pode mudar o dia combinado sem mudar o estado
 - Qualquer responsável da família decide, uma vez só. O dia combinado é opcional ("Aprovada · combinar dia").
 - A decisão guarda quem decidiu e quando.
 
-**Textos para a criança** (S3-04, a revisar com o Dev 3)
+**Textos para a criança** (a loja fica no app)
 
 | Estado | Texto |
 | --- | --- |
@@ -296,32 +304,34 @@ O extrato fica em "Trocas e extrato", na área dos pais, por criança e por per�
 | Bônus | O 5º dia da semana com tarefa feita | +5 | "Bônus de constância · 5 dias" | TaskBot |
 | Reserva | Pedido aguardando | − custo, só no saldo disponível | "Reserva: Passeio no parque · aguardando" | Criança |
 | Troca | Pedido combinado | − custo | "Troca: Escolher o filme da sexta · combinada" e, depois, "realizada" | Responsável |
-| Estorno | Desfazer, ou troca desmarcada (P1) | O oposto do lançamento desfeito | "Estorno: Arrumar a mochila · desfeita por Ana" | Responsável |
+| Estorno | Desfazer | O oposto do lançamento desfeito | "Estorno: Arrumar a mochila · desfeita por Ana" | Responsável |
 
 - A reserva não é um lançamento: ela vem dos pedidos aguardando. Quando o pedido é decidido, a linha vira troca (combinada) ou sai do extrato (recusada ou cancelada) e fica só em "Pedidos".
 - "Pedidos de Lia" lista todos os pedidos com o estado, quem decidiu e quando.
 - A criança vê o saldo disponível no contador de peças e os próprios pedidos em "Meus pedidos". O extrato completo é dos responsáveis.
-- O histórico da família (S3-06) registra quem aprovou, desfez, corrigiu e decidiu cada troca.
+- O histórico da família registra quem aprovou, desfez, corrigiu e decidiu cada troca.
+
+**Testes:** ["mostra tarefas, reservas e trocas no período, com o saldo depois de cada linha"](../packages/domain/test/gamificacao.test.ts) · ["o período segue o fuso da família, não o do servidor"](../packages/domain/test/gamificacao.test.ts).
 
 ## 14. Ações repetidas, conflitos e saldo insuficiente
 
 A atomicidade fica nas RPCs do [ADR-004](./adr/0004-consistencia.md). O adaptador em memória segue a mesma regra. Repetir a ação devolve o estado atual. Uma ação que o estado não permite devolve `status_invalido`, com quem fez a outra ação e quando.
 
-| Situação | Resultado | Como garantimos |
-| --- | --- | --- |
-| Dois toques em Aprovar, ou Ana e Caio aprovam juntos | Um crédito de peças e pontos. Quem chega depois vê "Já aprovada por Ana às 18h02" | Guarda de status e chave única `(tarefa, ocorrência, aprovação)` no extrato |
-| Lote com um item já aprovado | Os outros são aprovados, e o item aparece como já aprovado | Lote numa transação, com guarda por item |
-| Dois toques em Desfazer | Um estorno | Guarda de status (Feito → Aguardando) e chave única do estorno |
-| Corrigir duas vezes para a mesma autonomia | Nada muda | Os pontos são o maior valor já creditado |
-| Pedir a mesma troca duas vezes | Um pedido. O segundo toque devolve o mesmo | `unique (child_id, reward_id) where status = 'aguardando'` |
-| Dois pedidos diferentes sem saldo para os dois (Cenário E) | O segundo recebe `saldo_insuficiente`. Nada é criado nem debitado | O saldo disponível é conferido na mesma transação, com as operações de cada criança em fila |
-| Aprovar a mesma troca em duas abas | Um débito | Guarda de status e chave única `(troca, pedido)` |
-| Aprovar e recusar ao mesmo tempo | Vale a primeira. A outra recebe `status_invalido`, com quem e quando | A mesma guarda de status |
-| A criança cancela enquanto o responsável aprova | Vale a primeira | A mesma guarda de status |
-| Marcar como realizada duas vezes | Um selo | Guarda de status e `unique (child_id, key)` nas conquistas |
-| Duas aprovações ao mesmo tempo chegam à mesma conquista | Uma conquista e uma celebração | `unique (child_id, key)` |
-| Duas aprovações ao mesmo tempo completam o 5º dia | Um bônus | Chave única `(bonus, criança e semana, número)` |
-| Desfazer com as peças reservadas | `acao_nao_permitida`, e nada muda | O saldo disponível é conferido na transação |
+| Situação | Resultado | Como garantimos | Teste |
+| --- | --- | --- | --- |
+| Dois toques em Aprovar, ou Ana e Caio aprovam juntos | Um crédito de peças e pontos. Quem chega depois vê "já aprovada por Ana às 18h02" | Guarda de status e chave única `(tarefa, ocorrência, aprovação)` no extrato | ["C02 · Ana e Caio aprovam juntos: um lançamento e um crédito de pontos; o segundo recebe status_invalido com por e em"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Lote com um item já aprovado | Os outros são aprovados, e o item aparece como já aprovado | Lote numa transação, com guarda por item | ["C05 · lote com um item já aprovado por Caio: os outros são aprovados, e ele volta em ja_decididas"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Dois toques em Desfazer | Um estorno | Guarda de status (Feito → Aguardando) e chave única do estorno | ["dois toques em Desfazer estornam uma vez; outro responsável recebe status_invalido"](../packages/domain/test/aprovacao.test.ts) |
+| Corrigir duas vezes para a mesma autonomia | Nada muda | Os pontos são o maior valor já creditado | ["C08 · corrigir para baixo não tira pontos, e corrigir duas vezes para cima soma uma vez"](../packages/supabase-adapter/test/integracao/repeticao.test.ts) |
+| Pedir a mesma troca duas vezes | Um pedido. O segundo toque devolve o mesmo | `unique (child_id, reward_id) where status = 'aguardando'` | ["C09 · pedir a mesma troca duas vezes em paralelo: um pedido"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Dois pedidos diferentes sem saldo para os dois (Cenário E) | O segundo recebe `saldo_insuficiente`. Nada é criado nem debitado | O saldo disponível é conferido na mesma transação, com as operações de cada criança em fila | ["C10 · Cenário E: duas trocas em paralelo que somam mais que o saldo; uma entra, a outra recebe saldo_insuficiente"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) · ["pedir troca sem peças suficientes não debita nada"](../apps/web/e2e/excecoes.e2e.ts) |
+| Aprovar a mesma troca em duas abas | Um débito | Guarda de status e chave única `(troca, pedido)` | ["C11 · Ana e Caio aprovam a mesma troca em paralelo: um débito"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Aprovar e recusar ao mesmo tempo | Vale a primeira. A outra recebe `status_invalido`, com quem e quando | A mesma guarda de status | ["C11 · aprovar e recusar ao mesmo tempo: vale um"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| A criança cancela enquanto o responsável aprova | Vale a primeira | A mesma guarda de status | Sem teste em paralelo; a guarda é a mesma do C11 |
+| Marcar como realizada duas vezes | Um selo | Guarda de status e `unique (child_id, key)` nas conquistas | ["C12 · marcar como realizada duas vezes: um selo para cada criança da família"](../packages/supabase-adapter/test/integracao/repeticao.test.ts) |
+| Duas aprovações ao mesmo tempo chegam à mesma conquista | Uma conquista e uma celebração | `unique (child_id, key)` | ["C06 · duas aprovações em paralelo que passam dos 100 pontos: uma conquista"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Duas aprovações ao mesmo tempo completam o 5º dia | Um bônus | Chave única `(bonus, criança e semana, número)` | ["C06 · duas aprovações em paralelo que completam o 5º dia da semana: um bônus"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Desfazer com as peças reservadas | `acao_nao_permitida`, e nada muda | O saldo disponível é conferido na transação | ["desfazer não deixa o saldo disponível negativo"](../packages/domain/test/aprovacao.test.ts) |
 
 ## 15. Representação por idade e por necessidade
 
@@ -334,9 +344,11 @@ A atomicidade fica nas RPCs do [ADR-004](./adr/0004-consistencia.md). O adaptado
 | Números | Peças e "Por conta própria +25 · Com lembrete +12 · Com ajuda +6" | Peças, XP, "% por conta própria" e "módulos estáveis" | Tudo, com o extrato |
 | Celebração | Peça encaixando, faíscas e melodia | Só brilho e carimbo | — |
 
+As colunas Ateliê e Laboratório descrevem o app, que tem a Oficina e a Loja. Na web, a área da criança mostra o robô e o contador de peças no Meu dia.
+
 **Para todas as crianças**
 
-- **Baixo estímulo:** nada se move e nenhum som toca. A celebração vira estática.
+- **Baixo estímulo:** nada se move e nenhum som toca. A celebração vira estática (["nenhum som com baixo estímulo, sons desligados ou volume zero"](../apps/mobile/test/regras-de-som.test.ts)).
 - **Modo simples:** uma coisa por tela, com o robô e a próxima peça.
 - **Leitor de tela:** o robô tem texto alternativo com o estágio e as peças, como "Faísca, estágio Funcionando. Hélice Turbo, Braços Funcionando, Antena Montado, Coração do peito Funcionando. 46 peças".
 - **Nunca só cor:** nível em pontos e em texto, e conquista bloqueada com tracejado, cadeado e texto.
@@ -403,7 +415,7 @@ O briefing pede que a gamificação se inspire em motivação interna, consequê
 
 ## 18. Exemplos numéricos
 
-Os exemplos usam a Família Souza das fixtures (`@taskbot/domain/testing`), com os valores que o S1-06 ajusta para a escala nova:
+Os exemplos usam a Família Souza das fixtures (`@taskbot/domain/testing`), com estes valores:
 
 - **Lia:** 8 anos, Ateliê, 12 peças, 90 pontos em Organização e 0 nas outras habilidades.
 - **Theo:** 13 anos, Laboratório, 30 peças, 40 pontos em Estudos e 0 nas outras.
@@ -427,7 +439,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
   - Lia ganha a conquista `nivel:organizacao:2`, a Patente Nº 001, que celebra quando ela abrir o Meu dia;
   - o mascote fica com os níveis 2, 1, 1 e 1: média 1,25, estágio 1 · Rascunho.
 - **Variação:** com "Com ajuda", as peças são as mesmas (saldo 15), Organização vai a 96, e não há patente.
-- **Testes:** S1-06 · "as peças são as mesmas em qualquer autonomia" e "a peça sobe de nível a cada 100 pontos".
+- **Testes:** ["'Fez sozinho': +3 peças, Organização 115, Hélice no Nv 2 e a Patente Nº 001"](../packages/domain/test/aprovacao.test.ts) · ["jornada principal: a criança faz a tarefa, o responsável aprova e as peças e a evolução aparecem"](../apps/web/e2e/jornada.e2e.ts).
 
 ### G2 · Cenário D: quantidade não é domínio
 
@@ -437,7 +449,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
   - Lia ganha 36 peças e 300 pontos. A Hélice dela chega ao Nv 4 (Turbo), com o indicador "12 de 12 vezes por conta própria". Ela ganha 3 patentes, a Antena dourada (no 7º dia) e os Óculos aurora.
   - Theo ganha 90 peças e 180 pontos. A Hélice dele fica no Nv 2 (Beta, no Laboratório), com "0 de 30" e 1 página nova no manual.
   - Theo tem mais peças, porque fez mais tarefas. Lia tem mais domínio.
-- **Testes:** S1-06 · "Cenário D: autonomia evolui mais que quantidade".
+- **Testes:** ["Cenário D: autonomia evolui mais que quantidade"](../packages/domain/test/gamificacao.test.ts) · ["Lia ganha 3 patentes, a Antena dourada e os Óculos aurora; Theo, 1 página do manual"](../packages/domain/test/gamificacao.test.ts).
 
 ### G3 · Confirmação automática e pedido de ajuda
 
@@ -447,7 +459,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
   - Na quinta: Feito na hora, com `sozinho`, +1 peça e Autocuidado 25. A linha do extrato diz "automática", sem responsável.
   - Na sexta: Feito, com `com_ajuda`, +1 peça e Autocuidado 31. Lia ganha o Adesivo estrela ("Pediu ajuda e terminou a tarefa").
   - Desfazer devolve `acao_nao_permitida` nas duas, porque a confirmação é automática.
-- **Testes:** S1-06 · "pedir ajuda vale as mesmas peças e dá o Adesivo estrela na primeira vez".
+- **Testes:** ["pedir ajuda vale as mesmas peças e dá o Adesivo estrela na primeira vez"](../packages/domain/test/aprovacao.test.ts).
 
 ### G4 · Desfazer em até 10 minutos
 
@@ -457,7 +469,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
   - Às 18:07, a mochila volta para Aguardando confirmação, e o estorno de 3 peças deixa o saldo em 12. Organização volta a 90, mas a Hélice continua Montado e a patente fica. A barra mostra 0/100.
   - Às 18:30, entram +3 peças (saldo 15), e Organização vai a 102. Não há patente nova nem outra celebração. A barra mostra 2/100.
   - Às 18:41, passaram 11 minutos da última aprovação, e o domínio devolve `acao_nao_permitida`. "Corrigir autonomia" continua disponível.
-- **Testes:** S1-06 · "desfazer em até 10 minutos devolve à fila e estorna", "depois de 10 minutos, desfazer devolve acao_nao_permitida" e "desfazer não tira conquista".
+- **Testes:** ["desfazer em até 10 minutos devolve à fila e estorna; desfazer não tira conquista"](../packages/domain/test/aprovacao.test.ts) · ["depois de 10 minutos, desfazer devolve acao_nao_permitida, e corrigir autonomia continua disponível"](../packages/domain/test/aprovacao.test.ts).
 
 ### G5 · Desfazer com as peças reservadas
 
@@ -467,7 +479,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
   - Às 18:05, o domínio devolve `acao_nao_permitida`, com a mensagem das peças reservadas, e nada muda.
   - Às 18:06, a reserva sai, e o disponível volta a 10.
   - Às 18:08, o Desfazer funciona, e o saldo fica em 7.
-- **Testes:** S1-06 · "desfazer não deixa o saldo disponível negativo".
+- **Testes:** ["desfazer não deixa o saldo disponível negativo"](../packages/domain/test/aprovacao.test.ts).
 
 ### G6 · Corrigir autonomia não diminui a evolução
 
@@ -478,7 +490,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
   - Na segunda, Organização fica em 115, e a ocorrência passa a `com_ajuda`, que é o que o indicador conta.
   - Na terceira, nada muda nos pontos, porque 25 já foram creditados.
   - O saldo não muda em nenhuma correção. O histórico guarda as 3 correções, com o antes e o depois.
-- **Testes:** S1-06 · "corrigir autonomia não diminui a evolução" e "corrigir de novo não soma duas vezes".
+- **Testes:** ["corrigir autonomia não diminui a evolução, e corrigir de novo não soma duas vezes"](../packages/domain/test/aprovacao.test.ts).
 
 ### G7 · Bônus de constância
 
@@ -491,7 +503,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
 - **Variação B:** a escova de sexta foi feita às 07:10. O bônus chega nessa hora, com a escova. Se Ana desfaz a mochila às 20:05, só as 3 peças da mochila saem, porque a sexta continua com uma tarefa feita.
 - **Variação C:** dias não seguidos também valem. Segunda, terça, quinta, sexta e domingo dão o bônus no domingo.
 - **Variação D:** a mochila de sexta é aprovada só na segunda, 07/12. Ela conta para a semana de 30/11, e o bônus dessa semana chega na segunda.
-- **Testes:** S1-06 · "bônus com 5 dias na semana, seguidos ou não", "um bônus por semana" e "desfazer recalcula o bônus".
+- **Testes:** ["bônus com 5 dias na semana, seguidos ou não"](../packages/domain/test/gamificacao.test.ts) · ["a aprovação do 5º dia dá o bônus do TaskBot, e o sábado não dá outro (um bônus por semana)"](../packages/domain/test/aprovacao.test.ts) · ["desfazer recalcula o bônus: saem os estornos de 3 e de 5; aprovar de novo dá o bônus outra vez"](../packages/domain/test/aprovacao.test.ts) · ["a escova de sexta traz o bônus de manhã; desfazer a mochila tira só as 3 peças dela"](../packages/domain/test/aprovacao.test.ts) · ["vale a data da ocorrência, e não a da aprovação: a sexta aprovada na segunda dá o bônus da semana de 30/11"](../packages/domain/test/aprovacao.test.ts).
 
 ### G8 · Cenário E: duas trocas em sequência
 
@@ -504,7 +516,7 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
   - Às 18:04, Ana aprova a lição de novo, com "Com ajuda". O saldo volta a 55 (disponível 45), e Estudos vai a 46.
   - Às 18:05, Caio combina sexta, 04/12, e aprova o filme. O pedido fica combinado, e a linha de troca de 10 deixa o saldo em 45, o reservado em 0 e o disponível em 45.
   - Na sexta, às 21:00, Caio marca a troca como realizada. O filme não vira selo.
-- **Testes:** S1-06 · "Cenário E: a segunda troca sem saldo recebe saldo_insuficiente, sem débito" e "pedir de novo devolve o mesmo pedido".
+- **Testes:** ["Cenário E: a segunda troca sem saldo recebe saldo_insuficiente, sem débito"](../packages/domain/test/gamificacao.test.ts) · ["pedir de novo devolve o mesmo pedido"](../packages/domain/test/gamificacao.test.ts).
 
 ### G9 · Dois responsáveis decidem a mesma troca
 
@@ -512,9 +524,9 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
 - **Quando:** Ana e Caio tocam em "Combinar data e aprovar" ao mesmo tempo, às 18:02. Logo depois, Caio toca em "Agora não". No sábado, Ana marca a troca como realizada e, sem querer, toca duas vezes.
 - **Então:**
   - Há um débito só, de 35, e o saldo fica em 5.
-  - Caio recebe `status_invalido` nas duas ações e vê "Já aprovada por Ana às 18h02".
+  - Caio recebe `status_invalido` nas duas ações e vê "já aprovada por Ana às 18h02".
   - No sábado, Lia e Theo ganham o selo de família "Cozinhar juntos", e cada um celebra uma vez. O segundo toque não muda nada.
-- **Testes:** S1-06 e S2-01 · "aprovar a mesma troca duas vezes debita uma vez" e "realizar dá o selo para as crianças da família".
+- **Testes:** ["aprovar a mesma troca duas vezes debita uma vez"](../packages/domain/test/gamificacao.test.ts) · ["realizar dá o selo para as crianças da família"](../packages/domain/test/gamificacao.test.ts).
 
 ### G10 · A conquista celebra uma vez e sobrevive à troca de interface
 
@@ -523,4 +535,14 @@ O relógio fica na quinta, 03/12/2026, às 18:00, e muda com `setNow` quando o e
 - **Então:**
   - Na primeira vez, ela vê a celebração (peça encaixando, faíscas e melodia; estática e sem som no baixo estímulo), e `markAchievementSeen` grava a hora. Na segunda vez, não há celebração.
   - No Laboratório, os mesmos dados aparecem como "Organização · Nv 2 · Beta" e "5 de 16 páginas": as 4 páginas que vêm abertas mais a de Organização Nv 2. Nada se perde.
-- **Testes:** S1-06 · "a conquista celebra uma vez" e "trocar de interface mantém as conquistas".
+- **Testes:** ["a conquista celebra uma vez"](../packages/domain/test/gamificacao.test.ts) · ["trocar de interface mantém as conquistas"](../packages/domain/test/gamificacao.test.ts) · ["a aprovação dá a Patente Nº 001, que celebra uma vez e fica depois do Desfazer (G1, G4, G10)"](../packages/domain/test/oficina.test.ts).
+
+## 19. Limitações conhecidas
+
+| Limitação | Efeito hoje |
+| --- | --- |
+| "Corrigir autonomia" não tem tela | A regra (`correctAutonomy` e `correct_autonomy`) está pronta e testada, mas nem a web nem o app têm o botão. Passados os 10 minutos do Desfazer, o responsável não tem como corrigir a autonomia |
+| Desmarcar uma troca combinada | Não existe. Depois de combinar, o responsável pode mudar o dia ou marcar como realizada, e as peças não voltam |
+| Selo "Família em equipe" | O selo tem desenho, mas nenhuma regra o concede. Os selos que existem são os das experiências |
+| Oficina, Loja e celebração na web | Ficam só no app. Na web, a criança vê o robô e as peças no Meu dia |
+| Ajuste manual de peças | Não existe, de propósito ([seção 4](#4-peças)) |

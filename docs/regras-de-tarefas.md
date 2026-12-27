@@ -1,8 +1,10 @@
 # Regras de tarefas
 
-> **Rascunho** do [S0-03](./planejamento/sprint-0-fundacao/03-adr-regras-de-tarefas.md) (30/11/2026). A decisão e as alternativas estão no [ADR-001](./adr/0001-regras-de-tarefas.md). No S4-05, este documento vira a seção "Regras de tarefas" que o README precisa ter (briefing p. 45).
+> Versão final (S4-05). Descreve o que está implementado; o que não está fica na [seção 20](#20-limitações-conhecidas). A decisão e as alternativas estão no [ADR-001](./adr/0001-regras-de-tarefas.md).
 
-Este documento descreve como uma tarefa nasce, muda de estado e entra no histórico, quem pode fazer cada ação e o que acontece nas exceções. Cada transição tem um teste previsto, que vira caso de teste no S1-04 e no S1-05.
+Este documento descreve como uma tarefa nasce, muda de estado e entra no histórico, quem pode fazer cada ação e o que acontece nas exceções. Cada regra aponta para o teste que a comprova: o texto do link é o nome do teste, para procurar no arquivo.
+
+**Níveis de teste:** unitário (`packages/domain/test`, sem banco), integração (`packages/supabase-adapter/test/integracao`, contra o Supabase local), banco (`supabase/tests`, pgTAP) e E2E (`apps/web/e2e`, no navegador). Os ids C01 a C18 são os do [ADR-004](./adr/0004-consistencia.md), e os P01 a P15, os do [ADR-003](./adr/0003-acesso-da-crianca.md).
 
 **Em resumo**
 
@@ -82,9 +84,9 @@ stateDiagram-v2
 
   [*] --> aberta
   aberta --> adiada: T11 · responsável · Adiar
-  adiada --> aberta: na nova data, com o progresso (ou T13 · Desfazer, P1)
+  adiada --> aberta: na nova data, com o progresso (ou T13 · Desfazer)
   aberta --> cancelada: T12 · responsável · Hoje não
-  cancelada --> aberta: T13 · responsável · Desfazer (P1)
+  cancelada --> aberta: T13 · responsável · Desfazer
   aberta --> nao_realizada: T14 · sistema · o dia passou
   cancelada --> [*]
   nao_realizada --> [*]
@@ -99,69 +101,69 @@ As saídas de uma ocorrência aberta para Aguardando confirmação e Feito estã
 
 ## 3. Transições
 
-| # | De → Para | Ator | Na tela | Caso de uso | Condições | Teste previsto |
+| # | De → Para | Ator | Na tela | Caso de uso | Condições | Teste |
 | --- | --- | --- | --- | --- | --- | --- |
-| T01 | A fazer → Em andamento | criança | Começar (no Laboratório, Iniciar) | `startTask` | Ocorrência de hoje. No "Eu escolho", com uma opção escolhida. Começa na etapa 1 | S1-05 · "começar leva a ocorrência para em andamento na etapa 1" |
-| T02 | Em andamento → Pausada | criança (o app avisa) | Voltar ao dia, Trocar perfil ou app em segundo plano | `pauseTask` | Guarda a etapa e o tempo do relógio | S1-05 · "sair da tarefa pausa e guarda a etapa" |
-| T03 | Em andamento → Pausada | criança | Pedir ajuda | `requestHelp` | Marca "pediu ajuda" e cria o alerta `ajuda` | S1-05 · "pedir ajuda em andamento pausa, marca e avisa" |
-| T04 | Pausada → Em andamento | criança | Continuar · Voltar à tarefa | `resumeTask` | Ocorrência de hoje. Mesma etapa e mesmo tempo | S1-05 · "continuar volta à mesma etapa" |
-| T05 | A fazer ou Em andamento → Aguardando confirmação | criança | Terminei | `submitTask` | "Responsável confirma". Todas as etapas marcadas, ou tarefa sem etapas. Ocorrência de hoje, ou Em andamento na virada do dia. Avisa a fila | S1-05 · "terminar com responsável confirma vai para a fila" |
-| T06 | A fazer ou Em andamento → Feito | criança | Terminei | `submitTask` | "Automática". Mesmas condições do T05. Credita na hora, com `sozinho` ou `com_ajuda` | S1-05 · "terminar com automática credita na hora" |
-| T07 | Aguardando confirmação → Feito | responsável | Aprovar · Aprovar selecionadas | `approveCompletion` · `approveInBatch` | Escolhe a autonomia. Guarda quem aprovou e quando. Credita uma vez | S1-05 · "aprovar credita uma vez e guarda quem aprovou" |
-| T08 | Aguardando confirmação → Em revisão | responsável | Revisar juntos | `reviewTogether` | Só no dia da ocorrência. Não credita nem retira nada | S1-05 · "revisar juntos não altera saldo nem evolução" |
-| T09 | Em revisão → Em andamento | criança | Continuar | `resumeTask` | Ocorrência de hoje. As etapas continuam marcadas | S1-05 · "depois da revisão a criança continua e envia de novo" |
-| T10 | Feito → Aguardando confirmação | responsável | Desfazer | `undoApproval` | Até 10 minutos, só numa aprovação feita por um responsável. Estorno no extrato (ADR-002) | S1-06 · "desfazer em até 10 minutos devolve à fila" |
-| T11 | aberta → Adiada | responsável | Adiar | `postponeOccurrence` | Ocorrência de hoje ou de um dia futuro. A nova data vem depois da prevista e cai num dia em que a tarefa não acontece. O progresso fica | S1-04 · "adiar leva a ocorrência para a nova data com o progresso" |
-| T12 | aberta → Cancelada | responsável | Hoje não | `cancelOccurrence` | Ocorrência de hoje ou de um dia futuro | S1-04 · "hoje não tira a ocorrência do dia e da conta do painel" |
-| T13 | Adiada ou Cancelada → aberta | responsável | Desfazer (P1) | `restoreOccurrence` | A data prevista ainda não passou, e a ocorrência continua aberta | S1-04 (P1) · "desfazer o adiamento volta para o dia previsto" |
-| T14 | aberta → Não realizada | sistema | — (o dia passou) | cálculo em `occurrencesOn` | Data efetiva antes de hoje, no fuso da família. Nada é gravado | S1-04 · "ocorrência aberta de ontem aparece como não realizada" |
+| T01 | A fazer → Em andamento | criança | Começar (no Laboratório, Iniciar) | `startTask` | Ocorrência de hoje. No "Eu escolho", com uma opção escolhida. Começa na etapa 1 | ["começar leva a ocorrência para em andamento na etapa 1"](../packages/domain/test/execution.test.ts) |
+| T02 | Em andamento → Pausada | criança (o app avisa) | Voltar ao dia, Trocar perfil ou app em segundo plano (só no app) | `pauseTask` | Guarda a etapa e o tempo do relógio | ["sair da tarefa pausa e guarda a etapa"](../packages/domain/test/execution.test.ts) |
+| T03 | Em andamento → Pausada | criança | Pedir ajuda | `requestHelp` | Marca "pediu ajuda" e cria o alerta `ajuda` | ["pedir ajuda em andamento pausa, marca e avisa"](../packages/domain/test/execution.test.ts) |
+| T04 | Pausada → Em andamento | criança | Continuar · Voltar à tarefa | `resumeTask` | Ocorrência de hoje. Mesma etapa e mesmo tempo | ["continuar volta à mesma etapa"](../packages/domain/test/execution.test.ts) |
+| T05 | A fazer ou Em andamento → Aguardando confirmação | criança | Terminei | `submitTask` | "Responsável confirma". Todas as etapas marcadas, ou tarefa sem etapas. Ocorrência de hoje, ou Em andamento na virada do dia. Avisa a fila | ["terminar com responsável confirma vai para a fila"](../packages/domain/test/execution.test.ts) |
+| T06 | A fazer ou Em andamento → Feito | criança | Terminei | `submitTask` | "Automática". Mesmas condições do T05. Credita na hora, com `sozinho` ou `com_ajuda` | ["terminar com automática credita na hora"](../packages/domain/test/execution.test.ts) |
+| T07 | Aguardando confirmação → Feito | responsável | Aprovar · Aprovar selecionadas | `approveCompletion` · `approveInBatch` | Escolhe a autonomia. Guarda quem aprovou e quando. Credita uma vez | ["aprovar credita uma vez e guarda quem aprovou"](../packages/domain/test/execution.test.ts) |
+| T08 | Aguardando confirmação → Em revisão | responsável | Revisar juntos | `reviewTogether` | Só no dia da ocorrência. Não credita nem retira nada | ["revisar juntos não altera saldo nem evolução"](../packages/domain/test/execution.test.ts) |
+| T09 | Em revisão → Em andamento | criança | Continuar | `resumeTask` | Ocorrência de hoje. As etapas continuam marcadas | ["depois da revisão a criança continua e envia de novo"](../packages/domain/test/execution.test.ts) |
+| T10 | Feito → Aguardando confirmação | responsável | Desfazer | `undoApproval` | Até 10 minutos, só numa aprovação feita por um responsável. Estorno no extrato (ADR-002) | ["desfazer em até 10 minutos devolve à fila e estorna; desfazer não tira conquista"](../packages/domain/test/aprovacao.test.ts) |
+| T11 | aberta → Adiada | responsável | Adiar | `postponeOccurrence` | Ocorrência de hoje ou de um dia futuro. A nova data vem depois da prevista e cai num dia em que a tarefa não acontece. O progresso fica | ["adiar leva a ocorrência para a nova data com o progresso"](../packages/domain/test/task-v2.test.ts) |
+| T12 | aberta → Cancelada | responsável | Hoje não | `cancelOccurrence` | Ocorrência de hoje ou de um dia futuro | ["hoje não tira a ocorrência do dia e da conta do painel"](../packages/domain/test/task-v2.test.ts) |
+| T13 | Adiada ou Cancelada → aberta | responsável | Desfazer | `restoreOccurrence` | A data prevista ainda não passou, e a ocorrência continua aberta | ["desfazer o adiamento volta para o dia previsto"](../packages/domain/test/task-v2.test.ts) |
+| T14 | aberta → Não realizada | sistema | — (o dia passou) | cálculo em `occurrencesOn` | Data efetiva antes de hoje, no fuso da família. Nada é gravado | ["ocorrência aberta de ontem aparece como não realizada"](../packages/domain/test/task-v2.test.ts) |
 
 ## 4. Ações que não mudam o estado
 
-| # | Ação | Ator | Caso de uso | Regra | Teste previsto |
+| # | Ação | Ator | Caso de uso | Regra | Teste |
 | --- | --- | --- | --- | --- | --- |
-| A01 | Fiz este passo | criança | `advanceStep` | Só em Em andamento, na ocorrência de hoje ou na que estava aberta na virada do dia. A chamada leva a etapa esperada, então dois toques avançam uma etapa só | S1-05 · "fiz este passo repetido não pula etapa" |
-| A02 | Escolher · Escolher outra | criança | `chooseOption` | Só em A fazer, na ocorrência de hoje. A mesma opção não muda nada; outra opção troca a escolha | S1-05 · "escolher outra troca a opção até começar" |
-| A03 | Trocar a ordem | criança | `reorderDay` | Hoje, dentro do período, só entre as tarefas com ordem livre | S1-05 · "reordenar move só as tarefas com ordem livre" |
-| A04 | Pedir ajuda em A fazer, Pausada ou Em revisão | criança | `requestHelp` | Marca e avisa. O estado não muda, e a tarefa nunca vai para a fila | S1-05 · "pedir ajuda antes de começar não manda para a fila" |
-| A05 | Pedir ajuda fora de uma tarefa | criança | `requestHelp` sem tarefa | Só gera o alerta | S1-05 · "pedido de ajuda geral só gera o alerta" |
-| A06 | O relógio acaba | app | `timerFinished` (regra pura) | Só gera o aviso e o sino. Estado, peças e evolução ficam iguais | S1-05 · "fim do relógio não muda o estado" |
-| A07 | Pausar relógio | criança | — (só na tela) | O relógio para, e a tarefa continua Em andamento | S2-11 · teste do componente |
-| A08 | Editar "Daqui para frente" | responsável | `updateTask` | Corte hoje ou amanhã. Versão nova quando há dias antes do corte. `version` detecta a edição simultânea | S1-04 · "editar o horário na quinta não altera segunda a quarta" |
-| A09 | Editar "Só hoje" (P1) | responsável | `updateTask` com `applyTo: "so_hoje"` | Exceção `alterada`, só hoje e só antes de a criança mexer na ocorrência | S2-07 (P1) · "só hoje muda só a ocorrência do dia" |
-| A10 | Arquivar | responsável | `archiveTask` | Mesmo corte da edição. Nada é apagado, e o que foi enviado continua na fila | S1-04 · "arquivar tira os próximos dias e mantém o histórico" |
-| A11 | Corrigir autonomia | responsável | `correctAutonomy` | Em Feito. A evolução nunca diminui (ADR-002) | S1-06 · "corrigir autonomia não diminui a evolução" |
+| A01 | Fiz este passo | criança | `advanceStep` | Só em Em andamento, na ocorrência de hoje ou na que estava aberta na virada do dia. A chamada leva a etapa esperada, então dois toques avançam uma etapa só | ["fiz este passo repetido não pula etapa"](../packages/domain/test/execution.test.ts) |
+| A02 | Escolher · Escolher outra | criança | `chooseOption` | Só em A fazer, na ocorrência de hoje. A mesma opção não muda nada; outra opção troca a escolha | ["escolher outra troca a opção até começar"](../packages/domain/test/execution.test.ts) |
+| A03 | Trocar a ordem | criança | `reorderDay` | Hoje, dentro do período, só entre as tarefas com ordem livre | ["reordenar move só as tarefas com ordem livre"](../packages/domain/test/execution.test.ts) |
+| A04 | Pedir ajuda em A fazer, Pausada ou Em revisão | criança | `requestHelp` | Marca e avisa. O estado não muda, e a tarefa nunca vai para a fila | ["pedir ajuda antes de começar não manda para a fila"](../packages/domain/test/execution.test.ts) |
+| A05 | Pedir ajuda fora de uma tarefa | criança | `requestHelp` sem tarefa | Só gera o alerta | ["pedido de ajuda geral só gera o alerta"](../packages/domain/test/execution.test.ts) |
+| A06 | O relógio acaba | app | `timerFinished` (regra pura) | Só gera o aviso e o sino. Estado, peças e evolução ficam iguais | ["fim do relógio não muda o estado"](../packages/domain/test/execution.test.ts) |
+| A07 | Pausar relógio | criança | — (só na tela) | O relógio para, e a tarefa continua Em andamento | Sem teste automático |
+| A08 | Editar "Daqui para frente" | responsável | `updateTask` | Corte hoje ou amanhã. Versão nova quando há dias antes do corte. `version` detecta a edição simultânea | ["editar o horário na quinta não altera segunda a quarta"](../packages/domain/test/task-v2.test.ts) |
+| A09 | Editar "Só hoje" | responsável | `updateTask` com `applyTo: "so_hoje"` | Exceção `alterada`, só hoje e só antes de a criança mexer na ocorrência | ["(P1) Só hoje muda só a ocorrência do dia; a de amanhã segue a tarefa"](../packages/domain/test/task-v2.test.ts) |
+| A10 | Arquivar | responsável | `archiveTask` | Mesmo corte da edição. Nada é apagado, e o que foi enviado continua na fila | ["arquivar tira os próximos dias e mantém o histórico"](../packages/domain/test/task-v2.test.ts) |
+| A11 | Corrigir autonomia | responsável | `correctAutonomy` | Em Feito. A evolução nunca diminui (ADR-002). Sem tela ainda ([seção 20](#20-limitações-conhecidas)) | ["corrigir autonomia não diminui a evolução, e corrigir de novo não soma duas vezes"](../packages/domain/test/aprovacao.test.ts) |
 
 ## 5. Tentativas proibidas
 
-| Tentativa | Resposta | Teste previsto |
+| Tentativa | Resposta | Teste |
 | --- | --- | --- |
-| Começar ou avançar uma ocorrência Aguardando confirmação ou Feito | `status_invalido`. Tocar em Terminei de novo não é erro: devolve o estado atual, sem efeito | S1-05 |
-| Terminei antes da última etapa | `acao_nao_permitida` | S1-05 |
-| Ação da criança numa ocorrência de outro dia, exceto marcar as etapas e terminar a que estava Em andamento na virada | `acao_nao_permitida` | S1-04 |
-| Aprovar ou "Revisar juntos" fora de Aguardando confirmação | `status_invalido` | S1-05 |
-| "Revisar juntos" num dia que já passou | `acao_nao_permitida` | S1-05 |
-| Adiar ou "Hoje não" depois que a criança enviou | `status_invalido` | S1-04 |
-| Adiar para a data prevista, para antes dela ou para um dia em que a tarefa já acontece | `acao_nao_permitida` | S1-04 |
-| Editar, adiar ou cancelar um dia que já passou | `acao_nao_permitida` | S1-04 |
-| Trocar a escolha depois de Começar | `status_invalido` | S1-05 |
-| Desfazer uma aprovação depois de 10 minutos | `acao_nao_permitida` | S1-06 |
-| Criança aprovar, revisar, adiar, cancelar ou editar | Negado no backend: a criança só chama as RPCs dela ([ADR-003](./adr/0003-acesso-da-crianca.md)) | S2-01 |
-| Responsável de outra família, em qualquer ação | `fora_da_familia` | S1-04 |
-| Campo do formulário inválido | `dados_invalidos` (código novo) | S1-04 |
+| Começar ou avançar uma ocorrência Aguardando confirmação ou Feito | `status_invalido`. Tocar em Terminei de novo não é erro: devolve o estado atual, sem efeito | ["tentativas proibidas: etapas incompletas, estados finais e revisao fora da fila"](../packages/domain/test/execution.test.ts) |
+| Terminei antes da última etapa | `acao_nao_permitida` | ["tentativas proibidas: etapas incompletas, estados finais e revisao fora da fila"](../packages/domain/test/execution.test.ts) |
+| Ação da criança numa ocorrência de outro dia, exceto marcar as etapas e terminar a que estava Em andamento na virada | `acao_nao_permitida` | ["permite terminar ou marcar etapas após a virada somente se estava em andamento"](../packages/domain/test/task-v2.test.ts) |
+| Aprovar ou "Revisar juntos" fora de Aguardando confirmação | `status_invalido` | ["tentativas proibidas: etapas incompletas, estados finais e revisao fora da fila"](../packages/domain/test/execution.test.ts) |
+| "Revisar juntos" num dia que já passou | `acao_nao_permitida` | ["revisar em dia passado nao e permitido; aprovacao continua disponivel"](../packages/domain/test/execution.test.ts) |
+| Adiar ou "Hoje não" depois que a criança enviou | `status_invalido` | ["não adia nem cancela ocorrências enviadas ou de dias passados"](../packages/domain/test/task-v2.test.ts) |
+| Adiar para a data prevista, para antes dela ou para um dia em que a tarefa já acontece | `acao_nao_permitida` | ["não adia nem cancela ocorrências enviadas ou de dias passados"](../packages/domain/test/task-v2.test.ts) · ["não adianta a tarefa para um dia ocupado pela versão seguinte"](../packages/domain/test/task-v2.test.ts) |
+| Adiar ou cancelar um dia que já passou. Editar não tem essa opção: o corte é sempre hoje ou amanhã | `acao_nao_permitida` | ["não adia nem cancela ocorrências enviadas ou de dias passados"](../packages/domain/test/task-v2.test.ts) |
+| Trocar a escolha depois de Começar | `status_invalido` | ["escolher outra troca a opção até começar"](../packages/domain/test/execution.test.ts) |
+| Desfazer uma aprovação depois de 10 minutos | `acao_nao_permitida` | ["depois de 10 minutos, desfazer devolve acao_nao_permitida, e corrigir autonomia continua disponível"](../packages/domain/test/aprovacao.test.ts) |
+| Criança aprovar, revisar, adiar, cancelar ou editar | Negado no backend: a criança só chama as RPCs dela ([ADR-003](./adr/0003-acesso-da-crianca.md)) | ["P05 · Lia chama cada RPC de responsável e recebe so_responsavel; Ana chama cada RPC da criança e recebe so_crianca"](../packages/supabase-adapter/test/integracao/papel.test.ts) · ["a criança não entra na área dos pais"](../apps/web/e2e/excecoes.e2e.ts) |
+| Responsável de outra família, em qualquer ação | `fora_da_familia` | ["nega edição, arquivo e exceções a responsável de outra família"](../packages/domain/test/task-v2.test.ts) · ["P07 · o responsável B não grava na família A: insert recusado, update e delete em 0 linhas, RPCs com fora_da_familia"](../packages/supabase-adapter/test/integracao/isolamento.test.ts) |
+| Campo do formulário inválido | `dados_invalidos` | `it.each` de `dados_invalidos` em [task-v2.test.ts](../packages/domain/test/task-v2.test.ts) |
 
 ## 6. Quem pode fazer o quê
 
 - **Criança**, só nas ocorrências dela e só pelas RPCs da criança (ADR-003): escolher, começar, avançar etapa, pausar, continuar, trocar a ordem, pedir ajuda e terminar.
 - **Responsável**, qualquer um da família, todos com as mesmas permissões: criar, editar e arquivar tarefas; aprovar (um a um ou em lote), pedir "Revisar juntos", desfazer e corrigir a autonomia; adiar, "Hoje não" e "Só hoje".
-- **Sistema:** só calcula "não realizada" pela data. Não tem ação própria nem job agendado.
+- **Sistema:** só calcula "não realizada" pela data. Não tem ação própria. O único job do banco avisa sobre a agenda escolar ([alertas](./alertas.md)) e não mexe em tarefas.
 - **Ninguém** apaga tarefa ou ocorrência, nem muda um dia que já passou.
 
 O histórico ("Quem fez o quê", `activity_log`) guarda quem fez e quando. Do responsável, guarda todas as ações, com o antes e o depois nas edições. Da criança, guarda terminar, pedir ajuda, escolher e trocar a ordem. Começar, avançar e pausar ficam só na ocorrência, para o histórico não virar ruído.
 
 ## 7. Tarefa: campos e atribuição
 
-Os campos são os do formulário "Editar tarefa" do Figma ([Pais · Tarefas](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System?node-id=85-3827)). Na tela, a mensagem de erro fica perto do campo (S2-07). No domínio, o erro é `dados_invalidos`, com o nome do campo, e cada regra abaixo tem teste no S1-04.
+Os campos são os do formulário "Editar tarefa" do Figma ([Pais · Tarefas](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System?node-id=85-3827)). Na tela, a mensagem de erro fica perto do campo. No domínio, o erro é `dados_invalidos`, com o nome do campo.
 
 | Campo | Regra |
 | --- | --- |
@@ -174,7 +176,7 @@ Os campos são os do formulário "Editar tarefa" do Figma ([Pais · Tarefas](htt
 | Minutos | Opcional, de 1 a 120. É o tempo sugerido para a tarefa inteira e alimenta o relógio |
 | Peças | Número inteiro, de 1 a 10. É o mesmo em qualquer autonomia ([gamificação](./gamificacao.md#4-peças)) |
 | Recorrência | Única (uma data, de hoje em diante) ou dias da semana (pelo menos um). Os 7 dias marcados valem como "Todo dia" (`diaria`) |
-| Nível de confirmação | "Automática" ou "Responsável confirma". "Enviar foto" fica escondido enquanto for P2 |
+| Nível de confirmação | "Automática" ou "Responsável confirma" |
 | Etapas | Opcionais, uma por linha, até 10, com até 80 caracteres cada |
 | A criança escolhe a ordem | Liga a ordem livre ([seção 13](#13-eu-escolho)) |
 | Eu escolho | 3 opções, cada uma com título (até 40 caracteres), ícone e uma dica opcional. Tarefa com opções não tem etapas |
@@ -205,7 +207,7 @@ Os campos são os do formulário "Editar tarefa" do Figma ([Pais · Tarefas](htt
 
 Numa tarefa que se repete, o formulário pergunta "Essa tarefa se repete. Aplicar a mudança em: **Só hoje** / **Daqui para frente**", com o aviso "Os dias anteriores ficam como estão." "Daqui para frente" vem marcado.
 
-**Daqui para frente (P0)**
+**Daqui para frente**
 
 1. O corte é **hoje** se a ocorrência de hoje ainda não tem registro nem exceção, ou se a tarefa não acontece hoje.
 2. O corte é **amanhã** se a criança já mexeu na de hoje, ou se a de hoje foi adiada, cancelada ou alterada. A de hoje termina como estava, e o formulário avisa: "Lia já começou a de hoje, então a mudança vale a partir de amanhã."
@@ -213,7 +215,7 @@ Numa tarefa que se repete, o formulário pergunta "Essa tarefa se repete. Aplica
 4. A versão antiga não muda mais. Os dias anteriores ficam com o título, o horário, as etapas e a confirmação que tinham.
 5. Uma ocorrência adiada continua sendo da versão em que nasceu, mesmo que a tarefa mude depois.
 
-**Só hoje (P1)**
+**Só hoje**
 
 - Vale só para a ocorrência de hoje e só antes de a criança mexer nela.
 - Muda título, ícone, período, horário, minutos, etapas ou peças. Criança, recorrência e confirmação só mudam "Daqui para frente".
@@ -239,9 +241,9 @@ A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravaçã
 | --- | --- | --- | --- | --- |
 | Automática | `automatica` | Vai direto para Feito, com `sozinho` (ou `com_ajuda`, se pediu ajuda) | Creditadas na hora | Concluído |
 | Responsável confirma | `responsavel` | Vai para Aguardando confirmação e avisa a fila | Creditadas na aprovação | Enviado e, depois, Aprovado |
-| Enviar foto (P2, futuro) | — | Como "Responsável confirma", com uma foto do resultado | Creditadas na aprovação | Enviado |
+| Enviar foto (futuro) | — | Como "Responsável confirma", com uma foto do resultado | Creditadas na aprovação | Enviado |
 
-**Enviar foto (P2).** Só entra se sobrar tempo, e então com as regras do [PLANO](./planejamento/PLANO.md#o-que-o-figma-completo-acrescenta): a foto mostra o resultado e nunca pessoas, fica num bucket privado da família e é apagada depois da aprovação. Até lá, o valor não existe no enum, e o formulário mostra só os dois níveis.
+**Enviar foto (futuro, não implementado).** Se entrar, segue as regras do [PLANO](./planejamento/PLANO.md#o-que-o-figma-completo-acrescenta): a foto mostra o resultado e nunca pessoas, fica num bucket privado da família e é apagada depois da aprovação. Até lá, o valor não existe no enum, e o formulário mostra só os dois níveis.
 
 **Critério de conclusão**
 
@@ -283,10 +285,10 @@ A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravaçã
 **Hoje não** (`cancelOccurrence`)
 
 - Só o responsável, numa ocorrência aberta de hoje ou de um dia futuro.
-- A ocorrência sai do dia da criança. Se ela estava com a tarefa aberta, vê "Essa tarefa saiu do seu dia. Nada se perde." (texto sugerido).
+- A ocorrência sai do dia da criança.
 - No painel, aparece "Cancelada", fora da conta do dia.
 
-**Desfazer adiar ou "Hoje não" (P1).** Enquanto a data prevista não passou e a ocorrência continua aberta, o responsável pode desfazer, e a ocorrência volta para o dia previsto.
+**Desfazer adiar ou "Hoje não".** Enquanto a data prevista não passou e a ocorrência continua aberta, o responsável pode desfazer, e a ocorrência volta para o dia previsto.
 
 **Não realizada**
 
@@ -303,7 +305,7 @@ A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravaçã
 
 - É uma tarefa com 3 opções combinadas pelos responsáveis. O horário, as peças e a habilidade são da tarefa e valem para as 3, então a escolha é de vontade, não de conta. No Figma: "Seus responsáveis combinaram estas 3. Qualquer uma vale as mesmas peças e faz o Coração do peito crescer."
 - O Meu dia mostra um cartão só: "Eu escolho! Qual você quer fazer?".
-- A criança toca numa opção ("Sua escolha"), e a escolha fica gravada na ocorrência (`chooseOption`). Enquanto a ocorrência está A fazer, "Escolher outra" troca a opção. Tocar de novo na mesma opção não muda nada.
+- A criança toca numa opção ("Sua escolha"), e a escolha fica gravada na ocorrência (`chooseOption`). Enquanto a ocorrência está A fazer, "Escolher outra" troca a opção (só no app; a web grava a primeira escolha). Tocar de novo na mesma opção não muda nada.
 - Em "Começar", a escolha fica valendo, e as outras opções saem do dia. Elas não são ocorrências: não aparecem como não realizadas, nem para os pais.
 - O histórico mostra a opção escolhida (a cópia do título), e o painel mostra a escolha para os responsáveis.
 
@@ -313,7 +315,7 @@ A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravaçã
 - As tarefas sem ordem livre ficam nos seus lugares. As de ordem livre trocam de posição só entre si.
 - A nova ordem muda o destaque do Meu dia, mas não muda estado, peças nem evolução. Texto do Figma: "Ordem trocada. Você decide!"
 - A ordem vale só para aquele dia (`day_orders`). No dia seguinte, volta a ordem por horário.
-- Arrastar tem alternativa acessível: botões "subir" e "descer" em cada item (S2-12).
+- Arrastar tem alternativa acessível: botões "subir" e "descer" em cada item. A troca de ordem existe só no app.
 
 ## 14. Execução guiada, interrupção e temporizador
 
@@ -322,18 +324,18 @@ A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravaçã
 - Uma etapa por vez: "Passo 3 de 5", a barra de etapas e "Fiz este passo". A ocorrência guarda a etapa atual (`stepIndex`).
 - "Fiz este passo" manda a etapa que a criança está vendo. Se ela já avançou (dois toques), nada muda.
 
-**Interrupção**
+**Interrupção** (na web, sair da tarefa não pausa: ela continua Em andamento e volta na mesma etapa)
 
 | Situação | O que acontece |
 | --- | --- |
 | "Voltar ao dia", trocar de perfil ou app em segundo plano | Pausada, com a etapa e o tempo do relógio guardados. "Continuar" volta ao mesmo ponto |
 | O app fecha sem avisar | Continua Em andamento. Ao abrir, a criança vê "Continuar" e volta à etapa guardada |
-| Sem internet (P1) | A tarefa continua no aparelho, e o envio espera na fila até a conexão voltar ([S2-11](./planejamento/sprint-2-rotina-e-confirmacao/11-app-tarefa-guiada-e-foco.md)) |
+| Sem internet | A ação não é gravada, e a tela avisa: "Não conseguimos salvar agora. Quando a internet voltar, você continua de onde parou." Não há fila de envio ([seção 20](#20-limitações-conhecidas)) |
 | O dia vira com a tarefa aberta na tela | A criança continua marcando as etapas, termina e envia, e o envio vale para o dia em que ela começou. Se ela sair da tarefa antes, a ocorrência fica "não realizada" e não volta ao Meu dia |
 | O responsável adia ou toca em "Hoje não" | A tarefa sai do dia. Se foi adiada, o progresso fica guardado para a nova data |
 | O responsável edita a tarefa | A de hoje termina com a versão que a criança começou. A mudança vale a partir de amanhã |
 
-**Temporizador**
+**Temporizador** (só no app; a web mostra a duração como texto)
 
 - Se a etapa atual tem duração própria, o relógio mostra o tempo dela. Se não tem, mostra os "Minutos" da tarefa inteira. Sem nenhum dos dois, não há relógio.
 - O anel esvazia sem piscar, e o leitor de tela anuncia só no início, na metade e no fim (S2-11).
@@ -341,16 +343,16 @@ A tarefa tem `version`. Se Ana e Caio salvam a mesma tarefa, a segunda gravaçã
 - Quando o tempo acaba, nada muda: estado, cor, peças e evolução ficam iguais. Toca o sino suave (se o som estiver ligado e o baixo estímulo desligado), e aparece "O tempo acabou. Termine no seu ritmo." O relógio não conta tempo extra. No Figma: "O relógio é só um guia: quando acaba, [nome do robô] avisa com um sino suave. Nada se perde."
 - No domínio, o fim do tempo é uma regra pura (`timerFinished`), que só gera o aviso.
 
-**Modo foco**
+**Modo foco** (só no app)
 
-Não muda estado nem regra. O modo foco só retém os avisos do app para a criança até ela sair dele (S2-11). O pedido de ajuda sai normalmente durante o foco.
+Não muda estado nem regra. O modo foco só retém os avisos do app para a criança até ela sair dele (S2-11). O pedido de ajuda sai normalmente durante o foco: ["retém os avisos na ordem e os libera ao sair do foco"](../apps/mobile/test/fila-de-avisos.test.ts) · ["envia o pedido de ajuda mesmo enquanto a fila está em foco"](../apps/mobile/test/fila-de-avisos.test.ts).
 
 ## 15. Pedido de ajuda
 
 - **Onde:** "Pedir ajuda" em toda tarefa aberta e no botão flutuante das telas da criança. Fora de uma tarefa, o pedido é geral e gera só o alerta, sem ocorrência.
 - **Efeito na ocorrência:** marca `helpRequested`, que nunca é apagada. Em andamento, a tarefa vai para Pausada e o relógio para. Em A fazer, Pausada ou Em revisão, o estado não muda. Pedir ajuda nunca manda a tarefa para a fila.
 - **O que a criança vê:** o mascote diz "Já avisei!", o selo vira "Pausada · pediu ajuda" e aparece "Pedido de ajuda enviado. Pode respirar, ninguém perde nada por pedir ajuda." (no Laboratório, "Pedido de ajuda enviado ao responsável."), com o botão "Voltar à tarefa".
-- **O que o responsável vê:** um alerta `ajuda` na central de alertas, que fica salvo e chega na hora pelo tempo real: "Lia pediu ajuda em Arrumar a mochila · passo 2 de 3". A família não pode desligar esse alerta em "O que avisar". Na fila e no painel, a ocorrência leva a marca "pediu ajuda".
+- **O que o responsável vê:** um alerta `ajuda` na central de alertas, que fica salvo e chega na hora pelo tempo real: `Lia pediu ajuda em "Arrumar a mochila"`, com "Etapa 2 de 3" embaixo. A família não pode desligar esse alerta em "O que avisar". Na fila e no painel, a ocorrência leva a marca "pediu ajuda".
 - **Na aprovação:** a autonomia já vem marcada em "Com ajuda", e o responsável pode trocar (por exemplo, se a ajuda foi só um lembrete). As peças são as mesmas. A evolução de "com ajuda" é menor que a de "sozinho", mas nunca é negativa.
 - **Repetição:** enquanto o alerta não foi lido, novos toques não criam outro alerta, mas a criança sempre vê a confirmação. Depois que o alerta é lido, um novo pedido gera um alerta novo.
 
@@ -358,21 +360,21 @@ Não muda estado nem regra. O modo foco só retém os avisos do app para a crian
 
 A atomicidade fica nas RPCs do [ADR-004](./adr/0004-consistencia.md). O adaptador em memória segue a mesma regra: repetir a ação devolve o estado atual, e uma ação que o estado não permite devolve `status_invalido`, com quem fez a outra ação e quando.
 
-| Situação | Resultado | Como garantimos |
-| --- | --- | --- |
-| Dois toques em Começar | Uma ocorrência Em andamento | Começar em Em andamento devolve o estado atual; `unique (task_id, date)` |
-| Dois toques em "Fiz este passo" | Avança uma etapa | A chamada leva a etapa esperada |
-| Dois toques em Terminei | Um envio e um aviso na fila (ou um crédito, na automática) | Guarda de status na RPC e `unique (kind, ref_id)` no extrato |
-| Reenvio depois de ficar sem internet (P1) | Um envio | RPCs idempotentes |
-| Ana e Caio aprovam juntos | Um crédito. Quem chega depois vê "Já aprovada por Ana às 18h02" | `update ... where status = 'aguardando' returning` |
-| Ana aprova e Caio pede "Revisar juntos" ao mesmo tempo | Vale a primeira. A outra recebe `status_invalido`, com quem e quando | A mesma guarda de status |
-| Lote com um item já aprovado | Os outros são aprovados, e o item aparece como já aprovado | Lote numa transação, com guarda por item |
-| A criança termina enquanto o responsável toca em "Hoje não" | Vale a primeira | Cancelar só em ocorrência aberta; terminar só sem exceção |
-| Pedir ajuda várias vezes | Um alerta aberto por ocorrência | `unique` parcial no alerta aberto |
-| Escolher a mesma opção de novo | Nada muda | A escolha fica na ocorrência |
-| Adiar de novo | Para a mesma data, nada muda; para outra, vale a última | `unique (task_id, date)` nas exceções |
-| Ana e Caio editam a mesma tarefa | A segunda gravação recebe `conflito_de_versao` | `version` na tarefa |
-| O responsável edita enquanto a criança faz a de hoje | A criança termina com a versão antiga, e a mudança começa amanhã | Corte do "Daqui para frente" |
+| Situação | Resultado | Como garantimos | Teste |
+| --- | --- | --- | --- |
+| Dois toques em Começar | Uma ocorrência Em andamento | Começar em Em andamento devolve o estado atual; `unique (task_id, date)` | Sem teste próprio; a unicidade é a chave `unique (task_id, date)` |
+| Dois toques em "Fiz este passo" | Avança uma etapa | A chamada leva a etapa esperada | ["fiz este passo repetido não pula etapa"](../packages/domain/test/execution.test.ts) |
+| Dois toques em Terminei | Um envio e um aviso na fila (ou um crédito, na automática) | Guarda de status na RPC e `unique (kind, ref_id)` no extrato | ["C01 · Lia toca duas vezes em Terminei: uma ocorrência e um alerta"](../packages/supabase-adapter/test/integracao/repeticao.test.ts) |
+| Tocar de novo depois de uma falha de rede | Um envio | RPCs idempotentes | ["C01 · Lia toca duas vezes em Terminei: uma ocorrência e um alerta"](../packages/supabase-adapter/test/integracao/repeticao.test.ts) |
+| Ana e Caio aprovam juntos | Um crédito. Quem chega depois vê "Arrumar a mochila: já aprovada por Ana às 18h02." | `update ... where status = 'aguardando' returning` | ["C02 · Ana e Caio aprovam juntos: um lançamento e um crédito de pontos; o segundo recebe status_invalido com por e em"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Ana aprova e Caio pede "Revisar juntos" ao mesmo tempo | Vale a primeira. A outra recebe `status_invalido`, com quem e quando | A mesma guarda de status | ["C04 · aprovar e Revisar juntos ao mesmo tempo: vale um, e o outro recebe status_invalido"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Lote com um item já aprovado | Os outros são aprovados, e o item aparece como já aprovado | Lote numa transação, com guarda por item | ["C05 · lote com um item já aprovado por Caio: os outros são aprovados, e ele volta em ja_decididas"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| A criança termina enquanto o responsável toca em "Hoje não" | Vale a primeira | Cancelar só em ocorrência aberta; terminar só sem exceção | ["C13 · Lia termina enquanto Ana toca em Hoje não: vale um, nunca os dois"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| Pedir ajuda várias vezes | Um alerta aberto por ocorrência | `unique` parcial no alerta aberto | ["C15 · Lia pede ajuda três vezes: um alerta aberto; depois de lido, um novo pedido gera outro"](../packages/supabase-adapter/test/integracao/repeticao.test.ts) |
+| Escolher a mesma opção de novo | Nada muda | A escolha fica na ocorrência | ["registra escolha, pedidos de ajuda e conclusão sem duplicar chamadas repetidas"](../packages/domain/test/history-memory.test.ts) |
+| Adiar de novo | Para a mesma data, nada muda; para outra, vale a última | `unique (task_id, date)` nas exceções | ["registra adiamento e não registra tentativas inválidas ou repetidas"](../packages/domain/test/history-memory.test.ts) |
+| Ana e Caio editam a mesma tarefa | A segunda gravação recebe `conflito_de_versao` | `version` na tarefa | ["C14 · Ana e Caio editam a mesma tarefa: a segunda recebe conflito_de_versao, com quem e quando"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) |
+| O responsável edita enquanto a criança faz a de hoje | A criança termina com a versão antiga, e a mudança começa amanhã | Corte do "Daqui para frente" | ["preserva a ocorrência de hoje e corta amanhã quando já começou"](../packages/domain/test/task-v2.test.ts) |
 
 ## 17. Sem punição
 
@@ -384,14 +386,6 @@ O briefing pede motivação interna e consequências lógicas, na linha Montesso
 - **Tempo:** o relógio nunca encerra a tarefa nem conta tempo extra. Rapidez não vale pontos.
 - **Sem dívida:** o que não foi feito ontem não volta hoje. Não há contador de dias perdidos nem sequência que se quebra.
 
-Textos novos para a criança, a revisar com o Dev 3:
-
-| Onde | Texto sugerido |
-| --- | --- |
-| Em revisão | "Vamos olhar juntos? Depois é só enviar de novo." (já no Figma) |
-| Tarefa que saiu do dia (adiada ou "Hoje não") | "Essa tarefa saiu do seu dia. Nada se perde." |
-| Fim do relógio | "O tempo acabou. Termine no seu ritmo." |
-
 ## 18. Cenários do briefing
 
 ### Cenário A · A tarefa não é igual todo dia (p. 15)
@@ -399,7 +393,7 @@ Textos novos para a criança, a revisar com o Dev 3:
 > Marina arruma a mochila todas as noites da semana e, em alguns dias, escolhe a ordem entre arrumar o quarto, separar o material e organizar os brinquedos. Na quarta, ela não conclui uma atividade. Na quinta, o responsável muda o horário da rotina.
 
 **Como gerar ocorrências de tarefas recorrentes e lidar com alterações?**
-As ocorrências são calculadas pela recorrência de cada versão da tarefa e só viram registro na primeira ação da criança ([seção 8](#8-recorrência-e-ocorrências)). A mochila de segunda a sexta é uma tarefa semanal com 5 dias. Quando o responsável muda o horário na quinta, com "Daqui para frente", a versão antiga vale até quarta e a nova começa na quinta ([seção 10](#10-edição-e-histórico)). Segunda a quarta continuam com o horário antigo, inclusive a quarta não realizada. "Só hoje" (P1) mudaria só a quinta, sem mexer na tarefa.
+As ocorrências são calculadas pela recorrência de cada versão da tarefa e só viram registro na primeira ação da criança ([seção 8](#8-recorrência-e-ocorrências)). A mochila de segunda a sexta é uma tarefa semanal com 5 dias. Quando o responsável muda o horário na quinta, com "Daqui para frente", a versão antiga vale até quarta e a nova começa na quinta ([seção 10](#10-edição-e-histórico)). Segunda a quarta continuam com o horário antigo, inclusive a quarta não realizada. "Só hoje" mudaria só a quinta, sem mexer na tarefa.
 
 **Como representar uma atividade não realizada, adiada ou cancelada?**
 São situações calculadas, não estados ([seção 12](#12-adiar-hoje-não-e-não-realizada)). A quarta de Marina vira "Não realizada" quando o dia passa: aparece para os pais em cor neutra, some do Meu dia dela e não tira nada. "Adiada" é uma exceção com a nova data, e a ocorrência aparece lá com o progresso que tinha. "Cancelada" ("Hoje não") é uma exceção que tira a ocorrência do dia e da conta do painel.
@@ -418,7 +412,7 @@ Seis estados gravados (A fazer, Em andamento, Pausada, Aguardando confirmação,
 O fim do relógio não muda nada: toca o sino suave, aparece "Termine no seu ritmo", e João continua Em andamento. Se ele sai da tarefa, ela fica Pausada com a etapa e o tempo guardados, e "Continuar" volta ao mesmo ponto. Se o dia acaba antes de ele enviar, a ocorrência fica "não realizada", sem perda ([seção 14](#14-execução-guiada-interrupção-e-temporizador)).
 
 **Como o pedido de ajuda aparece para o responsável?**
-Como um alerta na central de alertas, na hora, com a tarefa e a etapa: "João pediu ajuda em Lição de matemática · passo 3 de 5". O alerta fica salvo e não pode ser desligado. Na fila, a tarefa leva a marca "pediu ajuda" e já vem com "Com ajuda" marcado ([seção 15](#15-pedido-de-ajuda)).
+Como um alerta na central de alertas, na hora, com a tarefa e a etapa: `João pediu ajuda em "Lição de matemática"`, com "Etapa 3 de 5". O alerta fica salvo e não pode ser desligado. Na fila, a tarefa leva a marca "pediu ajuda" e já vem com "Com ajuda" marcado ([seção 15](#15-pedido-de-ajuda)).
 
 **Quando uma tarefa pode ser confirmada, retomada ou revisada?**
 
@@ -440,7 +434,7 @@ Para as exceções da demonstração (briefing p. 34), o vídeo e o E2E usam E1 
 - **Dado:** quinta, 03/12. Lia tem 12 peças.
 - **Quando:** às 07:10, Lia começa "Escovar os dentes", faz as 3 etapas e toca em Terminei. Às 19:30, começa "Arrumar a mochila", faz as 3 etapas e toca em Terminei. Às 19:40, Ana aprova com "Fez sozinho".
 - **Então:** a escova vai para Feito na hora, com o carimbo Concluído, autonomia `sozinho` e saldo 13. A mochila vai para Aguardando confirmação, com o carimbo Enviado e um aviso na fila. Depois da aprovação, fica Feito, com o carimbo Aprovado e saldo 16. Organização evolui por "sozinho", e "Aprovadas hoje" mostra Ana às 19h40. O painel de quinta mostra 2 feitas.
-- **Testes:** S1-05 · T01, A01, T05, T06 e T07.
+- **Testes:** ["F1: Lia faz a rotina de quinta e recebe os creditos"](../packages/domain/test/execution.test.ts). No navegador, com criação da tarefa, aprovação e extrato: ["jornada principal: a criança faz a tarefa, o responsável aprova e as peças e a evolução aparecem"](../apps/web/e2e/jornada.e2e.ts).
 
 ### E1 · Cenário A: quarta não feita e horário mudado na quinta
 
@@ -448,53 +442,66 @@ Para as exceções da demonstração (briefing p. 34), o vídeo e o E2E usam E1 
 - **Quando:** o relógio passa para quinta, 03/12, 00:00, no fuso da família. Às 18:00 de quinta, Caio muda o horário para 20:00, com "Daqui para frente".
 - **Então:** para os pais, a quarta aparece como "Não realizada", em cor neutra. O Meu dia de quinta da Lia não mostra a quarta, e o saldo e a evolução não mudam. A de quinta ainda não tem registro, então o corte é quinta: a versão antiga vale de 30/11 a 02/12, e a nova começa em 03/12, às 20:00. Segunda a quarta continuam às 19:30, com os mesmos estados.
 - **Variante:** se Lia já tivesse começado a de quinta, o corte seria sexta, e a de quinta continuaria às 19:30.
-- **Testes:** S1-04 · T14 e A08. É o teste do Cenário A que o S1-04 pede.
+- **Testes:** ["editar o horário na quinta não altera segunda a quarta"](../packages/domain/test/task-v2.test.ts) · ["preserva a ocorrência de hoje e corta amanhã quando já começou"](../packages/domain/test/task-v2.test.ts). No navegador: ["tarefa aberta vira não realizada quando o dia acaba, e a criança não vê"](../apps/web/e2e/excecoes.e2e.ts).
 
 ### E2 · Cenário B: Lia pede ajuda no meio da tarefa
 
 - **Dado:** quinta, com a mochila ("Responsável confirma") e a escova ("Automática").
 - **Quando:** de manhã, Lia pede ajuda na etapa "Escovar", volta à tarefa e termina. À noite, começa a mochila, faz a etapa 1 e, na etapa 2 ("Guardar cadernos"), pede ajuda. Depois toca em "Voltar à tarefa", termina as etapas e toca em Terminei. Caio aprova sem mudar a autonomia.
-- **Então:** cada pedido deixa a tarefa em "Pausada · pediu ajuda", para o relógio e cria um alerta, como "Lia pediu ajuda em Arrumar a mochila · passo 2 de 3". "Voltar à tarefa" volta para Em andamento na mesma etapa. A escova vai direto para Feito com `com_ajuda`, sem passar pela fila. A mochila vai para Aguardando confirmação com a marca "pediu ajuda" e "Com ajuda" marcado. Depois da aprovação, fica Feito com `com_ajuda` e +3 peças, as mesmas de "sozinho".
-- **Testes:** S1-05 · T03, T04, T05, T06 e T07. É o teste do Cenário B que o S1-05 pede.
+- **Então:** cada pedido deixa a tarefa em "Pausada · pediu ajuda", para o relógio e cria um alerta, como `Lia pediu ajuda em "Arrumar a mochila"` · "Etapa 2 de 3". "Voltar à tarefa" volta para Em andamento na mesma etapa. A escova vai direto para Feito com `com_ajuda`, sem passar pela fila. A mochila vai para Aguardando confirmação com a marca "pediu ajuda" e "Com ajuda" marcado. Depois da aprovação, fica Feito com `com_ajuda` e +3 peças, as mesmas de "sozinho".
+- **Testes:** ["E2: Lia pede ajuda, continua e envia as duas tarefas"](../packages/domain/test/execution.test.ts) · ["junta as aguardando das crianças com a autonomia já marcada e o Revisar juntos só nas de hoje"](../packages/domain/test/fila.test.ts).
 
 ### E3 · O relógio acaba e a tarefa é interrompida
 
 - **Dado:** quinta de manhã, com a escova.
 - **Quando:** Lia passa dos 120 s da etapa "Escovar". Ela marca a etapa, toca em "Voltar ao dia" antes da última etapa e, mais tarde, em "Continuar".
 - **Então:** no fim dos 120 s, toca o sino (se o som estiver ligado) e aparece "O tempo acabou. Termine no seu ritmo." O estado continua Em andamento. "Voltar ao dia" deixa a tarefa Pausada na etapa 3, e "Continuar" volta para a etapa 3. Ao terminar, a escova fica Feito, com `sozinho` e +1 peça, como se tivesse terminado no tempo.
-- **Testes:** S1-05 · A06, T02 e T04.
+- **Testes:** ["fim do relógio não muda o estado"](../packages/domain/test/execution.test.ts) · ["sair da tarefa pausa e guarda a etapa"](../packages/domain/test/execution.test.ts) · ["continuar volta à mesma etapa"](../packages/domain/test/execution.test.ts).
 
 ### E4 · Revisar juntos, com dois responsáveis ao mesmo tempo
 
 - **Dado:** quinta, 19:35. A mochila está Aguardando confirmação.
 - **Quando:** às 19:40, Ana toca em "Revisar juntos". Um segundo depois, Caio toca em "Aprovar" no celular dele.
 - **Então:** vale o pedido de Ana, e a mochila fica Em revisão, sem nada creditado. Caio recebe `status_invalido` e vê "Ana pediu para revisar juntos às 19h40", e o item sai da fila dele. Lia vê Em revisão e "Continuar", com as etapas marcadas. Ela ajeita a mochila e toca em Terminei, e a tarefa volta para Aguardando confirmação. Caio aprova, com um crédito só, de 3 peças.
-- **Testes:** S1-05 · T08, T09, T05 e T07. A aprovação simultânea contra o banco fica no S2-01.
+- **Testes:** ["depois da revisão a criança continua e envia de novo"](../packages/domain/test/execution.test.ts) · ["C04 · aprovar e Revisar juntos ao mesmo tempo: vale um, e o outro recebe status_invalido"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts).
 
 ### E5 · Adiar e "Hoje não"
 
 - **Dado:** uma tarefa nova, "Regar as plantas" (Lia, terça e quinta, tarde, 17:00, "Responsável confirma", 3 peças). Na quinta, às 16:00, ela e a mochila estão A fazer.
 - **Quando:** Ana adia "Regar as plantas" para sexta. Depois, tenta adiar a mochila para sexta e, em seguida, toca em "Hoje não" na mochila.
 - **Então:** "Regar as plantas" sai do dia de quinta da Lia e aparece na sexta, A fazer. No painel de quinta, aparece "Adiada para sex", fora da conta. Adiar a mochila para sexta devolve `acao_nao_permitida`, porque ela já acontece na sexta. "Hoje não" tira a mochila do dia, e o painel mostra "Cancelada", fora da conta. Peças e evolução não mudam, e a mochila de sexta aparece normalmente.
-- **Testes:** S1-04 · T11, T12 e a tentativa proibida de adiar para um dia em que a tarefa já acontece.
+- **Testes:** ["adiar leva a ocorrência para a nova data com o progresso"](../packages/domain/test/task-v2.test.ts) · ["hoje não tira a ocorrência do dia e da conta do painel"](../packages/domain/test/task-v2.test.ts) · ["cada dia oferecido no Adiar é aceito pelo domínio, e um dia ocupado deixa de ser oferecido"](../packages/domain/test/painel.test.ts).
 
 ### E6 · O dia vira com a tarefa aberta
 
 - **Dado:** quinta, 23:50. Lia começa a mochila de quinta.
 - **Quando:** ela marca as etapas e toca em Terminei à 00:05 de sexta.
 - **Então:** o envio vale para a ocorrência de quinta, que vai para Aguardando confirmação. A mochila de sexta é outra ocorrência e está A fazer. Se Lia tivesse saído da tarefa antes de terminar, a de quinta ficaria "não realizada" e não voltaria ao Meu dia de sexta.
-- **Testes:** S1-04 (viradas às 23h59 e às 00h00) e S1-05 · T05.
+- **Testes:** ["usa o fuso da família na virada"](../packages/domain/test/task-v2.test.ts) · ["permite avancar e enviar a ocorrencia que estava em andamento na virada"](../packages/domain/test/execution.test.ts).
 
 ### E7 · Eu escolho e ordem livre
 
 - **Dado:** "Atividade da noite" (Lia, todo dia, noite, 19:00, Ajudar em casa, 3 peças), com as opções "Montar quebra-cabeça", "Desenhar uma invenção" e "Ajudar no jantar". Na sexta, "Arrumar o quarto", "Separar o material" e "Organizar os brinquedos", sem horário e com ordem livre, ficam na noite junto com a mochila (19:30, sem ordem livre).
 - **Quando:** na quinta, Lia escolhe "Desenhar uma invenção", toca em "Escolher outra" e fica com "Ajudar no jantar". Ela toca em Começar e, depois, tenta escolher outra opção. Na sexta, Lia põe "Organizar os brinquedos" em primeiro.
 - **Então:** a escolha troca enquanto a ocorrência está A fazer. Depois de Começar, vale "Ajudar no jantar": "Escolher outra" some, e o domínio devolve `status_invalido` se receber outra opção. As outras duas opções não aparecem como não realizadas, e o histórico mostra "Ajudar no jantar". Na sexta, a mochila continua na posição dela, e "Organizar os brinquedos" passa à frente das outras duas. Essa ordem vale só na sexta, e peças e evolução não mudam.
-- **Testes:** S1-05 · A02, A03 e a tentativa proibida de trocar a escolha depois de Começar.
+- **Testes:** ["escolher outra troca a opção até começar"](../packages/domain/test/execution.test.ts) · ["reordenar move só as tarefas com ordem livre"](../packages/domain/test/execution.test.ts) · ["o Eu escolho é uma tarefa só: as opções não escolhidas não contam nem como não realizadas"](../packages/domain/test/painel.test.ts).
 
 ### E8 · Ações repetidas e edição simultânea
 
 - **Dado:** quinta, com a mochila.
 - **Quando:** às 18:00, Lia toca duas vezes em Terminei. Às 18:02, Ana e Caio tocam em "Aprovar" quase juntos. Depois, os dois abrem "Editar tarefa" da mochila. Caio salva às 18:05, e Ana salva em seguida, sem recarregar.
-- **Então:** há um envio e um aviso na fila, e um crédito só, de 3 peças. Caio vê "Já aprovada por Ana às 18h02". Ana recebe `conflito_de_versao` e vê "Esta tarefa foi alterada por Caio às 18h05. Recarregar e aplicar de novo?".
-- **Testes:** S1-05 (repetição no domínio) e S1-04 (`conflito_de_versao`). As mesmas chamadas em paralelo contra o banco ficam no S2-01.
+- **Então:** há um envio e um aviso na fila, e um crédito só, de 3 peças. Caio vê "Arrumar a mochila: já aprovada por Ana às 18h02.". Ana recebe `conflito_de_versao` e vê "Esta tarefa foi alterada por Caio às 18h05. Recarregar e aplicar de novo?".
+- **Testes:** ["C01 · Lia toca duas vezes em Terminei: uma ocorrência e um alerta"](../packages/supabase-adapter/test/integracao/repeticao.test.ts) · ["C02 · Ana e Caio aprovam juntos: um lançamento e um crédito de pontos; o segundo recebe status_invalido com por e em"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts) · ["C14 · Ana e Caio editam a mesma tarefa: a segunda recebe conflito_de_versao, com quem e quando"](../packages/supabase-adapter/test/integracao/concorrencia.test.ts). No navegador: ["aprovar de novo numa aba desatualizada não credita duas vezes"](../apps/web/e2e/excecoes.e2e.ts).
+
+## 20. Limitações conhecidas
+
+O que as regras acima preveem e a versão atual não faz, ou faz só numa das plataformas:
+
+| Limitação | Efeito hoje |
+| --- | --- |
+| "Corrigir autonomia" não tem tela | A regra existe no domínio e no banco (`correct_autonomy`), com testes, mas nem a web nem o app têm o botão. Na prática, o responsável corrige só com "Desfazer", em até 10 minutos |
+| Sem fila de envio offline | Sem internet, a criança vê o aviso e tenta de novo quando a conexão voltar. O progresso já gravado não se perde |
+| Tarefa adiada ou cancelada enquanto a criança está nela | O banco recusa a ação e nada muda, mas a criança vê o aviso geral de falha ao salvar, e não um texto que explique que a tarefa saiu do dia |
+| Área da criança na web é a mínima | Tem Meu dia, tarefa guiada, "Eu escolho" e pedido de ajuda. Relógio, modo foco, troca de ordem, "Escolher outra" e pausa automática ficam só no app |
+| "Enviar foto" | Não existe. Os níveis de confirmação são "Automática" e "Responsável confirma" |
+| Tarefa feita e não marcada no dia | Não há conclusão retroativa. A ocorrência fica "não realizada", sem perda |

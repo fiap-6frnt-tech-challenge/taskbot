@@ -35,5 +35,5 @@ O README deve apontar para visão do produto, arquitetura, regras de tarefas, ga
 
 ## Validação
 
-- [ ] Todos os 6 tópicos do briefing localizáveis a partir do README
+- [x] Todos os 6 tópicos do briefing localizáveis a partir do README
 - [ ] Clone limpo → app rodando sem ajuda verbal

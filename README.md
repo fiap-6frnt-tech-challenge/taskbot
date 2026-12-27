@@ -5,7 +5,32 @@
 Rotina, autonomia e agenda escolar para famílias. Cada tarefa feita com autonomia vira uma peça do robô da criança.
 Hackathon Pós Tech FRNT · Fase 5 · tema Parenting Tools.
 
-Planejamento dos 40 dias: [docs/planejamento](docs/planejamento/README.md).
+O responsável combina a rotina, a criança faz um passo por vez, e o responsável confirma. As peças pagam experiências em família, e a autonomia faz o robô evoluir. Pedir ajuda nunca custa nada.
+
+## Versão avaliada
+
+| | |
+| --- | --- |
+| **Versão** | `v1.0.0` *(a publicar)*. A tag e o SHA ficam em [Releases](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases) |
+| **Web** | https://taskbot-beta.vercel.app |
+| **App Android** | APK em [Releases](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases) *(a publicar)* · [como instalar](docs/qualidade-e-operacao.md#versão-do-app-apk) |
+| **Storybook** | https://fiap-6frnt-tech-challenge.github.io/taskbot/ |
+| **Vídeo** | *(a publicar)* |
+| **Conta do avaliador** | Vai no arquivo de entrega da FIAP, nunca neste repositório público. Para entrar sem ela, crie uma conta e clique em **Carregar família de exemplo** ([passos](#família-de-exemplo)) |
+
+**Integrantes:** Erick Silva ([@ericksvdev](https://github.com/ericksvdev)), Isabela Piana ([@isabelapiana](https://github.com/isabelapiana)) e Raul Clauson ([@RaulClauson](https://github.com/RaulClauson)).
+
+## Documentação
+
+| Tópico | Onde |
+| --- | --- |
+| Visão do produto | [Produto](docs/produto.md) · [telas](docs/telas.md) |
+| Arquitetura | [Arquitetura](docs/arquitetura.md) · [dependências](docs/dependencias.md) · [RPCs](docs/rpcs.md) · [alertas](docs/alertas.md) · [decisões (ADRs)](docs/arquitetura.md#decisões) |
+| Regras de tarefas | [Regras de tarefas](docs/regras-de-tarefas.md) |
+| Gamificação | [Gamificação](docs/gamificacao.md) |
+| Design e acessibilidade | [DESIGN.md](DESIGN.md) · [Storybook](https://fiap-6frnt-tech-challenge.github.io/taskbot/) |
+| Qualidade e operação | [Qualidade e operação](docs/qualidade-e-operacao.md) · [segurança e privacidade](docs/seguranca-e-privacidade.md) |
+| Planejamento | [Plano de 40 dias](docs/planejamento/README.md) · [o que falta para finalizar](docs/planejamento/sprint-4-qualidade-e-entrega/README.md#o-que-falta-para-finalizar) |
 
 ## Estrutura (monorepo pnpm + Turborepo)
 
@@ -19,6 +44,7 @@ packages/
   design-tokens/       Paleta "Laboratório aurora", fontes, raios, alvos de toque, movimento
   supabase-adapter/    Implementação das portas do domínio com Supabase
   ui/                  Componentes web (React + CSS Modules só com os tokens)
+  ui-native/           Componentes nativos (React Native), com os mesmos nomes
 supabase/
   migrations/          Esquema Postgres com RLS por família
 ```
@@ -49,9 +75,11 @@ pnpm deps:grafo    # atualiza o diagrama de docs/dependencias.md
 pnpm build       # build da web (Next.js) e export do mobile (Expo)
 ```
 
-O Storybook publicado fica em https://fiap-6frnt-tech-challenge.github.io/taskbot/ (workflow `storybook.yml`, com o GitHub Pages ativado).
+**O caminho mais curto:** `pnpm install` e `pnpm dev:web`. Sem variáveis do Supabase, web e app rodam em **modo demonstração**, com a Família Souza em memória (Lia no Ateliê, Theo no Laboratório). Qualquer e-mail e senha entram como responsável, e o PIN das crianças é `1234`. Os dados voltam ao começo quando o servidor reinicia.
 
-Sem variáveis do Supabase, web e mobile rodam em **modo demonstração** com a Família Souza (Lia no Ateliê, Theo no Laboratório).
+**O app:** `pnpm dev:mobile` abre o Expo. Com um emulador Android ligado (Android Studio → *Device Manager*), tecle `a`. No celular, leia o código com o Expo Go. Para usar o APK pronto, veja [como instalar](docs/qualidade-e-operacao.md#versão-do-app-apk).
+
+Para ter dados que persistem e a web e o app sobre o mesmo banco, siga com o Supabase local.
 
 ## Supabase local
 
@@ -65,6 +93,12 @@ pnpm dlx supabase db reset
 O primeiro comando inicia os serviços locais; o segundo recria o banco local e aplica as migrações de `supabase/migrations` e o `supabase/seed.sql`. O reset apaga os dados existentes no banco local.
 
 Copie `.env.example` para `apps/web/.env.local` e `apps/mobile/.env`. Execute `pnpm dlx supabase status` e preencha as variáveis de URL com a **API URL** e as variáveis `*_ANON_KEY` com a chave pública (**publishable** ou **anon**) exibida. Não use a chave `secret` ou `service_role` nos apps nem no repositório.
+
+| Variável | App | O que é |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Endereço e chave pública do Supabase |
+| `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` | app | Os mesmos valores, para o Expo |
+| `EXPO_PUBLIC_WEB_URL` | app | Endereço da web, para "Criar conta da família". Sem ela, o botão não aparece |
 
 Na web rodando na mesma máquina, a URL local normalmente é `http://127.0.0.1:54321`. No emulador Android, use `http://10.0.2.2:54321`; em um celular físico, use o IP do computador acessível pela rede, por exemplo `http://192.168.1.20:54321` (o acesso depende da rede e do firewall). Para usar o projeto remoto de demonstração, substitua a URL e a chave pelas do projeto no painel do Supabase.
 
@@ -88,76 +122,11 @@ pnpm test:integracao        # adaptador real com clientes separados: isolamento,
 pnpm test:e2e               # Playwright na web contra o Supabase local: build com o banco local, entrar, painel e tarefa
 ```
 
-Os testes de integração ficam em `packages/supabase-adapter/test/integracao/`. Eles leem a URL e a chave com `supabase status`, só rodam contra o Supabase local, criam famílias e contas próprias e as apagam no fim. Cada teste traz o código do ADR que ele cobre (P01 a P15 no [ADR-003](docs/adr/0003-acesso-da-crianca.md), C01 a C18 no [ADR-004](docs/adr/0004-consistencia.md)). Na CI, o job `Integração com o Supabase` roda os dois em todo PR.
+O que cada nível cobre está em [qualidade e operação](docs/qualidade-e-operacao.md#testes).
 
 ## Entrega contínua
 
-| Workflow | Quando roda | O que faz |
-| --- | --- | --- |
-| `deploy-web.yml` | merge na `main` (menos quando só muda `docs/` ou `.md`) e manual | aplica as migrações novas no Supabase hospedado e, só se der certo, publica a web na Vercel |
-| `release.yml` | tag `v*` | executa a CI completa na tag e, se passar, gera o APK e publica a GitHub Release com notas automáticas |
-| `keep-alive.yml` | a cada 3 dias e manual | faz uma consulta ao banco hospedado para o plano Free não pausar o projeto |
-
-Enquanto os secrets não estão configurados, o deploy e o keep-alive terminam com um aviso, sem falhar. O APK sai mesmo sem as variáveis, mas abre no modo demonstração.
-
-### Versão do app (APK)
-
-```bash
-git checkout main && git pull
-git tag v0.9.0
-git push origin v0.9.0
-```
-
-A release só é publicada depois da CI completa passar no mesmo commit da tag. Tags de pré-lançamento, como `v1.0.0-rc.1`, geram releases marcadas como pré-lançamento. Os relatórios `relatorio-e2e` e `cobertura-dominio` ficam nos artefatos da execução por 14 dias; o relatório do domínio mede `src/`, exceto utilitários de teste, e a meta é 90% de linhas. A meta é informativa: não há limite configurado que faça a CI falhar por cobertura.
-
-A release `v0.9.0` aparece em *Releases* com o arquivo `taskbot-v0.9.0.apk`. A versão do app vem da tag, e o código de versão, do número da execução. Para instalar, abra o arquivo no celular Android e permita a instalação de apps desconhecidos, ou rode `adb install taskbot-v0.9.0.apk` com o emulador ligado.
-
-- **O APK é assinado com a chave de debug do Expo.** Serve para a demonstração e para instalar direto no aparelho, não para a Play Store, e o Play Protect pode mostrar um aviso.
-- O APK traz as arquiteturas `arm64-v8a` (celulares atuais) e `x86_64` (emulador). Celulares de 32 bits ficam de fora.
-
-**Plano B**, se o Actions falhar ou demorar demais:
-
-- **Build local** (JDK 17 e Android SDK): `pnpm --filter @taskbot/mobile exec expo run:android --variant release`. O comando gera `apps/mobile/android/` (fora do Git) e instala no aparelho ou emulador conectado. O APK fica em `apps/mobile/android/app/build/outputs/apk/release/`. O prebuild troca os scripts `android` e `ios` do `apps/mobile/package.json`: não commite essa mudança.
-- **EAS Build gratuito** (conta no expo.dev, fila mais lenta): crie um `apps/mobile/eas.json` com o perfil abaixo e rode `pnpm dlx eas-cli build --platform android --profile apk` em `apps/mobile`. O primeiro build cria o projeto no expo.dev e grava o `projectId` no `app.json`. As variáveis `EXPO_PUBLIC_*` entram no `env` do perfil.
-
-  ```json
-  { "build": { "apk": { "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_SUPABASE_URL": "…", "EXPO_PUBLIC_SUPABASE_ANON_KEY": "…" } } } }
-  ```
-
-### Configuração (uma vez)
-
-Em *Settings → Secrets and variables → Actions* do repositório (precisa de papel *Admin* no repositório):
-
-| Nome | Tipo | Onde encontrar |
-| --- | --- | --- |
-| `SUPABASE_ACCESS_TOKEN` | secret | supabase.com → *Account → Access Tokens*, de uma conta da organização do projeto |
-| `SUPABASE_DB_PASSWORD` | secret | senha do banco hospedado, no cofre da equipe |
-| `SUPABASE_PROJECT_REF` | variável | *Project Settings → General* do Supabase |
-| `VERCEL_TOKEN` | secret | vercel.com → *Account Settings → Tokens* |
-| `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` | secret | `.vercel/project.json`, depois do `vercel link`, ou *Settings → General* do projeto e da conta na Vercel |
-| `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` | variável | URL e chave **publishable** do projeto hospedado |
-| `EXPO_PUBLIC_WEB_URL` | variável | endereço da web publicada |
-
-Na Vercel (plano Hobby):
-
-```bash
-pnpm dlx vercel@69 project create taskbot
-pnpm dlx vercel@69 project update taskbot --framework nextjs --root-directory apps/web --node-version 22.x
-pnpm dlx vercel@69 link --yes --project taskbot     # na raiz; grava os IDs em .vercel/project.json
-pnpm dlx vercel@69 env add NEXT_PUBLIC_SUPABASE_URL --environment production --no-sensitive
-pnpm dlx vercel@69 env add NEXT_PUBLIC_SUPABASE_ANON_KEY --environment production --no-sensitive
-```
-
-- Não conecte o repositório pelo Git: o [`apps/web/vercel.json`](apps/web/vercel.json) desliga esses deploys para o banco sempre mudar antes da web.
-- O `vercel link` cria um `.env.local` na raiz com um `VERCEL_OIDC_TOKEN` e acrescenta `.vercel` e `.env*` ao `.gitignore`. Apague o arquivo e as duas linhas: o `.env*` passa a ignorar o `.env.example`.
-
-Depois do primeiro deploy, coloque o endereço da web em *Site URL* e em *Redirect URLs* (`https://<endereço>/**`, junto com o `taskbot://**`) no Supabase (*Authentication → URL Configuration*) e na variável `EXPO_PUBLIC_WEB_URL`. O APK da tag seguinte já mostra "Criar conta da família".
-
-### Cuidados
-
-- **Migração com erro:** o job do banco falha, a web não é publicada e a versão anterior continua no ar. As migrações rodam uma a uma: se a falha for no meio da lista, as anteriores já ficaram aplicadas (confira com `supabase migration list --remote=<ref>`).
-- **Remover ou renomear uma coluna pede dois deploys.** A web anterior fica alguns minutos no ar com o banco já migrado: primeiro a web para de usar a coluna, e só no deploy seguinte a migração a remove.
-- **O GitHub desliga workflows agendados** depois de 60 dias sem atividade no repositório. Se o keep-alive parar, reative-o na aba *Actions* ou rode-o à mão.
+O merge na `main` migra o banco e publica a web, e uma tag `v*` roda a CI completa e, se ela passar, gera o APK. Workflows, configuração e cuidados estão em [qualidade e operação](docs/qualidade-e-operacao.md#entrega-contínua).
 
 ## Como contribuir
 

@@ -60,19 +60,6 @@ a {
   padding: var(--espaco-6) var(--espaco-4);
 }
 
-.cartao {
-  background: var(--cor-superficie);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-cartao);
-  padding: var(--espaco-4);
-}
-
-.grade {
-  display: grid;
-  gap: var(--espaco-4);
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
 .selo-demo {
   display: inline-block;
   padding: 2px 10px;
