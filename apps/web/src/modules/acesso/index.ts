@@ -1,6 +1,7 @@
 // Acesso: Entrar, Criar conta e Criar família (sessão no S1-07, telas do Figma no S1-09);
 // Quem vai usar? e PIN da criança (S3-08).
 // Rotas e outros módulos importam só deste index.ts, nunca dos arquivos internos.
+export { TelaInicial } from "./tela-inicial";
 export { TelaEntrar } from "./entrar";
 export { TelaCriarConta } from "./criar-conta";
 export { PoliticaDePrivacidade } from "./privacidade";

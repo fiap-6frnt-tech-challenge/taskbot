@@ -1,0 +1,241 @@
+.tela {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 100dvh;
+  padding: 40px var(--espaco-4);
+  text-align: center;
+}
+
+.tela p {
+  margin: 0;
+}
+
+.tela > svg:first-child {
+  width: auto;
+  height: 40px;
+}
+
+.chamada {
+  max-width: 51.25rem;
+  margin: 0;
+  font-family: var(--f-baloo-2), var(--fonte-titulo);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.texto {
+  max-width: 46.125rem;
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.selo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 6px 14px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-marca-suave);
+  color: var(--cor-marca-profunda);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.selo::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-marca);
+}
+
+/* No escuro, marca-profunda sobre marca-suave não chega ao contraste AA */
+@media (prefers-color-scheme: dark) {
+  .selo {
+    color: var(--cor-marca);
+  }
+}
+
+.areas {
+  display: grid;
+  gap: var(--espaco-4);
+  width: min(100%, 54.5rem);
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: 24px 20px;
+  border-radius: 28px;
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-cartao);
+}
+
+.ilustracao {
+  width: 108px;
+  line-height: 0;
+}
+
+.ilustracao > * {
+  width: 100% !important;
+  height: auto !important;
+}
+
+.detalhe {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.area h2 {
+  margin: 0;
+}
+
+.tituloDaCrianca {
+  font-family: var(--f-baloo-2), var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.tituloDosPais {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.descricao {
+  color: var(--cor-texto-suave);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.acao {
+  display: grid;
+  width: 100%;
+}
+
+.comoFunciona {
+  display: grid;
+  gap: var(--espaco-4);
+  width: min(100%, 57.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+.comoFunciona li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.icone {
+  flex: none;
+  line-height: 0;
+}
+
+.comoFunciona strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.comoFunciona p {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.primeiraVez {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.primeiraVez p {
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+  .tela {
+    gap: 24px;
+    padding: 48px;
+  }
+
+  .tela > svg:first-child {
+    height: 67px;
+  }
+
+  .chamada {
+    font-size: 2.75rem;
+  }
+
+  .texto {
+    font-size: 1.125rem;
+  }
+
+  .areas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .area {
+    padding: 28px;
+  }
+
+  .ilustracao {
+    width: 150px;
+  }
+
+  .comoFunciona {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .primeiraVez {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tela {
+    gap: 28px;
+    padding: 40px 36px;
+  }
+
+  .texto {
+    max-width: 45rem;
+  }
+
+  .areas {
+    gap: 32px;
+  }
+
+  .area {
+    padding: 32px;
+  }
+
+  .comoFunciona {
+    gap: 40px;
+  }
+}
