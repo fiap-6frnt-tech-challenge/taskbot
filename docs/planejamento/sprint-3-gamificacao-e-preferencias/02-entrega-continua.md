@@ -25,10 +25,10 @@ O briefing pede automatizar a publicação da web ou um artefato de versão, e d
 
 ## Validação
 
-- [ ] Merge na `main` publica a web em poucos minutos: o workflow publicou https://taskbot-beta.vercel.app em 27/12, disparado à mão a partir de `dev2-web/documentacao-de-produto` (execução 52169963700). Falta ver o gatilho do merge
-- [ ] Uma migração nova na `main` chega ao banco hospedado antes da web; com erro na migração, a web anterior continua no ar: em 27/12, cada falha no job do banco deixou a publicação na Vercel sem rodar. Falta uma migração nova de verdade
+- [ ] Merge na `main` publica a web em poucos minutos
+- [ ] Uma migração nova na `main` chega ao banco hospedado antes da web; com erro na migração, a web anterior continua no ar
 - [ ] Tag `v0.9.0` gera a release com o APK, que instala e abre num Android real ou no emulador
-- [x] Nenhum segredo nos logs da Action: na execução 52169963700, sem `sbp_`, JWT, `sb_secret` nem senha na URL do pooler; token e senha aparecem como `***`
+- [ ] Nenhum segredo nos logs da Action
 
 ## Cuidados
 
@@ -53,5 +53,4 @@ O briefing pede automatizar a publicação da web ou um artefato de versão, e d
 - O APK traz `arm64-v8a` (celulares atuais) e `x86_64` (emulador): metade do tempo de compilação nativa das quatro arquiteturas. Celulares de 32 bits ficam de fora.
 - O prebuild local troca os scripts `android` e `ios` do `apps/mobile/package.json`. Não commite essa mudança. A pasta `android/` já está no `.gitignore`.
 - **Build local do APK não foi feito nesta task:** com 8 GB de RAM ele passou de 40 minutos só até o bundle JS. A prova do APK é a release da tag `v0.9.0` no Actions.
-- **Secrets cadastrados pelo `gh secret set` via stdin no Windows chegaram alterados à CI** ("Invalid access token format" e senha recusada), embora o valor estivesse certo. Use o navegador ou `gh secret set <nome> --body <valor>`.
 - **Vercel Hobby:** há relatos de deploy recusado (`TEAM_ACCESS_REQUIRED`) quando o autor do commit não é o dono da conta, sempre com repositório privado. Se acontecer no primeiro deploy, o erro aparece no passo "Publicar", e a web anterior continua no ar.

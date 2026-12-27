@@ -39,7 +39,7 @@ Situação conferida em 27/12/2026, nesta ordem de prioridade. Quem resolver um 
 | --- | --- | --- | --- | --- |
 | 3 | **Auth do hospedado** (S3-00) | Conferido em 26/12: login anônimo ligado, confirmação de e-mail desligada, senha de 8, *Site URL* e *Redirect URLs* com https://taskbot-beta.vercel.app, e 30 logins anônimos por hora por IP. O projeto fica em `us-east-1`, não em São Paulo: trocar de região pede um projeto novo | Criar conta, aceitar convite e entrar com PIN na web publicada | — |
 | 4 | **Conta do avaliador** (S3-01) | A conferir no hospedado. A senha vai só no arquivo de entrega | A conta entra na web publicada e vê a família de exemplo | 3 |
-| 5 | **Primeiro APK** (S3-02) | Nenhuma tag foi criada, então o `release.yml` nunca rodou | Tag de teste gera o APK, e ele instala e abre num Android com os dados do hospedado | — |
+| 5 | **Primeiro APK** (S3-02) | A tag `v0.9.0` gerou a [release](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases/tag/v0.9.0) em 27/12, com o APK apontando para o hospedado. Falta instalar e abrir num Android | O APK instala e abre num Android, e a criança entra com o PIN | — |
 | 6 | **Auditoria de acessibilidade** (S4-02) | Em andamento | Relatório com teclado, axe e TalkBack | 5, para o TalkBack no APK |
 | 7 | **Correções da auditoria** (S4-06) | Não começou | Achados graves corrigidos ou justificados | 6 |
 | 8 | **CI final** (S4-03) | Conferido em 27/12: os seis checks são obrigatórios na `main`, e a tag roda a CI completa antes do APK (#104) | A tag `v1.0.0-rc.1` gera a release completa | — |
