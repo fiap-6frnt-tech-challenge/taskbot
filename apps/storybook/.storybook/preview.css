@@ -16,3 +16,9 @@ body {
   font-family: var(--fonte-corpo);
   line-height: var(--altura-linha);
 }
+
+/* O mesmo anel de foco que o globals.css da web dá a todo elemento (os links da navegação, por exemplo) */
+:where(.historia-preferencias) :focus-visible {
+  outline: var(--foco-largura) solid var(--cor-foco);
+  outline-offset: var(--foco-afastamento);
+}

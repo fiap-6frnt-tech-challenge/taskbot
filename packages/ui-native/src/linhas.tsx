@@ -155,6 +155,8 @@ export function LinhaDeAprovacao({
   acao,
 }: LinhaDeAprovacaoProps) {
   const styles = useEstilos(estilos);
+  const revisar = acao === "revisando" ? "Devolvendo…" : "Revisar juntos";
+  const aprovar = acao === "aprovando" ? "Aprovando…" : "Aprovar";
   return (
     <View style={styles.aprovacao}>
       <Caixa marcada={selecionada} rotulo={`Selecionar ${titulo}`} onMudar={onSelecionar} />
@@ -177,9 +179,9 @@ export function LinhaDeAprovacao({
             carregando={acao === "revisando"}
             disabled={acao === "aprovando"}
             onPress={onRevisar}
-            accessibilityLabel={`Revisar juntos: ${titulo}`}
+            accessibilityLabel={`${revisar}: ${titulo}`}
           >
-            {acao === "revisando" ? "Devolvendo…" : "Revisar juntos"}
+            {revisar}
           </Botao>
         )}
         <Botao
@@ -188,9 +190,9 @@ export function LinhaDeAprovacao({
           carregando={acao === "aprovando"}
           disabled={acao === "revisando"}
           onPress={onAprovar}
-          accessibilityLabel={`Aprovar: ${titulo}`}
+          accessibilityLabel={`${aprovar}: ${titulo}`}
         >
-          {acao === "aprovando" ? "Aprovando…" : "Aprovar"}
+          {aprovar}
         </Botao>
       </View>
     </View>

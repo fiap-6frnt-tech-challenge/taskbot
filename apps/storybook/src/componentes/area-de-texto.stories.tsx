@@ -18,3 +18,5 @@ export const Padrao: Story = {};
 export const Preenchida: Story = { args: { defaultValue: "Pegar caderno e lápis\nLer o enunciado com calma" } };
 
 export const Erro: Story = { args: { defaultValue: "", erro: "Escreva ao menos uma etapa." } };
+
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };

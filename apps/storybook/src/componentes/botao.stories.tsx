@@ -64,3 +64,6 @@ export const Estados: Story = {
 };
 
 export const SemIcone: Story = { args: { icone: undefined, children: "Começar" } };
+
+/** Anel de foco de 3 px, afastado 3 px, só pelo teclado: no clique do mouse ele não aparece. */
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };

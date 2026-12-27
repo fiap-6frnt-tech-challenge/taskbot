@@ -43,3 +43,6 @@ export const Compacto: Story = {
 
 /** Travado, como Sons com o baixo estímulo ligado: os segmentos apagam e não respondem. */
 export const Desabilitado: Story = { args: { legenda: "Sons", descricao: "Desligados enquanto o baixo estímulo estiver ligado", opcoes: ["Desligados", "Ligados"], desabilitado: true } };
+
+/** O Tab para na opção escolhida, com o anel por dentro do segmento. */
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };

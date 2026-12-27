@@ -129,3 +129,25 @@ export const CamposDeTexto: Story = {
     </Coluna>
   ),
 };
+
+/** Campo, alternador e teclado numérico com o anel de foco: Tab percorre os três na ordem da tela. */
+export const Foco: Story = {
+  globals: { modo: "pais" },
+  render: () => (
+    <Coluna>
+      <CampoTexto rotulo="E-mail" placeholder="ana@exemplo.com" />
+      <Alternador />
+    </Coluna>
+  ),
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const FocoNoTeclado: Story = {
+  globals: { modo: "atelie" },
+  render: () => <EntradaComTeclado />,
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};

@@ -32,3 +32,6 @@ type Story = StoryObj<typeof meta>;
 export const Padrao: Story = {};
 
 export const Desabilitado: Story = { args: { disabled: true } };
+
+/** As setas mudam o valor, que aparece escrito ao lado (não só pela posição). */
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };

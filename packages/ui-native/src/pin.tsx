@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { pillRadius, spacing } from "@taskbot/design-tokens";
 import { fundoPressionado, useAnelDeFoco } from "./estilos";
 import { descricaoDoPin, mensagemDoPin, type EstadoPin } from "./pin-mensagem";
@@ -30,10 +30,14 @@ export function CampoDePin({ valor, estado = "digitando", mensagem, digitos = 4 
   const digitados = Math.min(valor.length, digitos);
   const tom = estado === "erro" ? cores.ajuda : estado === "confirmado" ? cores.feito : undefined;
   const texto = mensagem ?? mensagemDoPin(digitados, digitos, estado);
+  const descricao = descricaoDoPin(digitados, digitos);
+  // Na web, o react-native-web descarta o accessibilityValue e um aria-label precisa de papel
+  const acessibilidade =
+    Platform.OS === "web" ? { role: "img" as const, accessibilityLabel: `PIN: ${descricao}` } : { accessibilityLabel: "PIN", accessibilityValue: { text: descricao } };
 
   return (
     <View style={styles.campo}>
-      <View accessible accessibilityLabel="PIN" accessibilityValue={{ text: descricaoDoPin(digitados, digitos) }} style={styles.caixas}>
+      <View accessible {...acessibilidade} style={styles.caixas}>
         {Array.from({ length: digitos }, (_, i) => {
           const cheia = i < digitados;
           const proxima = estado === "digitando" && i === digitados;

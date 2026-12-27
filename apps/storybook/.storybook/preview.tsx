@@ -153,7 +153,7 @@ const preview: Preview = {
           "Fundamentos",
           ["Introdução", "Acessibilidade", "Cores", "Tipografia", "Espaço, raio e sombra", "Movimento e som"],
           "Componentes",
-          ["Botão", "Selo de status", "Etiqueta de habilidade", "Carimbo", "Barra de etapas", "Alternador segmentado", "Controle deslizante", "Formulários", "Feedback"],
+          ["Web × Nativo", "Botão", "Selo de status", "Etiqueta de habilidade", "Carimbo", "Barra de etapas", "Alternador segmentado", "Controle deslizante", "Formulários", "Feedback"],
           "Nativos",
           ["Botão", "Selos, etiquetas e etapas", "Formulários", "Feedback", "Texto e ícones"],
           "Exemplos",

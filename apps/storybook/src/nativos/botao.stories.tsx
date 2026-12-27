@@ -72,3 +72,6 @@ export const Estados: Story = {
     </Linha>
   ),
 };
+
+/** Com teclado (ou controle) no app, e com Tab aqui: o mesmo anel da web, só pelo teclado. */
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };

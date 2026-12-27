@@ -23,3 +23,6 @@ export const Erro: Story = { args: { type: "text", defaultValue: "ana.exemplo.co
 
 /** Só a caixa apaga; o motivo fica legível. */
 export const Desabilitado: Story = { args: { disabled: true, defaultValue: "ana@exemplo.com", dica: "Só quem criou a família pode mudar." } };
+
+/** Borda da marca e anel de foco, com o Tab. */
+export const Foco: Story = { play: async ({ userEvent }) => { await userEvent.tab(); } };
