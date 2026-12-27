@@ -1,0 +1,379 @@
+{
+  "data": "2026-12-27T15:01:52.769Z",
+  "historias": 178,
+  "variacoes": [
+    "pais-claro",
+    "atelie-claro",
+    "laboratorio-claro",
+    "escuro-alto"
+  ],
+  "verificadas": 712,
+  "falhas": [
+    {
+      "historia": "componentes-web-e-nativo--selos-e-etiquetas",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ],
+            [
+              ".r-tsynxw"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-web-e-nativo--selos-e-etiquetas",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ],
+            [
+              ".r-tsynxw"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-web-e-nativo--selos-e-etiquetas",
+      "variacao": "laboratorio-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ],
+            [
+              ".r-tsynxw"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-carimbo--padrao",
+      "variacao": "laboratorio-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-cartão-de-tarefa--estados-atelie",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimboTorto_1lguz_423 > ._carimbo_aprovado_1u25w_239._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-cartão-de-tarefa--estados-atelie",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimboTorto_1lguz_423 > ._carimbo_aprovado_1u25w_239._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-cartão-de-tarefa--estados-laboratorio",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._soLab_1lguz_13 > ._carimbo_aprovado_1u25w_239._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-cartão-de-tarefa--estados-laboratorio",
+      "variacao": "laboratorio-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._soLab_1lguz_13 > ._carimbo_aprovado_1u25w_239._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-listas-e-indicadores--linha-do-tempo",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-listas-e-indicadores--linha-do-tempo",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-listas-e-indicadores--linha-do-tempo",
+      "variacao": "laboratorio-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-listas-e-indicadores--missoes",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "componentes-listas-e-indicadores--missoes",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "._carimbo_1u25w_181"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-selos-etiquetas-e-etapas--carimbos-atelie",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "div[aria-label=\"Aprovado\"] > .css-146c3p1.r-tsynxw[dir=\"auto\"]"
+            ],
+            [
+              "div[aria-label=\"Concluído\"] > .css-146c3p1.r-tsynxw[dir=\"auto\"]"
+            ],
+            [
+              "div[aria-label=\"Desbloqueado\"] > .css-146c3p1.r-tsynxw[dir=\"auto\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-selos-etiquetas-e-etapas--carimbos-atelie",
+      "variacao": "laboratorio-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "div[aria-label=\"Aprovado\"] > .css-146c3p1.r-tsynxw[dir=\"auto\"]"
+            ],
+            [
+              "div[aria-label=\"Concluído\"] > .css-146c3p1.r-tsynxw[dir=\"auto\"]"
+            ],
+            [
+              "div[aria-label=\"Desbloqueado\"] > .css-146c3p1.r-tsynxw[dir=\"auto\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--cartoes-atelie",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "div[aria-label=\"Aprovado\"] > .r-tsynxw.css-146c3p1[dir=\"auto\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--cartoes-atelie",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "div[aria-label=\"Aprovado\"] > .r-tsynxw.css-146c3p1[dir=\"auto\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--cartoes-atelie",
+      "variacao": "laboratorio-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "div[aria-label=\"Aprovado\"] > .r-tsynxw.css-146c3p1[dir=\"auto\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--cartoes-laboratorio",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "div[aria-label=\"Aprovado\"] > .r-tsynxw.css-146c3p1[dir=\"auto\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--cartoes-laboratorio",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              "div[aria-label=\"Aprovado\"] > .r-tsynxw.css-146c3p1[dir=\"auto\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--linha-do-tempo",
+      "variacao": "pais-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              ".r-tsynxw"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--linha-do-tempo",
+      "variacao": "atelie-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              ".r-tsynxw"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "historia": "nativos-componentes-de-rotina--linha-do-tempo",
+      "variacao": "laboratorio-claro",
+      "violacoes": [
+        {
+          "id": "color-contrast",
+          "impacto": "serious",
+          "alvos": [
+            [
+              ".r-tsynxw"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

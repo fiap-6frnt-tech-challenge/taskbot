@@ -1,5 +1,7 @@
 # TaskBot
 
+[![CI](https://github.com/fiap-6frnt-tech-challenge/taskbot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fiap-6frnt-tech-challenge/taskbot/actions/workflows/ci.yml) · [Execuções bem-sucedidas da CI na main](https://github.com/fiap-6frnt-tech-challenge/taskbot/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess)
+
 Rotina, autonomia e agenda escolar para famílias. Cada tarefa feita com autonomia vira uma peça do robô da criança.
 Hackathon Pós Tech FRNT · Fase 5 · tema Parenting Tools.
 
@@ -49,6 +51,8 @@ supabase/
 
 Interface: siga o [`DESIGN.md`](./DESIGN.md) (tokens, modos, componentes e como validar contra o Figma).
 
+Auditoria, evidências e pendências: [design e acessibilidade](docs/design-e-acessibilidade.md).
+
 Camadas: `apps` (UI) → casos de uso de `@taskbot/domain` → portas (interfaces) → adaptadores (`supabase-adapter` ou em memória para testes e demonstração).
 
 Nos apps, as telas ficam em módulos por funcionalidade (`src/modules/painel`, `src/modules/fila`, `src/modules/meu-dia`...), e cada módulo expõe só o próprio `index.ts`. O que é comum fica em `src/shared`, e a composição (a escolha do adaptador) em `src/infra`. A CI confere essa regra de dependência com o dependency-cruiser (regras em [`.dependency-cruiser.cjs`](.dependency-cruiser.cjs)), e o diagrama gerado fica em [docs/dependencias.md](docs/dependencias.md).
@@ -63,6 +67,7 @@ pnpm dev:web       # http://localhost:3000
 pnpm dev:mobile    # Expo
 pnpm dev:storybook # http://localhost:6006
 pnpm test          # testes dos casos de uso e dos tokens
+pnpm --filter @taskbot/domain test:coverage # cobertura do domínio em packages/domain/coverage/
 pnpm typecheck
 pnpm lint
 pnpm deps:check    # regra de dependência entre pacotes e módulos
@@ -121,13 +126,13 @@ O que cada nível cobre está em [qualidade e operação](docs/qualidade-e-opera
 
 ## Entrega contínua
 
-O merge na `main` migra o banco e publica a web, e uma tag `v*` gera o APK. Workflows, configuração e cuidados estão em [qualidade e operação](docs/qualidade-e-operacao.md#entrega-contínua).
+O merge na `main` migra o banco e publica a web, e uma tag `v*` roda a CI completa e, se ela passar, gera o APK. Workflows, configuração e cuidados estão em [qualidade e operação](docs/qualidade-e-operacao.md#entrega-contínua).
 
 ## Como contribuir
 
 Cada task do [planejamento](docs/planejamento/README.md) é uma issue no [board do projeto](https://github.com/orgs/fiap-6frnt-tech-challenge/projects/3), com as colunas Backlog, Em andamento, Em revisão e Feito.
 
-A `main` é protegida. Toda mudança entra por PR e só é mergeada com 1 aprovação e os checks da CI verdes (`Lint, typecheck e testes`, `Build web`, `Build mobile` e `Build storybook`). Push direto e force-push na `main` são recusados.
+A proteção da `main` deve exigir PR com 1 aprovação e os seis checks da CI: `Lint, typecheck e testes`, `Integração com o Supabase`, `E2E da web`, `Build web`, `Build mobile` e `Build storybook`. Em *Settings → Branches* (ou em uma ruleset para `main`), um administrador deve configurar esses checks como obrigatórios e restringir push direto e force-push. Os workflows, por si só, não configuram nem comprovam essa proteção; confira-a no repositório após aplicar a regra.
 
 1. Saia da `main` atualizada numa branch do seu track: `dev1-dados/<task>`, `dev2-web/<task>` ou `dev3-app/<task>`. Spikes usam `spike/<nome>` e não entram na `main`.
 2. Escreva os commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), com a descrição em português: `tipo(escopo): descrição`.

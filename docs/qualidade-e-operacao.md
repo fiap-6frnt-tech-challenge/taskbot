@@ -28,10 +28,10 @@ O workflow `ci.yml` roda em todo PR e em todo merge na `main`:
 | --- | --- | --- |
 | Lint, typecheck e testes | `lint`, `deps:check`, `typecheck` e `test` | Sim |
 | Build web, Build mobile e Build storybook | Os três builds, no modo demonstração | Sim |
-| Integração com o Supabase | pgTAP e integração, num banco novo | Ainda não: falha fica visível, mas não impede o merge |
-| E2E da web | Playwright; o relatório fica 14 dias como artefato | Ainda não |
+| Integração com o Supabase | pgTAP e integração, num banco novo | Sim |
+| E2E da web | Playwright; o relatório fica 14 dias como artefato | Sim |
 
-A `main` também pede uma aprovação e recusa push direto e force-push. Tornar os dois últimos obrigatórios é parte da [S4-03](./planejamento/sprint-4-qualidade-e-entrega/03-ci-final-e-release.md).
+A `main` também pede uma aprovação e recusa push direto e force-push. Os seis checks viraram obrigatórios na [S4-03](./planejamento/sprint-4-qualidade-e-entrega/03-ci-final-e-release.md).
 
 O `storybook.yml` publica o Storybook no GitHub Pages a cada merge que o altera.
 
@@ -40,7 +40,7 @@ O `storybook.yml` publica o Storybook no GitHub Pages a cada merge que o altera.
 | Workflow | Quando roda | O que faz |
 | --- | --- | --- |
 | `deploy-web.yml` | merge na `main` (menos quando só muda `docs/` ou `.md`) e manual | aplica as migrações novas no Supabase hospedado e, só se der certo, publica a web na Vercel |
-| `release.yml` | tag `v*` | gera o APK Android e anexa à GitHub Release |
+| `release.yml` | tag `v*` | executa a CI completa na tag e, se passar, gera o APK e publica a GitHub Release com notas automáticas |
 | `keep-alive.yml` | a cada 3 dias e manual | faz uma consulta ao banco hospedado para o plano Free não pausar o projeto |
 
 Enquanto os secrets não estão configurados, o deploy e o keep-alive terminam com um aviso, sem falhar. O APK sai mesmo sem as variáveis, mas abre no modo demonstração.
@@ -52,6 +52,8 @@ git checkout main && git pull
 git tag v0.9.0
 git push origin v0.9.0
 ```
+
+A release só é publicada depois da CI completa passar no mesmo commit da tag. Tags de pré-lançamento, como `v1.0.0-rc.1`, geram releases marcadas como pré-lançamento. Os relatórios `relatorio-e2e` e `cobertura-dominio` ficam nos artefatos da execução por 14 dias; o relatório do domínio mede `src/`, exceto utilitários de teste, e a meta é 90% de linhas. A meta é informativa: não há limite configurado que faça a CI falhar por cobertura.
 
 A release `v0.9.0` aparece em *Releases* com o arquivo `taskbot-v0.9.0.apk`. A versão do app vem da tag, e o código de versão, do número da execução. Para instalar, abra o arquivo no celular Android e permita a instalação de apps desconhecidos, ou rode `adb install taskbot-v0.9.0.apk` com o emulador ligado.
 
@@ -100,6 +102,7 @@ Depois do primeiro deploy, coloque o endereço da web em *Site URL* e em *Redire
 
 - **Migração com erro:** o job do banco falha, a web não é publicada e a versão anterior continua no ar. As migrações rodam uma a uma: se a falha for no meio da lista, as anteriores já ficaram aplicadas (confira com `supabase migration list --remote=<ref>`).
 - **Remover ou renomear uma coluna pede dois deploys.** A web anterior fica alguns minutos no ar com o banco já migrado: primeiro a web para de usar a coluna, e só no deploy seguinte a migração a remove.
+- **O runner do GitHub não tem IPv6**, e o endereço direto do banco no plano Free só tem IPv6. Por isso o job do banco faz `supabase link` e roda o `db push` pelo pooler (IPv4), com a URL gravada em `supabase/.temp/pooler-url`.
 - **O GitHub desliga workflows agendados** depois de 60 dias sem atividade no repositório. Se o keep-alive parar, reative-o na aba *Actions* ou rode-o à mão.
 
 ## Segurança
