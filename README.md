@@ -1,5 +1,7 @@
 # TaskBot
 
+[![CI](https://github.com/fiap-6frnt-tech-challenge/taskbot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fiap-6frnt-tech-challenge/taskbot/actions/workflows/ci.yml) · [Execuções bem-sucedidas da CI na main](https://github.com/fiap-6frnt-tech-challenge/taskbot/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess)
+
 Rotina, autonomia e agenda escolar para famílias. Cada tarefa feita com autonomia vira uma peça do robô da criança.
 Hackathon Pós Tech FRNT · Fase 5 · tema Parenting Tools.
 
@@ -37,6 +39,7 @@ pnpm dev:web       # http://localhost:3000
 pnpm dev:mobile    # Expo
 pnpm dev:storybook # http://localhost:6006
 pnpm test          # testes dos casos de uso e dos tokens
+pnpm --filter @taskbot/domain test:coverage # cobertura do domínio em packages/domain/coverage/
 pnpm typecheck
 pnpm lint
 pnpm deps:check    # regra de dependência entre pacotes e módulos
@@ -90,7 +93,7 @@ Os testes de integração ficam em `packages/supabase-adapter/test/integracao/`.
 | Workflow | Quando roda | O que faz |
 | --- | --- | --- |
 | `deploy-web.yml` | merge na `main` (menos quando só muda `docs/` ou `.md`) e manual | aplica as migrações novas no Supabase hospedado e, só se der certo, publica a web na Vercel |
-| `release.yml` | tag `v*` | gera o APK Android e anexa à GitHub Release |
+| `release.yml` | tag `v*` | executa a CI completa na tag e, se passar, gera o APK e publica a GitHub Release com notas automáticas |
 | `keep-alive.yml` | a cada 3 dias e manual | faz uma consulta ao banco hospedado para o plano Free não pausar o projeto |
 
 Enquanto os secrets não estão configurados, o deploy e o keep-alive terminam com um aviso, sem falhar. O APK sai mesmo sem as variáveis, mas abre no modo demonstração.
@@ -102,6 +105,8 @@ git checkout main && git pull
 git tag v0.9.0
 git push origin v0.9.0
 ```
+
+A release só é publicada depois da CI completa passar no mesmo commit da tag. Tags de pré-lançamento, como `v1.0.0-rc.1`, geram releases marcadas como pré-lançamento. Os relatórios `relatorio-e2e` e `cobertura-dominio` ficam nos artefatos da execução por 14 dias; o relatório do domínio mede `src/`, exceto utilitários de teste, e a meta é 90% de linhas. A meta é informativa: não há limite configurado que faça a CI falhar por cobertura.
 
 A release `v0.9.0` aparece em *Releases* com o arquivo `taskbot-v0.9.0.apk`. A versão do app vem da tag, e o código de versão, do número da execução. Para instalar, abra o arquivo no celular Android e permita a instalação de apps desconhecidos, ou rode `adb install taskbot-v0.9.0.apk` com o emulador ligado.
 
@@ -156,7 +161,7 @@ Depois do primeiro deploy, coloque o endereço da web em *Site URL* e em *Redire
 
 Cada task do [planejamento](docs/planejamento/README.md) é uma issue no [board do projeto](https://github.com/orgs/fiap-6frnt-tech-challenge/projects/3), com as colunas Backlog, Em andamento, Em revisão e Feito.
 
-A `main` é protegida. Toda mudança entra por PR e só é mergeada com 1 aprovação e os checks da CI verdes (`Lint, typecheck e testes`, `Build web`, `Build mobile` e `Build storybook`). Push direto e force-push na `main` são recusados.
+A proteção da `main` deve exigir PR com 1 aprovação e os seis checks da CI: `Lint, typecheck e testes`, `Integração com o Supabase`, `E2E da web`, `Build web`, `Build mobile` e `Build storybook`. Em *Settings → Branches* (ou em uma ruleset para `main`), um administrador deve configurar esses checks como obrigatórios e restringir push direto e force-push. Os workflows, por si só, não configuram nem comprovam essa proteção; confira-a no repositório após aplicar a regra.
 
 1. Saia da `main` atualizada numa branch do seu track: `dev1-dados/<task>`, `dev2-web/<task>` ou `dev3-app/<task>`. Spikes usam `spike/<nome>` e não entram na `main`.
 2. Escreva os commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), com a descrição em português: `tipo(escopo): descrição`.
