@@ -12,7 +12,7 @@ O responsável combina a rotina, a criança faz um passo por vez, e o responsáv
 | | |
 | --- | --- |
 | **Versão** | `v1.0.0` *(a publicar)*. A tag e o SHA ficam em [Releases](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases) |
-| **Web** | https://taskbot-beta.vercel.app *(ainda não publicada)* |
+| **Web** | https://taskbot-beta.vercel.app |
 | **App Android** | APK em [Releases](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases) *(a publicar)* · [como instalar](docs/qualidade-e-operacao.md#versão-do-app-apk) |
 | **Storybook** | https://fiap-6frnt-tech-challenge.github.io/taskbot/ |
 | **Vídeo** | *(a publicar)* |
