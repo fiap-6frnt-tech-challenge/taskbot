@@ -37,14 +37,13 @@ Situação conferida em 27/12/2026, nesta ordem de prioridade. Quem resolver um 
 
 | # | O que falta | Situação hoje | Pronto quando | Depende de |
 | --- | --- | --- | --- | --- |
-| 1 | **Deploy da web** (S3-02) | O workflow falha em "Aplicar as migrações": o runner do GitHub só tem IPv4, e `supabase db push` tenta o endereço direto do banco, que é IPv6. O log pede a URL do *connection pooler* em `--remote`. Como o passo falha, a web não é publicada, e o endereço responde 404 | `deploy-web.yml` verde e https://taskbot-beta.vercel.app abrindo | A URL do pooler, com senha, como secret |
-| 2 | **Migrações no Supabase hospedado** (S3-00, #82) | Sem confirmação de que chegaram até a `20261225000000`. O deploy as aplicaria, mas falha antes | `supabase migration list` igual à `main` | 1, ou aplicar à mão |
-| 3 | **Auth do hospedado** (S3-00) | A conferir: login anônimo ligado, limite por IP, região São Paulo, *Site URL* e *Redirect URLs* com o endereço da web | Criar conta, aceitar convite e entrar com PIN na web publicada | 1 e 2 |
-| 4 | **Conta do avaliador** (S3-01) | A conferir no hospedado. A senha vai só no arquivo de entrega | A conta entra na web publicada e vê a família de exemplo | 2 e 3 |
-| 5 | **Primeiro APK** (S3-02) | Nenhuma tag foi criada, então o `release.yml` nunca rodou | Tag de teste gera o APK, e ele instala e abre num Android com os dados do hospedado | 2 |
+| 1 | **Deploy da web** (S3-02) | O workflow falhava em "Aplicar as migrações": o runner do GitHub só tem IPv4, e `supabase db push` tentava o endereço direto do banco, que é IPv6. A correção está nesta branch: o job faz `supabase link`, que grava a URL do pooler, e o `db push` usa essa URL com a senha do secret que já existe | `deploy-web.yml` verde e https://taskbot-beta.vercel.app abrindo | Merge desta branch |
+| 3 | **Auth do hospedado** (S3-00) | Conferido em 26/12: login anônimo ligado, confirmação de e-mail desligada, senha de 8, *Site URL* e *Redirect URLs* com https://taskbot-beta.vercel.app, e 30 logins anônimos por hora por IP. O projeto fica em `us-east-1`, não em São Paulo: trocar de região pede um projeto novo | Criar conta, aceitar convite e entrar com PIN na web publicada | 1 |
+| 4 | **Conta do avaliador** (S3-01) | A conferir no hospedado. A senha vai só no arquivo de entrega | A conta entra na web publicada e vê a família de exemplo | 3 |
+| 5 | **Primeiro APK** (S3-02) | Nenhuma tag foi criada, então o `release.yml` nunca rodou | Tag de teste gera o APK, e ele instala e abre num Android com os dados do hospedado | — |
 | 6 | **Auditoria de acessibilidade** (S4-02) | Em andamento | Relatório com teclado, axe e TalkBack | 5, para o TalkBack no APK |
 | 7 | **Correções da auditoria** (S4-06) | Não começou | Achados graves corrigidos ou justificados | 6 |
-| 8 | **CI final** (S4-03) | "Integração com o Supabase" e "E2E da web" rodam, mas não são obrigatórios na `main`. A tag gera o APK sem rodar a CI | Os seis checks obrigatórios, e a tag `v1.0.0-rc.1` gera a release completa | Admin do repositório |
+| 8 | **CI final** (S4-03) | Conferido em 27/12: os seis checks são obrigatórios na `main`, e a tag roda a CI completa antes do APK (#104) | A tag `v1.0.0-rc.1` gera a release completa | — |
 | 9 | **Vídeo de até 15 minutos** (S4-08) | Não começou | Link abre em janela anônima | 1, 5 e 7 |
 | 10 | **Release e arquivo de entrega** (S4-09) | Não começou | Tag `v1.0.0`, CI verde e arquivo enviado até 08/01 | Todos |
 
