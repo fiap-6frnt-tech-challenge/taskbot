@@ -8,6 +8,7 @@
     "scheme": "taskbot",
     "userInterfaceStyle": "automatic",
     "android": {
+      "package": "com.taskbot.app",
       "adaptiveIcon": {
         "backgroundColor": "#E4DDFB",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

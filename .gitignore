@@ -11,6 +11,9 @@ next-env.d.ts
 # Storybook
 storybook-static/
 
+# Vercel CLI
+.vercel/
+
 # Expo
 .expo/
 web-build/

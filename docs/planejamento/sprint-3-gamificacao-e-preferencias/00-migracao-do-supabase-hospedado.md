@@ -38,8 +38,8 @@ Migrações criadas depois entram junto: vale a pasta `supabase/migrations` da `
    pnpm dlx supabase link --project-ref <ref-do-projeto>   # Project Settings → General
    ```
    Se o `pnpm` não estiver no PATH, use `corepack pnpm dlx supabase …`.
-3. **Simular:** `supabase migration list` e `supabase db push --dry-run`. A lista precisa bater com a pasta de migrações.
-4. **Aplicar:** `supabase db push`, sem `--include-seed`.
+3. **Simular:** `supabase migration list --remote` e `supabase db push --remote --dry-run`. A lista precisa bater com a pasta de migrações. Na CLI 3, sem `--remote` esses comandos agem no banco local.
+4. **Aplicar:** `supabase db push --remote`, sem `--include-seed`. A CLI pede confirmação antes de mudar o hospedado.
 5. **Auth, no painel do Supabase:**
    - login anônimo ligado;
    - confirmação de e-mail desligada;
@@ -50,9 +50,9 @@ Migrações criadas depois entram junto: vale a pasta `supabase/migrations` da `
 
 ## Validação
 
-- [ ] `supabase migration list` mostra as mesmas migrações no local e no hospedado
-- [ ] `cron.job` tem `limpar-anonimos` e `alertas-agenda-amanha`
-- [ ] A publicação `supabase_realtime` tem `task_completions`, `redemptions` e `alerts`
+- [x] `supabase migration list --remote` mostra as mesmas migrações no local e no hospedado: 15 de 15 em 26/12
+- [x] `cron.job` tem `limpar-anonimos` e `alertas-agenda-amanha`
+- [x] A publicação `supabase_realtime` tem `task_completions`, `redemptions` e `alerts`
 - [ ] Na web, apontando para o hospedado: criar conta, família com dois filhos, convite aceito e um compromisso na agenda
 - [ ] No app: a criança entra com o PIN e vê o compromisso no Meu dia; a tarefa enviada chega à fila da web sem recarregar
 - [ ] Uma conta de outra família não vê nenhum desses dados
@@ -61,6 +61,9 @@ Migrações criadas depois entram junto: vale a pasta `supabase/migrations` da `
 
 - **Migrações que chegarem depois** são aplicadas pelo deploy da S3-02. O `db push` aplica só o que falta, e rodar de novo não repete nada.
 - **Migração aplicada não se edita.** Qualquer ajuste vira um arquivo novo.
-- **Se já houver dados**, faça `supabase db dump --data-only -f <arquivo>` antes: o plano Free não tem backup automático e a `remove_colunas_v1` apaga colunas. O arquivo fica fora do repositório.
+- **Se já houver dados**, faça `supabase db dump --remote --data-only -f <arquivo>` antes: o plano Free não tem backup automático e a `remove_colunas_v1` apaga colunas. O arquivo fica fora do repositório.
 - **Não use `supabase config push`:** o `config.toml` tem os valores do ambiente local (`localhost` e limites altos para os testes).
 - A senha do banco e o token do CLI ficam no cofre do time. Só dados fictícios no projeto hospedado.
+- **Situação em 26/12:** o hospedado já tinha 13 das 15 migrações (até a `20261223000000`) e o Auth como no passo 5, sem nenhuma conta nem família. Faltavam a `20261224000000_exclusao_de_dados` e a `20261225000000_familia_de_exemplo`, aplicadas com `db push --remote` depois do `--dry-run`. Sem dados, o `db dump` não foi preciso.
+- **Rate limits do hospedado:** 30 logins anônimos por hora e 30 cadastros ou logins a cada 5 minutos, por IP (o padrão do Supabase). O `config.toml` usa 1000 só para os testes locais.
+- **`supabase config diff --remote=<ref>`** compara o `config.toml` com o hospedado sem mudar nada: as diferenças que aparecem e não estão no passo 5 vêm do ambiente local.
