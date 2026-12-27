@@ -1,6 +1,6 @@
 import { expect, semViolacoesGraves, test } from "./apoio";
 
-test("o responsável entra, vê o painel e cria uma tarefa", async ({ page, responsavel }) => {
+test("o responsável entra e cria uma tarefa, e as telas principais passam no axe", async ({ page, responsavel }) => {
   await page.goto("/entrar");
   await semViolacoesGraves(page);
   await page.getByLabel("E-mail").fill(responsavel.email);
@@ -22,5 +22,13 @@ test("o responsável entra, vê o painel e cria uma tarefa", async ({ page, resp
 
   await expect(page.getByRole("status")).toHaveText("Tarefa salva.");
   await expect(page.getByRole("region", { name: "Tarefas da rotina" }).getByText("Arrumar a mochila")).toBeVisible();
+  await semViolacoesGraves(page);
+
+  await page.goto("/fila");
+  await expect(page.getByRole("heading", { level: 1, name: "Nada para confirmar" })).toBeVisible();
+  await semViolacoesGraves(page);
+
+  await page.goto("/preferencias");
+  await expect(page.getByRole("heading", { level: 1, name: /^Preferências de / })).toBeVisible();
   await semViolacoesGraves(page);
 });

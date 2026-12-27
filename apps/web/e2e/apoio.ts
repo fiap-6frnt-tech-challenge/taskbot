@@ -1,38 +1,93 @@
 import AxeBuilder from "@axe-core/playwright";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
 import { supabaseLocal } from "./supabase-local";
 
-export interface ResponsavelDeTeste {
+export interface FamiliaDeTeste {
   email: string;
   senha: string;
+  db: SupabaseClient;
+  familyId: string;
+}
+
+export interface ResponsavelDeTeste extends FamiliaDeTeste {
   crianca: string;
+  criancaId: string;
   /** PIN da criança, para a área da criança. */
   pin: string;
 }
 
-/** Cada teste ganha uma família nova (responsável e uma criança com PIN), criada pela API do Supabase local. */
-export const test = base.extend<{ responsavel: ResponsavelDeTeste }>({
-  responsavel: async ({}, usar) => {
-    const { url, chave } = supabaseLocal();
-    const db = createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });
+export const PIN = "2468";
+
+function cliente() {
+  const { url, chave } = supabaseLocal();
+  return createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+function semErro<T>(r: { data: T; error: null } | { data: null; error: Error }): T {
+  if (r.error) throw r.error;
+  return r.data;
+}
+
+export function nascimentoNoAtelie() {
+  const hoje = new Date();
+  return `${hoje.getFullYear() - 8}-03-10`;
+}
+
+export function hojeNaFamilia() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+}
+
+export const test = base.extend<{ familia: FamiliaDeTeste; responsavel: ResponsavelDeTeste; relogio: (agora: string) => Promise<void> }>({
+  familia: async ({}, usar) => {
+    const db = cliente();
     const email = `ana.${crypto.randomUUID().slice(0, 8)}@e2e.test`;
     const senha = "senha-de-teste";
     const conta = await db.auth.signUp({ email, password: senha });
     if (conta.error) throw conta.error;
     if (!conta.data.session) throw new Error("Cadastro sem sessão: confira auth.email.enable_confirmations = false");
-    const familia = await db.rpc("create_family", { family_name: "Família da Ana", guardian_name: "Ana" });
-    if (familia.error) throw familia.error;
-    const crianca = await db.from("children").insert({ family_id: familia.data, name: "Lia", birth_date: "2017-03-10" }).select("id").single();
-    if (crianca.error) throw crianca.error;
-    const pin = "2468";
-    const definido = await db.rpc("set_child_pin", { child: crianca.data.id, pin });
-    if (definido.error) throw definido.error;
-    await usar({ email, senha, crianca: "Lia", pin });
+    const familyId = semErro(await db.rpc("create_family", { family_name: "Família da Ana", guardian_name: "Ana" }));
+    await usar({ email, senha, db, familyId });
+  },
+  responsavel: async ({ familia }, usar) => {
+    const { data: lia, error } = await familia.db.from("children").insert({ family_id: familia.familyId, name: "Lia", birth_date: nascimentoNoAtelie() }).select("id").single();
+    if (!lia) throw error;
+    semErro(await familia.db.rpc("set_child_pin", { child: lia.id, pin: PIN }));
+    await usar({ ...familia, crianca: "Lia", criancaId: lia.id, pin: PIN });
+  },
+  relogio: async ({ context, baseURL }, usar) => {
+    await usar((agora) => context.addCookies([{ name: "taskbot-e2e-agora", value: agora, url: baseURL! }]));
   },
 });
 
 export { expect };
+
+export async function sessaoDaCrianca(criancaId: string, pin = PIN) {
+  const db = cliente();
+  const anonima = await db.auth.signInAnonymously();
+  if (anonima.error) throw anonima.error;
+  const entrada = semErro(await db.rpc("sign_in_child", { child: criancaId, pin }));
+  if (!entrada.ok) throw new Error("PIN recusado");
+  return db;
+}
+
+export async function entrar(page: Page, { email, senha }: Pick<FamiliaDeTeste, "email" | "senha">) {
+  await page.goto("/entrar");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha").fill(senha);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/painel/);
+}
+
+export async function entregarParaACrianca(page: Page, crianca: string, pin = PIN) {
+  await page.goto("/painel");
+  await page.getByRole("button", { name: "Entregar para a criança" }).first().click();
+  await page.getByRole("link", { name: new RegExp(crianca) }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `Oi, ${crianca}! Digite seu PIN` })).toBeVisible();
+  await expect(page.getByLabel("Seu PIN")).toBeFocused();
+  await page.keyboard.type(pin);
+  await expect(page).toHaveURL(/\/meu-dia/);
+}
 
 /** Falha com violação séria ou crítica do axe (WCAG 2.2 A e AA). */
 export async function semViolacoesGraves(page: Page) {
