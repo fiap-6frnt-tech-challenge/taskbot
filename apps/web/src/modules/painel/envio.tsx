@@ -6,11 +6,12 @@ import { Botao, Dialogo, Opcao, type BotaoProps } from "@taskbot/ui";
 import { adiarTarefa, hojeNao } from "./acoes";
 import s from "./painel.module.css";
 
-export function BotaoDeEnvio({ pendente, children, ...props }: BotaoProps & { pendente: string }) {
+export function BotaoDeEnvio({ pendente, alvo, children, ...props }: Omit<BotaoProps, "children"> & { pendente: string; alvo?: string; children: string }) {
   const { pending } = useFormStatus();
+  const texto = pending ? pendente : children;
   return (
-    <Botao {...props} type="submit" carregando={pending}>
-      {pending ? pendente : children}
+    <Botao {...props} type="submit" carregando={pending} aria-label={alvo ? `${texto}: ${alvo}` : undefined}>
+      {texto}
     </Botao>
   );
 }

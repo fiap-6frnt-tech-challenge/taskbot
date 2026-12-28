@@ -145,7 +145,6 @@ export function Carimbo({ tipo }: { tipo: TipoCarimbo }) {
           borderRadius: atelie ? 14 : radius[modo].button,
           borderColor: cores[carimbo.contorno],
           backgroundColor: cores.superficie,
-          opacity: queda,
           transform: [{ scale: queda.interpolate({ inputRange: [0, 1], outputRange: [1.6, 1] }) }],
         },
       ]}

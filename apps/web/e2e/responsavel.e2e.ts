@@ -1,4 +1,4 @@
-import { expect, semViolacoesGraves, test } from "./apoio";
+import { entrar, expect, semViolacoesGraves, test } from "./apoio";
 
 test("o responsável entra e cria uma tarefa, e as telas principais passam no axe", async ({ page, responsavel }) => {
   await page.goto("/entrar");
@@ -31,4 +31,19 @@ test("o responsável entra e cria uma tarefa, e as telas principais passam no ax
   await page.goto("/preferencias");
   await expect(page.getByRole("heading", { level: 1, name: /^Preferências de / })).toBeVisible();
   await semViolacoesGraves(page);
+});
+
+test("no celular, Nova tarefa rola até o formulário e o campo Título fica acima das abas", async ({ page, responsavel }) => {
+  await page.setViewportSize({ width: 412, height: 823 });
+  await entrar(page, responsavel);
+  await page.goto("/tarefas");
+  await page.getByRole("link", { name: "Nova tarefa" }).click();
+
+  const editor = page.getByRole("region", { name: "Nova tarefa" });
+  await expect(editor.getByRole("heading", { name: "Nova tarefa" })).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  const titulo = (await editor.getByLabel("Título").boundingBox())!;
+  const abas = (await page.getByRole("navigation", { name: "Principal" }).boundingBox())!;
+  expect(titulo.y).toBeGreaterThanOrEqual(0);
+  expect(titulo.y + titulo.height).toBeLessThanOrEqual(abas.y);
 });

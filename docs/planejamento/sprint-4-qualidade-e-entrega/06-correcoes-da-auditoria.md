@@ -24,3 +24,11 @@ A auditoria (S4-02) gera uma lista priorizada de problemas de acessibilidade, UX
 
 - [ ] Nenhum problema que bloqueie jornada aberto em 07/01
 - [ ] axe e Lighthouse repetidos depois das correções, com os números registrados
+
+## Cuidados
+
+- **Uma branch só** (`dev2-web/correcoes-da-auditoria`) para web e app, num PR único.
+- **Resultado e números** ficam em [design e acessibilidade](../../design-e-acessibilidade.md#correções-da-s4-06). Os relatórios da auditoria continuam em `docs/evidencias/`, e os repetidos depois das correções têm o sufixo `-s4-06`.
+- **Rolagem do editor de tarefas:** o `matchMedia("(min-width: 1200px)")` repete o ponto de quebra de `.duasColunas` em `tarefas.module.css`. Se um mudar, o outro muda junto.
+- **Carimbo sem opacidade na animação:** com `opacity: 0` no começo, o texto passava pela tela com contraste abaixo de 4,5:1. Por isso o script do axe no Storybook não espera mais 800 ms: se a animação voltar a esmaecer o texto, ele falha.
+- **Rótulos no estado ocupado:** o nome acessível começa pelo texto visível (WCAG 2.5.3). Na web, o `BotaoDeEnvio` recebe `alvo` e monta o rótulo a partir do texto do botão.

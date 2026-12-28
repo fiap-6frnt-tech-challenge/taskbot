@@ -13,8 +13,9 @@ O responsável combina a rotina, a criança faz um passo por vez, e o responsáv
 | --- | --- |
 | **Versão** | `v1.0.0` *(a publicar)*. A tag e o SHA ficam em [Releases](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases) |
 | **Web** | https://taskbot-beta.vercel.app |
-| **App Android** | APK em [Releases](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases) *(a publicar)* · [como instalar](docs/qualidade-e-operacao.md#versão-do-app-apk) |
+| **App Android** | [taskbot-v0.9.0.apk](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases/download/v0.9.0/taskbot-v0.9.0.apk) · [como instalar](docs/qualidade-e-operacao.md#versão-do-app-apk) |
 | **Storybook** | https://fiap-6frnt-tech-challenge.github.io/taskbot/ |
+| **Figma** | [TaskBot — Design System](https://www.figma.com/design/HeYcknIKfnxDnOjRUPcXB0/TaskBot-%E2%80%94-Design-System?node-id=0-1) |
 | **Vídeo** | *(a publicar)* |
 | **Conta do avaliador** | Vai no arquivo de entrega da FIAP, nunca neste repositório público. Para entrar sem ela, crie uma conta e clique em **Carregar família de exemplo** ([passos](#família-de-exemplo)) |
 

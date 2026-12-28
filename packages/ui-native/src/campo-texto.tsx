@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
-import { minTouchTarget, spacing } from "@taskbot/design-tokens";
+import { minTouchTarget, pillRadius, spacing } from "@taskbot/design-tokens";
 import { useAnelDeFoco } from "./estilos";
 import { Texto, useEstiloDeTexto } from "./texto";
 import { useTokens } from "./preferencias";
@@ -54,9 +54,12 @@ export function CampoTexto({ rotulo, dica, erro, onFocus, onBlur, ...props }: Ca
         ]}
       />
       {apoio && (
-        <Texto papel={{ family: "body", size: 13, weight: erro ? 600 : 400, lineHeight: 1.5 }} cor={erro ? "erro" : "textoSuave"} accessibilityLiveRegion={erro ? "polite" : undefined}>
-          {apoio}
-        </Texto>
+        <View style={styles.mensagem} accessibilityLiveRegion={erro ? "polite" : undefined}>
+          {erro && <View style={[styles.iconeErro, { backgroundColor: cores.erro }]} />}
+          <Texto papel={{ family: "body", size: 13, weight: erro ? 600 : 400, lineHeight: 1.5 }} cor={erro ? "erro" : "textoSuave"} style={styles.textoDaMensagem}>
+            {apoio}
+          </Texto>
+        </View>
       )}
     </View>
   );
@@ -65,4 +68,7 @@ export function CampoTexto({ rotulo, dica, erro, onFocus, onBlur, ...props }: Ca
 const estilos = StyleSheet.create({
   campo: { gap: spacing[1] },
   caixa: { minHeight: minTouchTarget, paddingVertical: spacing[3], paddingHorizontal: spacing[3] + 2, borderWidth: 1.5, borderRadius: 8 },
+  mensagem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  iconeErro: { width: 14, height: 14, borderRadius: pillRadius },
+  textoDaMensagem: { flexShrink: 1 },
 });
