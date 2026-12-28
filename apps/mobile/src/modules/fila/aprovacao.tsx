@@ -5,6 +5,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { AUTONOMIA, HABILIDADES, hora, icone, PECAS, quandoFoi } from '@/shared/textos';
 
+import { botaoDeDesfazer, botoesDaAprovacao } from './rotulos';
+
 interface AprovacaoProps {
   item: AwaitingItem;
   hoje: string;
@@ -29,6 +31,7 @@ export function Aprovacao({ item, hoje, fuso, autonomia, onAutonomia, acao, bloq
   ]
     .filter(Boolean)
     .join(' · ');
+  const { revisar, aprovar } = botoesDaAprovacao(acao, AUTONOMIA[autonomia], nome);
 
   return (
     <View style={styles.aprovacao}>
@@ -49,9 +52,9 @@ export function Aprovacao({ item, hoje, fuso, autonomia, onAutonomia, acao, bloq
             carregando={acao === 'revisando'}
             disabled={bloqueada && acao !== 'revisando'}
             onPress={onRevisar}
-            accessibilityLabel={`Revisar juntos: ${nome}`}
+            accessibilityLabel={revisar.rotulo}
             style={styles.botao}>
-            {acao === 'revisando' ? 'Devolvendo…' : 'Revisar juntos'}
+            {revisar.texto}
           </Botao>
         )}
         <Botao
@@ -59,9 +62,9 @@ export function Aprovacao({ item, hoje, fuso, autonomia, onAutonomia, acao, bloq
           carregando={acao === 'aprovando'}
           disabled={bloqueada && acao !== 'aprovando'}
           onPress={onAprovar}
-          accessibilityLabel={`Aprovar como ${AUTONOMIA[autonomia]}: ${nome}`}
+          accessibilityLabel={aprovar.rotulo}
           style={styles.botao}>
-          {acao === 'aprovando' ? 'Aprovando…' : 'Aprovar'}
+          {aprovar.texto}
         </Botao>
       </View>
     </View>
@@ -84,6 +87,7 @@ export function Aprovada({ item, fuso, recente, podeDesfazer, desfazendo, bloque
   const detalhe = [`Aprovada por ${item.approverName}${o.approvedAt ? ` às ${hora(o.approvedAt, fuso)}` : ''}`, o.autonomy ? AUTONOMIA[o.autonomy] : null]
     .filter(Boolean)
     .join(' · ');
+  const desfazer = botaoDeDesfazer(desfazendo, nome);
   return (
     <View style={styles.aprovada}>
       <Icone nome={icone(item.icon)} tamanho={36} />
@@ -105,8 +109,8 @@ export function Aprovada({ item, fuso, recente, podeDesfazer, desfazendo, bloque
           carregando={desfazendo}
           disabled={bloqueada && !desfazendo}
           onPress={onDesfazer}
-          accessibilityLabel={`Desfazer aprovação: ${nome}`}>
-          {desfazendo ? 'Desfazendo…' : 'Desfazer'}
+          accessibilityLabel={desfazer.rotulo}>
+          {desfazer.texto}
         </Botao>
       )}
     </View>

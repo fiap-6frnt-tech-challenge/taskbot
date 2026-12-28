@@ -23,7 +23,7 @@ function Acoes({ item, crianca }: { item: TodayItem; crianca: string }) {
         <input type="hidden" name="ocorrencia" value={item.occurrence.id} />
         <input type="hidden" name="ajuda" value={item.helpRequested ? "sim" : "nao"} />
         <input type="hidden" name="crianca" value={crianca} />
-        <BotaoDeEnvio tamanho="mini" pendente="Confirmando…" aria-label={`Confirmar: ${titulo}`}>
+        <BotaoDeEnvio tamanho="mini" pendente="Confirmando…" alvo={titulo}>
           Confirmar
         </BotaoDeEnvio>
       </form>
@@ -33,7 +33,7 @@ function Acoes({ item, crianca }: { item: TodayItem; crianca: string }) {
     return (
       <form action={desfazerExcecao}>
         <Ocultos item={item} crianca={crianca} />
-        <BotaoDeEnvio estilo="fantasma" tamanho="mini" pendente="Desfazendo…" aria-label={`Desfazer: ${titulo}`}>
+        <BotaoDeEnvio estilo="fantasma" tamanho="mini" pendente="Desfazendo…" alvo={titulo}>
           Desfazer
         </BotaoDeEnvio>
       </form>
@@ -51,7 +51,7 @@ function Acoes({ item, crianca }: { item: TodayItem; crianca: string }) {
       />
       <form action={hojeNao}>
         <Ocultos item={item} crianca={crianca} />
-        <BotaoDeEnvio estilo="fantasma" tamanho="mini" pendente="Salvando…" aria-label={`Hoje não: ${titulo}`}>
+        <BotaoDeEnvio estilo="fantasma" tamanho="mini" pendente="Salvando…" alvo={titulo}>
           Hoje não
         </BotaoDeEnvio>
       </form>

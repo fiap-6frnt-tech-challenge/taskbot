@@ -138,6 +138,7 @@
 .editor {
   display: grid;
   gap: var(--espaco-4);
+  scroll-margin-top: var(--espaco-4);
 }
 
 .tituloDoEditor {

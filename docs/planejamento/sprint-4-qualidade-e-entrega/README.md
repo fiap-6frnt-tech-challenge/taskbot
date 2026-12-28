@@ -41,14 +41,14 @@ Situação conferida em 27/12/2026, nesta ordem de prioridade. Quem resolver um 
 | 4 | **Conta do avaliador** (S3-01) | A conferir no hospedado. A senha vai só no arquivo de entrega | A conta entra na web publicada e vê a família de exemplo | 3 |
 | 5 | **Primeiro APK** (S3-02) | A tag `v0.9.0` gerou a [release](https://github.com/fiap-6frnt-tech-challenge/taskbot/releases/tag/v0.9.0) em 27/12, com o APK apontando para o hospedado. Falta instalar e abrir num Android | O APK instala e abre num Android, e a criança entra com o PIN | — |
 | 6 | **Auditoria de acessibilidade** (S4-02) | Em andamento | Relatório com teclado, axe e TalkBack | 5, para o TalkBack no APK |
-| 7 | **Correções da auditoria** (S4-06) | Não começou | Achados graves corrigidos ou justificados | 6 |
+| 7 | **Correções da auditoria** (S4-06) | Em 27/12, os quatro itens da lista da auditoria foram corrigidos, com teste ou história, e axe e Lighthouse repetidos ([resultado](../../design-e-acessibilidade.md#correções-da-s4-06)). No TalkBack do emulador, os rótulos da fila e o erro do campo foram ouvidos; “Aprovando…”, “Devolvendo…” e o anúncio no instante do erro ficaram sem conferência ([limitações](../../design-e-acessibilidade.md#limitações-conhecidas)) | Achados graves corrigidos ou justificados | 6 |
 | 8 | **CI final** (S4-03) | Conferido em 27/12: os seis checks são obrigatórios na `main`, e a tag roda a CI completa antes do APK (#104) | A tag `v1.0.0-rc.1` gera a release completa | — |
 | 9 | **Vídeo de até 15 minutos** (S4-08) | Não começou | Link abre em janela anônima | 5 e 7 |
 | 10 | **Release e arquivo de entrega** (S4-09) | Não começou | Tag `v1.0.0`, CI verde e arquivo enviado até 08/01 | Todos |
 
 ### Documentação
 
-- [ ] **README, tabela "Versão avaliada":** trocar os avisos *(a publicar)* pelos links do APK e do vídeo. A web já está no endereço da tabela.
+- [ ] **README, tabela "Versão avaliada":** trocar o aviso *(a publicar)* do vídeo pelo link. Web, APK da v0.9.0, Storybook e Figma já estão na tabela; o APK passa para a v1.0.0 na S4-09.
 - [ ] **README:** badge da CI e link da execução verde da versão entregue (S4-03).
 - [ ] **Smoke em clone limpo**, seguindo só o README, por quem não o escreveu (S4-04).
 - [ ] **Revisão cruzada** das regras: uma pessoa confere as telas, e outra, as RPCs (S4-05).

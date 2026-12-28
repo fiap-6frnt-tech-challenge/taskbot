@@ -48,8 +48,6 @@ try {
         await pagina.locator("#storybook-root:not([hidden])").waitFor({ timeout: 15000 });
         await pagina.waitForFunction(() => document.querySelector("#storybook-root")?.childElementCount > 0, null, { timeout: 15000 });
         await pagina.evaluate(() => document.fonts.ready);
-        // Não medir contraste no meio da animação de entrada dos carimbos.
-        await pagina.waitForTimeout(800);
         // O addon a11y também pode estar executando axe na abertura da história.
         let resultado;
         for (let tentativa = 0; tentativa < 4; tentativa++) {

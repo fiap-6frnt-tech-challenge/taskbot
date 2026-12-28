@@ -148,6 +148,7 @@ export function Fila({ aguardando, aprovadas, fuso, proximoPrazo }: VisaoDaFila)
             {aprovadas.map((item) => {
               const nome = `${item.titulo} · ${item.crianca}`;
               const desfazendo = acoes[item.id] === "desfazendo";
+              const textoDeDesfazer = desfazendo ? "Desfazendo…" : `Desfazer · até ${item.desfazerAte}`;
               return (
                 <li key={item.id} data-linha={item.id}>
                   <LinhaDeTarefa
@@ -163,9 +164,9 @@ export function Fila({ aguardando, aprovadas, fuso, proximoPrazo }: VisaoDaFila)
                           tamanho="mini"
                           carregando={desfazendo}
                           onClick={() => desfazer(item)}
-                          aria-label={`Desfazer · até ${item.desfazerAte}: ${nome}`}
+                          aria-label={`${textoDeDesfazer}: ${nome}`}
                         >
-                          {desfazendo ? "Desfazendo…" : `Desfazer · até ${item.desfazerAte}`}
+                          {textoDeDesfazer}
                         </Botao>
                       )
                     }

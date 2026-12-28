@@ -132,7 +132,6 @@
 
 @keyframes carimbar {
   from {
-    opacity: 0;
     transform: scale(1.6);
   }
 }

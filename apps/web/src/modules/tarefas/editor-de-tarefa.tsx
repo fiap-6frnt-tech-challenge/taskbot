@@ -45,14 +45,17 @@ export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, soHoje
   // A mudança mexe em criança, categoria, recorrência, confirmação, ordem ou opções: o "Só hoje" não grava esses campos
   const [mudaFixos, setMudaFixos] = useState(false);
   const aplicaSoHoje = soHoje && !mudaFixos && escopo === "so_hoje";
+  const painel = useRef<HTMLElement>(null);
   const titulo = useRef<HTMLHeadingElement>(null);
   const formulario = useRef<HTMLFormElement>(null);
   const id = useId();
   const erros = estado.erros ?? {};
   const nomeDaCrianca = criancas.find((c) => c.id === tarefa?.childId)?.nome ?? "A criança";
 
-  // Ao abrir outra tarefa, o foco vai para o painel (no celular, ele fica abaixo da lista)
-  useEffect(() => titulo.current?.focus(), [tarefa?.id]);
+  useEffect(() => {
+    if (!matchMedia("(min-width: 1200px)").matches) painel.current?.scrollIntoView({ block: "start" });
+    titulo.current?.focus({ preventScroll: true });
+  }, [tarefa?.id]);
   // Depois do erro, o foco vai para o primeiro campo marcado
   useEffect(() => {
     formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido] input')?.focus();
@@ -77,7 +80,7 @@ export function EditorDeTarefa({ tarefa, criancas, criancaInicial, corte, soHoje
   const iconeFora = v.icon && !ICONES_DE_TAREFA.some((i) => i.nome === v.icon) ? v.icon : null;
 
   return (
-    <section className={`cartao ${s.editor}`} aria-labelledby={`${id}-titulo`}>
+    <section ref={painel} className={`cartao ${s.editor}`} aria-labelledby={`${id}-titulo`}>
       <h2 id={`${id}-titulo`} ref={titulo} tabIndex={-1} className={s.tituloDoEditor}>
         {tarefa ? "Editar tarefa" : "Nova tarefa"}
       </h2>
